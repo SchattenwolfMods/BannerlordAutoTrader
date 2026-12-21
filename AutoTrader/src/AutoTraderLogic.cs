@@ -41,6 +41,10 @@ namespace AutoTrader
         private int _buyRegularBudget;
         private int _buyPackBudget;
         private int _sellRegularBudget;
+        // Mount sales that must happen at any price (they push the herd over the party size), T-0696.
+        private int _sellForcedMountBudget;
+        // Items whose overpriced riding-mount buy was already logged this run ("[skip]" once per item).
+        private readonly HashSet<string> _mountPriceSkipLogged = new HashSet<string>();
         private int _sellWarBudget;
         private int _sellNobleBudget;
         private int _sellPackBudget;
@@ -473,6 +477,7 @@ namespace AutoTrader
         // "[run] start ..." once the cash floor and the food figures of this run are known.
         private void ProofRunStart()
         {
+            _mountPriceSkipLogged.Clear();
             try
             {
                 int foodDays = _logicConnector.GetFoodDaysRemaining();
@@ -866,6 +871,7 @@ namespace AutoTrader
             _buyRegularBudget = 0;
             _buyPackBudget = 0;
             _sellRegularBudget = 0;
+            _sellForcedMountBudget = 0;
             _sellWarBudget = 0;
             _sellNobleBudget = 0;
             _sellPackBudget = 0;
@@ -915,6 +921,7 @@ namespace AutoTrader
             _buyRegularBudget = recommendation.BuyRegular;
             _buyPackBudget = recommendation.BuyPack;
             _sellRegularBudget = recommendation.SellRegular;
+            _sellForcedMountBudget = recommendation.SellForced;
             _sellWarBudget = recommendation.SellWar;
             _sellNobleBudget = recommendation.SellNoble;
             _sellPackBudget = recommendation.SellPack;
@@ -1623,6 +1630,10 @@ namespace AutoTrader
 
             if (decision.Verdict == BuyVerdict.Skip)
             {
+                if (decision.Reason.StartsWith(MountPricing.BuySkipReason, StringComparison.Ordinal))
+                {
+                    ProofMountPriceSkip(buyoutPrice, item.BaseValue);
+                }
                 return false;
             }
             if (decision.Verdict == BuyVerdict.Buy)
@@ -1900,7 +1911,7 @@ namespace AutoTrader
         }
 
         // Snapshots the item on offer for the engine-free sell rules.
-        private ItemView BuildItemView(int buyoutPrice, int amount)
+        private ItemView BuildItemView(int buyoutPrice, int amount, int averagePurchase = 0)
         {
             bool isHorse = _logicConnector.IsHorse();
             return new ItemView(
@@ -1918,7 +1929,9 @@ namespace AutoTrader
                 isHorse && _logicConnector.IsNobleMount(),
                 _logicConnector.IsConsumable(),
                 _logicConnector.IsItemGrain(),
-                _logicConnector.IsLivestock());
+                _logicConnector.IsLivestock(),
+                isHorse ? (int)_logicConnector.GetAveragePriceFallback() : 0,
+                averagePurchase);
         }
 
         private BuySettings BuildBuySettings()
@@ -2039,12 +2052,15 @@ namespace AutoTrader
             {
                 case SellBudget.RegularMount:
                     _sellRegularBudget--;
+                    _sellForcedMountBudget = Math.Max(0, _sellForcedMountBudget - 1);
                     break;
                 case SellBudget.WarMount:
                     _sellWarBudget--;
+                    _sellForcedMountBudget = Math.Max(0, _sellForcedMountBudget - 1);
                     break;
                 case SellBudget.NobleMount:
                     _sellNobleBudget--;
+                    _sellForcedMountBudget = Math.Max(0, _sellForcedMountBudget - 1);
                     break;
                 case SellBudget.PackAnimal:
                     _sellPackBudget--;
@@ -2068,9 +2084,10 @@ namespace AutoTrader
             // Everything that protects an item from being sold, or releases it, is decided in the
             // engine-free Trading.SellGate so it can be unit tested. Only the price logic below
             // stays here, because it needs the live market.
-            ItemView itemView = BuildItemView(buyoutPrice, amount);
+            ItemView itemView = BuildItemView(buyoutPrice, amount, averagePurchase);
             SellDecision decision = SellGate.Evaluate(itemView, BuildSellSettings(),
-                new SellBudgets(_sellRegularBudget, _sellWarBudget, _sellNobleBudget, _sellPackBudget, _sellLivestockBudget));
+                new SellBudgets(_sellRegularBudget, _sellWarBudget, _sellNobleBudget, _sellPackBudget, _sellLivestockBudget,
+                    _sellForcedMountBudget));
             AutoTraderHelpers.PrintDebugMessage(" - [sell] " + decision.Verdict + ": " + decision.Reason);
 
             if (decision.Verdict == SellVerdict.Keep)
@@ -2197,6 +2214,23 @@ namespace AutoTrader
                 _heldGoods.Add(new HeldGood(_logicConnector.GetItemName(), best.TownName));
             }
             return true;
+        }
+
+        // "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625", once per item and run.
+        private void ProofMountPriceSkip(int price, int baseValue)
+        {
+            try
+            {
+                string name = _logicConnector.GetItemName();
+                if (_mountPriceSkipLogged.Add(name))
+                {
+                    AutoTraderHelpers.ProofLine(ProofLines.MountPriceSkip(name, price, baseValue, MountPricing.BuyCap(baseValue)));
+                }
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("AutoTraderLogic.ProofMountPriceSkip", e);
+            }
         }
 
         private bool CheckBasicBuyRequirements(int amount, int price, ReportReason reason)

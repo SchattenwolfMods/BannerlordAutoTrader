@@ -65,10 +65,19 @@ namespace AutoTrader.Trading
         public readonly bool IsGrain;
         public readonly bool IsLivestock;
 
+        /// <summary>The item's base value (Item.Value); 0 when not read. Reference of the riding-mount buy cap.</summary>
+        public readonly int BaseValue;
+
+        /// <summary>The average price the trader paid for the stack; 0 when no purchase is recorded.</summary>
+        public readonly int AveragePurchase;
+
         public ItemView(int price, int amount, int tier, bool isArmor, bool isWeapon, bool isPlayerCrafted,
             int hardwoodSmeltYield, bool isHardwood, bool isHorse, bool isPackAnimal, bool isWarMount,
-            bool isNobleMount, bool isConsumable, bool isGrain, bool isLivestock)
+            bool isNobleMount, bool isConsumable, bool isGrain, bool isLivestock, int baseValue = 0,
+            int averagePurchase = 0)
         {
+            BaseValue = baseValue;
+            AveragePurchase = averagePurchase;
             Price = price;
             Amount = amount;
             Tier = tier;
@@ -195,8 +204,15 @@ namespace AutoTrader.Trading
         public readonly int Pack;
         public readonly int Livestock;
 
-        public SellBudgets(int regular, int war, int noble, int pack, int livestock)
+        /// <summary>
+        /// Of the mounts to sell, how many must leave because they push the herd over the party size; only these
+        /// are sold below the purchase price (<see cref="MountPricing.KeepForPrice"/>).
+        /// </summary>
+        public readonly int ForcedMounts;
+
+        public SellBudgets(int regular, int war, int noble, int pack, int livestock, int forcedMounts = 0)
         {
+            ForcedMounts = forcedMounts;
             Regular = regular;
             War = war;
             Noble = noble;
@@ -339,6 +355,15 @@ namespace AutoTrader.Trading
             if (s.KeepMountsAboveValue > 0 && item.Price >= s.KeepMountsAboveValue)
             {
                 return new SellDecision(SellVerdict.Keep, "mount too valuable to sell", code: ReportReason.MountTooValuable);
+            }
+
+            // A spare mount far below what was paid stays while keeping it is free (T-0696); only mounts that push
+            // the herd over the party size (budgets.ForcedMounts) go at any price. Same reason as the loss veto.
+            bool mountSale = item.IsNobleMount ? budgets.Noble > 0 : item.IsWarMount ? budgets.War > 0 : budgets.Regular > 0;
+            if (mountSale && MountPricing.KeepForPrice(item.Price, item.AveragePurchase, budgets.ForcedMounts))
+            {
+                return new SellDecision(SellVerdict.Keep, "spare mount far below its purchase price, keeping it is free",
+                    code: ReportReason.BelowPurchasePrice);
             }
 
             if (item.IsNobleMount)

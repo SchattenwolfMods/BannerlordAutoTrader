@@ -36,6 +36,15 @@ namespace AutoTrader.Diagnostics
                 + (string.IsNullOrEmpty(detail) ? "" : " " + detail));
         }
 
+        /// <summary>
+        /// "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625": a riding mount the speed target wanted was not
+        /// bought because the ask is above the cap (a share of the base value).
+        /// </summary>
+        public static string MountPriceSkip(string item, int price, int baseValue, int cap)
+        {
+            return Tagged("skip", item + " @" + price + " reason=MountPriceAboveCap value=" + baseValue + " cap=" + cap);
+        }
+
         public static long AveragePrice(long totalGold, int quantity)
         {
             return quantity <= 0 ? 0 : (long)Math.Round(totalGold / (double)quantity, MidpointRounding.AwayFromZero);

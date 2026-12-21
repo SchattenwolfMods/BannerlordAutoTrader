@@ -115,6 +115,10 @@ namespace AutoTrader.SpeedTrading
             int keepSpare = Math.Min(TradeBuffer.Band(target, _bufferPercent), herdRoom);
             int surplus = Math.Max(0, ridable - target - keepSpare);
             int keptSpare = Math.Min(keepSpare, Math.Max(0, ridable - target));
+
+            // Only the spare mounts beyond the herd room push the herd over the party size and cost speed; the rest of
+            // the surplus is a band beyond the buffer that may wait for a better price (T-0696, MountPricing).
+            int sellForced = Math.Min(surplus, Math.Max(0, ridable - target - herdRoom));
             int sellRegular = Math.Min(p.RegularMounts, surplus);
             int rest = surplus - sellRegular;
 
@@ -184,7 +188,7 @@ namespace AutoTrader.SpeedTrading
                 reason = "Animals already balanced for speed, upgrades and capacity.";
             }
 
-            return new MountRecommendation(buyRegular, buyPack, sellRegular, sellWar, sellNoble, sellPack, sellLivestock, reason, buyLivestock, herdLivestockTarget);
+            return new MountRecommendation(buyRegular, buyPack, sellRegular, sellWar, sellNoble, sellPack, sellLivestock, reason, buyLivestock, herdLivestockTarget, sellForced);
         }
     }
 }

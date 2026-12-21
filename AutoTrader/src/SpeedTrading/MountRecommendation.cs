@@ -40,9 +40,18 @@ namespace AutoTrader.SpeedTrading
         /// <summary>Human-readable rationale (for log/debug).</summary>
         public readonly string Reason;
 
+        /// <summary>
+        /// Of the mounts to sell, how many push the herd over the party size, so keeping them costs speed
+        /// (<c>max(0, ridable - target - herdRoom)</c>, at most the surplus). The rest of the surplus is only a
+        /// band beyond the buffer and may wait for a better price.
+        /// </summary>
+        public readonly int SellForced;
+
         public MountRecommendation(int buyRegular, int buyPack, int sellRegular, int sellWar, int sellNoble,
-            int sellPack, int sellLivestock, string reason, int buyLivestock = 0, int herdLivestockTarget = 0)
+            int sellPack, int sellLivestock, string reason, int buyLivestock = 0, int herdLivestockTarget = 0,
+            int sellForced = 0)
         {
+            SellForced = sellForced;
             HerdLivestockTarget = herdLivestockTarget;
             BuyLivestock = buyLivestock;
             BuyRegular = buyRegular;
@@ -72,7 +81,7 @@ namespace AutoTrader.SpeedTrading
             {
                 return this;
             }
-            return new MountRecommendation(0, BuyPack, 0, 0, 0, SellPack, SellLivestock, Reason, BuyLivestock, HerdLivestockTarget);
+            return new MountRecommendation(0, BuyPack, 0, 0, 0, SellPack, SellLivestock, Reason, BuyLivestock, HerdLivestockTarget, 0);
         }
     }
 }

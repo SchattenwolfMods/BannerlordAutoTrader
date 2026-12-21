@@ -225,3 +225,27 @@ calculation; the formula was only calibrated by comment against v1.4.7.
     updates them on purpose (example 1 with a 10 % buffer sells 13 instead of 20). D1 (b) in full
     (keep every free mount up to the herd limit) remains a separate spec because pack-animal buying
     must then share the herd room.
+
+## Price discipline for riding mounts (T-0696)
+
+Evidence (proof-log analysis): matched mount round trips lost 4222 gold over 51 units (Hunter 310 -> 194, Rouncey
+479 -> 181, Hobby 588 -> 332), and the same item was bought at very different prices (Palfrey 226..458). Cause: the
+buy had no price check, and the spare-mount sale (a budget sale) was exempt from the loss veto.
+
+Rules (engine-free in `Trading/MountPricing.cs`, wired in `BuyGate` / `SellGate`; party speed target, food reserve,
+cash floor and livestock rules are unchanged):
+
+- **Buy cap.** A riding mount for speed is bought only at a price of at most 125 % of the item's base value
+  (`ItemObject.Value`, the same reference as `GetAveragePriceFallback`). The base value is the one price reference
+  that exists in 1.5.7 independent of the town; 125 % leaves room for the town's price factor while cutting the 2x
+  outliers. The speed target is a heuristic, so waiting for the next market costs nothing. The 125 % is a judgement
+  call, not measured against 1.5.7 base values. Pack animals and war/noble mounts are not touched (pack animals are
+  bought against a cargo shortfall and only sold as real herd excess; war/noble mounts are not bought).
+- **Sell hold.** A spare mount (regular, war or noble surplus) is held, not sold, when a purchase price is known and
+  the price here is below 90 % of the average purchase price, unless it must leave: `MountRecommendation.SellForced`
+  = `max(0, ridable - target - herdRoom)` mounts push the herd over the party size, which is the only real cost
+  of keeping one (spare mounts add 20 cargo capacity, weigh nothing, and cost no speed within the herd room).
+  Mounts without a purchase record (loot, prisoners) are sold as before.
+- **Proof log.** A skipped buy writes `[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625` (once per item
+  and run); a held mount shows in `[held] ... Hunter x6 why=BelowPurchasePrice`.
+- Constants, no MCM setting: `MountPricing.MaxBuyPercentOfValue` (125) and `MinSellPercentOfPurchase` (90).
