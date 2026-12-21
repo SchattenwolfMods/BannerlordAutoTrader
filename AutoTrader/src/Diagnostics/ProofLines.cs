@@ -89,7 +89,7 @@ namespace AutoTrader.Diagnostics
         }
 
         /// <summary>
-        /// "[run] end sold=12 bought=30 net=+180 gold 4200->4380 grain=6/5d food=9d day=412 stocked=900 goods=800 mounts=0 food=100 wood=0 herd=0 margin=+75/9u",
+        /// "[run] end sold=12 bought=30 net=+180 gold 4200->4380 grain=6/5d food=9d day=412 stocked=900 goods=800 mounts=0 provisions=100 wood=0 herd=0 margin=+75/9u",
         /// " aborted" appended last for a failed run. The food figures are the state after the run (the start line has the state before).
         /// Without a <paramref name="day"/> (negative) or <paramref name="breakdown"/> (null) those fields are left out.
         /// </summary>
@@ -103,7 +103,7 @@ namespace AutoTrader.Diagnostics
 
         private static string BreakdownFields(RunBreakdown b)
         {
-            return b == null ? "" : " stocked=" + b.Stocked + " goods=" + b.Goods + " mounts=" + b.Mounts + " food=" + b.Food
+            return b == null ? "" : " stocked=" + b.Stocked + " goods=" + b.Goods + " mounts=" + b.Mounts + " provisions=" + b.Food
                 + " wood=" + b.Wood + " herd=" + b.Herd + " margin=" + (b.Margin >= 0 ? "+" : "") + b.Margin + "/" + b.MarginUnits + "u";
         }
 

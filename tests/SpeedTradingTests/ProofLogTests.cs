@@ -139,7 +139,7 @@ namespace SpeedTradingTests
             b.AddSell(120, 100);
             b.AddSell(90, 100);
             b.AddSell(500, 0); // purchase price unknown: not in the margin
-            Assert.Equal("[run] end sold=3 bought=5 net=-1326 gold 4200->2874 grain=6/5d food=9d day=412 stocked=1326 goods=800 mounts=356 food=100 wood=50 herd=20 margin=+10/2u",
+            Assert.Equal("[run] end sold=3 bought=5 net=-1326 gold 4200->2874 grain=6/5d food=9d day=412 stocked=1326 goods=800 mounts=356 provisions=100 wood=50 herd=20 margin=+10/2u",
                 ProofLines.RunEnd(3, 5, -1326, 4200, 2874, 6, 5, 9, false, 412, b));
             Assert.EndsWith(" margin=+0/0u aborted", ProofLines.RunEnd(0, 0, 0, 1, 1, 6, 5, 9, true, 1, new RunBreakdown()));
         }
