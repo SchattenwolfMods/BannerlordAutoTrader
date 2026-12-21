@@ -53,11 +53,24 @@ namespace SpeedTradingTests
         // --- buy gate ----------------------------------------------------------
 
         [Fact]
-        public void BuyGate_SkipsAnOverpricedSpeedMount()
+        public void BuyGate_StillBuysAnOverpricedSpeedMount_ShadowOnly()
         {
-            var d = BuyGate.Evaluate(RidingMount(661, baseValue: 500), BuySettings(), new BuyBudgets(3, 0), 0);
-            Assert.Equal(BuyVerdict.Skip, d.Verdict);
-            Assert.StartsWith(MountPricing.BuySkipReason, d.Reason);
+            var item = RidingMount(661, baseValue: 500);
+            var d = BuyGate.Evaluate(item, BuySettings(), new BuyBudgets(3, 0), 0);
+            Assert.Equal(BuyVerdict.Buy, d.Verdict);
+            Assert.Equal(ReportReason.RidingMountForSpeed, d.Code);
+            Assert.True(MountPricing.WouldSkipBuy(d, item));
+        }
+
+        [Fact]
+        public void WouldSkipBuy_NotForPricesWithinTheCapOrOtherBuys()
+        {
+            var ok = RidingMount(600, baseValue: 500);
+            Assert.False(MountPricing.WouldSkipBuy(BuyGate.Evaluate(ok, BuySettings(), new BuyBudgets(3, 0), 0), ok));
+            var noBase = RidingMount(9999);
+            Assert.False(MountPricing.WouldSkipBuy(BuyGate.Evaluate(noBase, BuySettings(), new BuyBudgets(3, 0), 0), noBase));
+            var skipped = RidingMount(661, baseValue: 500);
+            Assert.False(MountPricing.WouldSkipBuy(BuyGate.Evaluate(skipped, BuySettings(), new BuyBudgets(0, 0), 0), skipped));
         }
 
         [Fact]
@@ -86,26 +99,32 @@ namespace SpeedTradingTests
         // --- sell gate ---------------------------------------------------------
 
         [Fact]
-        public void SellGate_KeepsASparemountFarBelowItsPurchasePrice()
+        public void SellGate_StillSellsASparemountFarBelowItsPurchasePrice_ShadowOnly()
         {
-            var d = SellGate.Evaluate(RidingMount(194, averagePurchase: 310), SellSettings(), new SellBudgets(2, 0, 0, 0, 0));
-            Assert.Equal(SellVerdict.Keep, d.Verdict);
-            Assert.Equal(ReportReason.BelowPurchasePrice, d.Code);
+            var item = RidingMount(194, averagePurchase: 310);
+            var d = SellGate.Evaluate(item, SellSettings(), new SellBudgets(2, 0, 0, 0, 0));
+            Assert.Equal(SellVerdict.Sell, d.Verdict);
+            Assert.Equal(ReportReason.SpareMount, d.Code);
+            Assert.True(MountPricing.WouldHoldSale(d, item, 0));
         }
 
         [Fact]
         public void SellGate_SellsWhenThePriceIsCloseToThePurchasePrice()
         {
-            var d = SellGate.Evaluate(RidingMount(285, averagePurchase: 310), SellSettings(), new SellBudgets(2, 0, 0, 0, 0));
+            var item = RidingMount(285, averagePurchase: 310);
+            var d = SellGate.Evaluate(item, SellSettings(), new SellBudgets(2, 0, 0, 0, 0));
             Assert.Equal(SellVerdict.Sell, d.Verdict);
             Assert.Equal(ReportReason.SpareMount, d.Code);
+            Assert.False(MountPricing.WouldHoldSale(d, item, 0));
         }
 
         [Fact]
         public void SellGate_SellsBelowCostWhenTheMountPushesTheHerdOverThePartySize()
         {
-            var d = SellGate.Evaluate(RidingMount(194, averagePurchase: 310), SellSettings(), new SellBudgets(2, 0, 0, 0, 0, forcedMounts: 1));
+            var item = RidingMount(194, averagePurchase: 310);
+            var d = SellGate.Evaluate(item, SellSettings(), new SellBudgets(2, 0, 0, 0, 0));
             Assert.Equal(SellVerdict.Sell, d.Verdict);
+            Assert.False(MountPricing.WouldHoldSale(d, item, 1));
         }
 
         [Fact]
@@ -116,18 +135,35 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void SellGate_WarMountSurplusIsProtectedTheSameWay()
+        public void SellGate_WarMountSurplusIsFlaggedTheSameWay()
         {
-            var d = SellGate.Evaluate(RidingMount(300, averagePurchase: 600, war: true), SellSettings(), new SellBudgets(0, 2, 0, 0, 0));
+            var item = RidingMount(300, averagePurchase: 600, war: true);
+            var d = SellGate.Evaluate(item, SellSettings(), new SellBudgets(0, 2, 0, 0, 0));
+            Assert.Equal(SellVerdict.Sell, d.Verdict);
+            Assert.True(MountPricing.WouldHoldSale(d, item, 0));
+        }
+
+        [Fact]
+        public void WouldHoldSale_NotForAKeepVerdict()
+        {
+            var item = RidingMount(194, averagePurchase: 310);
+            var d = SellGate.Evaluate(item, SellSettings(), new SellBudgets(0, 0, 0, 0, 0));
             Assert.Equal(SellVerdict.Keep, d.Verdict);
-            Assert.Equal(ReportReason.BelowPurchasePrice, d.Code);
+            Assert.False(MountPricing.WouldHoldSale(d, item, 0));
         }
 
         [Fact]
         public void ProofLine_NamesThePriceTheValueAndTheCap()
         {
-            Assert.Equal("[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625",
-                AutoTrader.Diagnostics.ProofLines.MountPriceSkip("Hunter", 700, 500, 625));
+            Assert.Equal("[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow",
+                AutoTrader.Diagnostics.ProofLines.MountPriceSkipShadow("Hunter", 700, 500, 625));
+        }
+
+        [Fact]
+        public void ProofLine_HeldShadowNamesTheStack()
+        {
+            Assert.Equal("[held] Hunter x2 why=BelowPurchasePrice shadow",
+                AutoTrader.Diagnostics.ProofLines.MountHoldShadow("Hunter", 2));
         }
 
         // --- advisor: how many of the sales are forced ------------------------

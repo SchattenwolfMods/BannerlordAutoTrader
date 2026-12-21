@@ -350,13 +350,6 @@ namespace AutoTrader.Trading
                 return new BuyDecision(BuyVerdict.Skip, "enough mounts for the foot soldiers");
             }
 
-            // The target is a heuristic, so a clearly overpriced ask waits for the next market (T-0696).
-            if (!MountPricing.BuyPriceAcceptable(item.Price, item.BaseValue))
-            {
-                return new BuyDecision(BuyVerdict.Skip, MountPricing.BuySkipReason + " (price " + item.Price + " > cap "
-                    + MountPricing.BuyCap(item.BaseValue) + " = " + MountPricing.MaxBuyPercentOfValue + "% of base value " + item.BaseValue + ")");
-            }
-
             return new BuyDecision(BuyVerdict.Buy, "riding mount for the speed target", BuyBudget.RegularMount,
                 ReportReason.RidingMountForSpeed);
         }

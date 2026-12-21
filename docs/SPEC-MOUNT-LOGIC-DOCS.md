@@ -232,8 +232,23 @@ Evidence (proof-log analysis): matched mount round trips lost 4222 gold over 51 
 479 -> 181, Hobby 588 -> 332), and the same item was bought at very different prices (Palfrey 226..458). Cause: the
 buy had no price check, and the spare-mount sale (a budget sale) was exempt from the loss veto.
 
-Rules (engine-free in `Trading/MountPricing.cs`, wired in `BuyGate` / `SellGate`; party speed target, food reserve,
-cash floor and livestock rules are unchanged):
+Status: **both rules run in SHADOW mode.** They change no trade decision (`BuyGate` / `SellGate` decide as before
+T-0696); `MountPricing.WouldSkipBuy` / `WouldHoldSale` only tell `AutoTraderLogic` when to write a proof line, so a
+real game session measures how often each rule would have acted. Party speed target, food reserve, cash floor and
+livestock rules are unchanged. The formulas and `SellForced` stay in place (`SellForced` does not change how many
+mounts are sold).
+
+Known limits that shadow mode is meant to measure:
+
+- The cap reference is `Item.Value` **without modifier**, while the game prices a horse **with** its modifier
+  (horse price factor range 0.1..10), so a well-bred horse can exceed 125 % on quality alone; the block rate on
+  speed buys is unknown.
+- The player's sell price carries a 0.8 mount penalty, so the 90 % hurdle of the sell hold is rarely reachable
+  and the hold would keep most spare mounts.
+- The hold ignores the cash band (Short) and the herd/livestock target, and the forced budget is consumed in roster
+  order; fix these before the rules go live.
+
+Rules (engine-free in `Trading/MountPricing.cs`; as they would act when switched on):
 
 - **Buy cap.** A riding mount for speed is bought only at a price of at most 125 % of the item's base value
   (`ItemObject.Value`, the same reference as `GetAveragePriceFallback`). The base value is the one price reference
@@ -246,6 +261,7 @@ cash floor and livestock rules are unchanged):
   = `max(0, ridable - target - herdRoom)` mounts push the herd over the party size, which is the only real cost
   of keeping one (spare mounts add 20 cargo capacity, weigh nothing, and cost no speed within the herd room).
   Mounts without a purchase record (loot, prisoners) are sold as before.
-- **Proof log.** A skipped buy writes `[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625` (once per item
-  and run); a held mount shows in `[held] ... Hunter x6 why=BelowPurchasePrice`.
+- **Proof log (shadow).** A buy above the cap writes `[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow`
+  (once per item and run, the mount is bought); a sold mount stack the hold would have kept writes
+  `[held] Hunter x6 why=BelowPurchasePrice shadow` (not listed as kept in the trade report).
 - Constants, no MCM setting: `MountPricing.MaxBuyPercentOfValue` (125) and `MinSellPercentOfPurchase` (90).

@@ -37,12 +37,21 @@ namespace AutoTrader.Diagnostics
         }
 
         /// <summary>
-        /// "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625": a riding mount the speed target wanted was not
-        /// bought because the ask is above the cap (a share of the base value).
+        /// "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow": a riding mount the speed target wanted was
+        /// bought although the ask is above the cap (a share of the base value); the rule only reports (shadow mode).
         /// </summary>
-        public static string MountPriceSkip(string item, int price, int baseValue, int cap)
+        public static string MountPriceSkipShadow(string item, int price, int baseValue, int cap)
         {
-            return Tagged("skip", item + " @" + price + " reason=MountPriceAboveCap value=" + baseValue + " cap=" + cap);
+            return Tagged("skip", item + " @" + price + " reason=MountPriceAboveCap value=" + baseValue + " cap=" + cap + " shadow");
+        }
+
+        /// <summary>
+        /// "[held] Hunter x2 why=BelowPurchasePrice shadow": a spare mount stack was sold although it is priced far below
+        /// its purchase; the price hold only reports (shadow mode), the trade report does not list it as kept.
+        /// </summary>
+        public static string MountHoldShadow(string item, int units)
+        {
+            return Tagged("held", item + " x" + units + " why=BelowPurchasePrice shadow");
         }
 
         public static long AveragePrice(long totalGold, int quantity)

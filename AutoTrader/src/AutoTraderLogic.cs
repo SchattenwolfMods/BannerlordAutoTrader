@@ -483,7 +483,7 @@ namespace AutoTrader
                 int foodDays = _logicConnector.GetFoodDaysRemaining();
                 int grainDays = GrainDaysNow();
                 AutoTraderHelpers.ProofLine(ProofLines.RunStart(_logicConnector.GetTradePlaceName(), CurrentGold(), _startBand.ToString(),
-                    _cashFloor, grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, _logicConnector.GetCampaignDay()));
+                    _cashFloor, grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, ProofDay()));
             }
             catch (Exception e)
             {
@@ -1630,10 +1630,6 @@ namespace AutoTrader
 
             if (decision.Verdict == BuyVerdict.Skip)
             {
-                if (decision.Reason.StartsWith(MountPricing.BuySkipReason, StringComparison.Ordinal))
-                {
-                    ProofMountPriceSkip(buyoutPrice, item.BaseValue);
-                }
                 return false;
             }
             if (decision.Verdict == BuyVerdict.Buy)
@@ -1646,6 +1642,11 @@ namespace AutoTrader
                 if (SkipByReleaseBudget(decision.Code, buyoutPrice))
                 {
                     return false;
+                }
+                // Shadow of the mount buy cap (T-0696): the mount is bought, the proof line says it would have been skipped.
+                if (MountPricing.WouldSkipBuy(decision, item))
+                {
+                    ProofMountPriceSkip(buyoutPrice, item.BaseValue);
                 }
                 _pendingBuyBudget = decision.Budget;
                 _pendingReason = decision.Code;
@@ -2086,8 +2087,7 @@ namespace AutoTrader
             // stays here, because it needs the live market.
             ItemView itemView = BuildItemView(buyoutPrice, amount, averagePurchase);
             SellDecision decision = SellGate.Evaluate(itemView, BuildSellSettings(),
-                new SellBudgets(_sellRegularBudget, _sellWarBudget, _sellNobleBudget, _sellPackBudget, _sellLivestockBudget,
-                    _sellForcedMountBudget));
+                new SellBudgets(_sellRegularBudget, _sellWarBudget, _sellNobleBudget, _sellPackBudget, _sellLivestockBudget));
             AutoTraderHelpers.PrintDebugMessage(" - [sell] " + decision.Verdict + ": " + decision.Reason);
 
             if (decision.Verdict == SellVerdict.Keep)
@@ -2108,6 +2108,11 @@ namespace AutoTrader
                 if (!CheckBasicSellRequirements(amount, buyoutPrice))
                 {
                     return false;
+                }
+                // Shadow of the mount price hold (T-0696): the sale goes ahead, the proof line says it would have been held.
+                if (MountPricing.WouldHoldSale(decision, itemView, _sellForcedMountBudget))
+                {
+                    ProofMountHoldShadow(amount);
                 }
                 _pendingSellBudget = decision.Budget;
                 _pendingReason = decision.Code;
@@ -2216,7 +2221,7 @@ namespace AutoTrader
             return true;
         }
 
-        // "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625", once per item and run.
+        // "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow", once per item and run.
         private void ProofMountPriceSkip(int price, int baseValue)
         {
             try
@@ -2224,12 +2229,27 @@ namespace AutoTrader
                 string name = _logicConnector.GetItemName();
                 if (_mountPriceSkipLogged.Add(name))
                 {
-                    AutoTraderHelpers.ProofLine(ProofLines.MountPriceSkip(name, price, baseValue, MountPricing.BuyCap(baseValue)));
+                    _proofTrades.Flush();
+                    AutoTraderHelpers.ProofLine(ProofLines.MountPriceSkipShadow(name, price, baseValue, MountPricing.BuyCap(baseValue)));
                 }
             }
             catch (Exception e)
             {
                 AutoTraderHelpers.LogError("AutoTraderLogic.ProofMountPriceSkip", e);
+            }
+        }
+
+        // "[held] Hunter x2 why=BelowPurchasePrice shadow": a spare mount sold although the price hold would have kept it.
+        private void ProofMountHoldShadow(int amount)
+        {
+            try
+            {
+                _proofTrades.Flush();
+                AutoTraderHelpers.ProofLine(ProofLines.MountHoldShadow(_logicConnector.GetItemName(), amount));
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("AutoTraderLogic.ProofMountHoldShadow", e);
             }
         }
 
