@@ -219,6 +219,7 @@
     <Compile Include="UI\TradeReportButtonMixin.cs" />
     <Compile Include="UI\TradeReportButtonPatch.cs" />
     <Compile Include="Diagnostics\ProofLines.cs" />
+    <Compile Include="Diagnostics\RunProofLedgers.cs" />
     <Compile Include="Trading\SellGate.cs" />
     <Compile Include="Trading\BuyGate.cs" />
     <Compile Include="Trading\BuyRanking.cs" />

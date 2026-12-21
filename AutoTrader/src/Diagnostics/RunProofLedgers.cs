@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using AutoTrader.Report;
+
+namespace AutoTrader.Diagnostics
+{
+    /// <summary>
+    /// What one run spent on stock, by kind, and the realized margin of its sales against their purchase price
+    /// (T-0690). Engine-free; fed unit by unit, read once for the "[run] end" line. A negative run net is mostly
+    /// this stock bought and kept, not a loss.
+    /// </summary>
+    public sealed class RunBreakdown
+    {
+        public long Goods { get; private set; }
+        public long Mounts { get; private set; }
+        public long Food { get; private set; }
+        public long Wood { get; private set; }
+        public long Herd { get; private set; }
+
+        /// <summary>Gold of all buys (the sum of the five kinds).</summary>
+        public long Stocked { get { return Goods + Mounts + Food + Wood + Herd; } }
+
+        /// <summary>Sale price minus average purchase price, summed over the sold units whose purchase price AT knew.</summary>
+        public long Margin { get; private set; }
+
+        /// <summary>The sold units that went into <see cref="Margin"/>.</summary>
+        public int MarginUnits { get; private set; }
+
+        public void AddBuy(ReportReason reason, long price)
+        {
+            switch (reason)
+            {
+                case ReportReason.RidingMountForSpeed:
+                case ReportReason.PackAnimalForCargo:
+                    Mounts += price;
+                    break;
+                case ReportReason.GrainReserve:
+                case ReportReason.FoodStopgap:
+                case ReportReason.FoodReserveRestock:
+                    Food += price;
+                    break;
+                case ReportReason.HardwoodForSmithing:
+                    Wood += price;
+                    break;
+                case ReportReason.LivestockForHerd:
+                case ReportReason.LivestockForTrade:
+                    Herd += price;
+                    break;
+                default:
+                    Goods += price;
+                    break;
+            }
+        }
+
+        /// <summary>A sold unit; a purchase price of 0 or less (unknown, e.g. loot) is left out of the margin.</summary>
+        public void AddSell(long price, long purchasePrice)
+        {
+            if (purchasePrice > 0)
+            {
+                Margin += price - purchasePrice;
+                MarginUnits++;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The runs counted since the last "[day]" line. A run is booked when it ends, but its transfers are only staged
+    /// until Done: Cancel/Reset of the trade screen reverts them, so the run must leave the day totals again (T-0690).
+    /// </summary>
+    public sealed class DayLedger
+    {
+        private sealed class Entry
+        {
+            public int Id;
+            public long Net;
+            public int ForcedSales;
+            public int Stopgaps;
+        }
+
+        private readonly List<Entry> _runs = new List<Entry>();
+
+        public int Runs { get { return _runs.Count; } }
+
+        public long Net
+        {
+            get
+            {
+                long sum = 0;
+                foreach (Entry e in _runs)
+                {
+                    sum += e.Net;
+                }
+                return sum;
+            }
+        }
+
+        public int ForcedSales
+        {
+            get
+            {
+                int sum = 0;
+                foreach (Entry e in _runs)
+                {
+                    sum += e.ForcedSales;
+                }
+                return sum;
+            }
+        }
+
+        public int Stopgaps
+        {
+            get
+            {
+                int sum = 0;
+                foreach (Entry e in _runs)
+                {
+                    sum += e.Stopgaps;
+                }
+                return sum;
+            }
+        }
+
+        public void Book(int runId, long net, int forcedSales, int stopgaps)
+        {
+            _runs.Add(new Entry { Id = runId, Net = net, ForcedSales = forcedSales, Stopgaps = stopgaps });
+        }
+
+        /// <summary>
+        /// Takes the run out of the open day. False when it is not in it (unknown id, or the "[day]" line was
+        /// already written with it).
+        /// </summary>
+        public bool Revert(int runId)
+        {
+            int index = _runs.FindIndex(e => e.Id == runId);
+            if (index < 0)
+            {
+                return false;
+            }
+            _runs.RemoveAt(index);
+            return true;
+        }
+
+        /// <summary>Starts the next day: the counters are empty again.</summary>
+        public void Clear()
+        {
+            _runs.Clear();
+        }
+    }
+}

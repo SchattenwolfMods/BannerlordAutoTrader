@@ -54,23 +54,57 @@ namespace AutoTrader.Diagnostics
                 + " Proof log=" + (proofLog ? "on" : "off") + " Debug logging=" + (debugLogging ? "on" : "off"));
         }
 
-        /// <summary>"[run] start town=Epicrotea gold=4200 band=Comfortable C=900 grain=6/5d food=9d"</summary>
-        public static string RunStart(string town, long gold, string band, int cashFloor, int grainDays, int grainTarget, int foodDays)
+        /// <summary>
+        /// "[run] start town=Epicrotea gold=4200 band=Comfortable C=900 grain=6/5d food=9d day=412"; "day=" (campaign day) is
+        /// left out for a negative <paramref name="day"/>.
+        /// </summary>
+        public static string RunStart(string town, long gold, string band, int cashFloor, int grainDays, int grainTarget, int foodDays,
+            int day = -1)
         {
             return Tagged("run", "start town=" + town + " gold=" + gold + " band=" + band + " C=" + cashFloor
-                + " grain=" + Days(grainDays) + "/" + Days(grainTarget) + "d food=" + Days(foodDays) + "d");
+                + " grain=" + Days(grainDays) + "/" + Days(grainTarget) + "d food=" + Days(foodDays) + "d" + DayField(day));
+        }
+
+        private static string DayField(int day)
+        {
+            return day < 0 ? "" : " day=" + day.ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>The short explanation lines after the session line: what the proof log's abbreviations and gold figures mean.</summary>
+        public static IList<string> Legend()
+        {
+            return new List<string>
+            {
+                Tagged("legend", "C = cash floor (wage reserve + food need); band = Comfortable/Short/... = gold against C; grain=x/yd = grain days held / grain days wanted; food=Nd = days the party's total food lasts (- = eats nothing); day = campaign day"),
+                Tagged("legend", "[run] end gold A->B is AutoTrader's own ledger (gold at run start + the run's net), not a read of your gold; [day] gold= is your real gold at the daily tick, so they differ by income and expenses outside AutoTrader"),
+                Tagged("legend", "[run] end stocked= is the gold the run spent on buys (kept as stock, not a loss); margin=+G/Nu is sale price minus purchase price over the N sold units whose purchase price is known; a run reverted in the trade screen (Cancel/Reset) is logged as [run] reverted and not counted in [day]"),
+            };
+        }
+
+        /// <summary>"[run] reverted net=+180 not booked (trade screen reset or cancelled)"; a note when its [day] line was already written.</summary>
+        public static string RunReverted(long net, bool removedFromDay)
+        {
+            return Tagged("run", "reverted net=" + (net >= 0 ? "+" : "") + net
+                + (removedFromDay ? " not booked (trade screen reset or cancelled)" : " not booked (trade screen reset or cancelled; its [day] line was already written)"));
         }
 
         /// <summary>
-        /// "[run] end sold=12 bought=30 net=+180 gold 4200->4380 grain=6/5d food=9d", " aborted" appended for a failed run.
-        /// The food figures are the state after the run (the start line has the state before).
+        /// "[run] end sold=12 bought=30 net=+180 gold 4200->4380 grain=6/5d food=9d day=412 stocked=900 goods=800 mounts=0 food=100 wood=0 herd=0 margin=+75/9u",
+        /// " aborted" appended last for a failed run. The food figures are the state after the run (the start line has the state before).
+        /// Without a <paramref name="day"/> (negative) or <paramref name="breakdown"/> (null) those fields are left out.
         /// </summary>
         public static string RunEnd(int unitsSold, int unitsBought, long net, long goldBefore, long goldAfter, int grainDays, int grainReserve,
-            int foodDays, bool aborted)
+            int foodDays, bool aborted, int day = -1, RunBreakdown breakdown = null)
         {
             return Tagged("run", "end sold=" + unitsSold + " bought=" + unitsBought + " net=" + (net >= 0 ? "+" : "") + net
                 + " gold " + goldBefore + "->" + goldAfter + " grain=" + Days(grainDays) + "/" + Days(grainReserve) + "d food=" + Days(foodDays) + "d"
-                + (aborted ? " aborted" : ""));
+                + DayField(day) + BreakdownFields(breakdown) + (aborted ? " aborted" : ""));
+        }
+
+        private static string BreakdownFields(RunBreakdown b)
+        {
+            return b == null ? "" : " stocked=" + b.Stocked + " goods=" + b.Goods + " mounts=" + b.Mounts + " food=" + b.Food
+                + " wood=" + b.Wood + " herd=" + b.Herd + " margin=" + (b.Margin >= 0 ? "+" : "") + b.Margin + "/" + b.MarginUnits + "u";
         }
 
         /// <summary>
@@ -105,13 +139,13 @@ namespace AutoTrader.Diagnostics
             return Tagged("held", text);
         }
 
-        /// <summary>"[day] gold=4380 band=Comfortable C=900 food=9d runs=2 net=+180 forcedSales=0 stopgaps=0" (state at the day's end, totals of its runs)</summary>
+        /// <summary>"[day] gold=4380 band=Comfortable C=900 food=9d runs=2 net=+180 forcedSales=0 stopgaps=0 day=412" (state at the day's end, totals of its runs)</summary>
         public static string Day(long gold, string band, int cashFloor, int foodDays,
-            int runs, long net, int forcedSales, int stopgaps)
+            int runs, long net, int forcedSales, int stopgaps, int day = -1)
         {
             return Tagged("day", "gold=" + gold + " band=" + band + " C=" + cashFloor
                 + " food=" + Days(foodDays) + "d runs=" + runs + " net=" + (net >= 0 ? "+" : "") + net
-                + " forcedSales=" + forcedSales + " stopgaps=" + stopgaps);
+                + " forcedSales=" + forcedSales + " stopgaps=" + stopgaps + DayField(day));
         }
 
         /// <summary>

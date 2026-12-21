@@ -119,6 +119,69 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void RunLines_CarryTheCampaignDay_AppendedAtTheEnd()
+        {
+            Assert.Equal("[run] start town=Epicrotea gold=4200 band=Comfortable C=900 grain=6/5d food=9d day=412",
+                ProofLines.RunStart("Epicrotea", 4200, "Comfortable", 900, 6, 5, 9, 412));
+            Assert.Equal("[day] gold=4380 band=Comfortable C=900 food=9d runs=2 net=+180 forcedSales=0 stopgaps=1 day=412",
+                ProofLines.Day(4380, "Comfortable", 900, 9, 2, 180, 0, 1, 412));
+        }
+
+        [Fact]
+        public void RunEnd_WithBreakdown_ShowsStockedAndMargin_AbortedStaysLast()
+        {
+            var b = new RunBreakdown();
+            b.AddBuy(ReportReason.ResaleProfit, 800);
+            b.AddBuy(ReportReason.RidingMountForSpeed, 356);
+            b.AddBuy(ReportReason.GrainReserve, 100);
+            b.AddBuy(ReportReason.HardwoodForSmithing, 50);
+            b.AddBuy(ReportReason.LivestockForHerd, 20);
+            b.AddSell(120, 100);
+            b.AddSell(90, 100);
+            b.AddSell(500, 0); // purchase price unknown: not in the margin
+            Assert.Equal("[run] end sold=3 bought=5 net=-1326 gold 4200->2874 grain=6/5d food=9d day=412 stocked=1326 goods=800 mounts=356 food=100 wood=50 herd=20 margin=+10/2u",
+                ProofLines.RunEnd(3, 5, -1326, 4200, 2874, 6, 5, 9, false, 412, b));
+            Assert.EndsWith(" margin=+0/0u aborted", ProofLines.RunEnd(0, 0, 0, 1, 1, 6, 5, 9, true, 1, new RunBreakdown()));
+        }
+
+        [Fact]
+        public void Legend_ExplainsTheAbbreviationsAndTheLedgerGold()
+        {
+            string all = string.Join("\n", ProofLines.Legend());
+            Assert.Contains("C = cash floor", all);
+            Assert.Contains("band", all);
+            Assert.Contains("grain=x/yd", all);
+            Assert.Contains("food=Nd", all);
+            Assert.Contains("own ledger", all);
+            Assert.Contains("real gold", all);
+        }
+
+        [Fact]
+        public void RunReverted_Line()
+        {
+            Assert.Equal("[run] reverted net=+33346 not booked (trade screen reset or cancelled)", ProofLines.RunReverted(33346, true));
+            Assert.Contains("already written", ProofLines.RunReverted(-5, false));
+        }
+
+        [Fact]
+        public void DayLedger_RevertedRunIsNotInTheDayTotals()
+        {
+            var day = new DayLedger();
+            day.Book(1, 33346, 0, 0);
+            day.Book(2, -3365, 1, 2);
+            Assert.True(day.Revert(1));
+            Assert.Equal(1, day.Runs);
+            Assert.Equal(-3365, day.Net);
+            Assert.Equal(1, day.ForcedSales);
+            Assert.Equal(2, day.Stopgaps);
+            Assert.False(day.Revert(1)); // already out
+            Assert.False(day.Revert(99)); // unknown
+            day.Clear();
+            Assert.False(day.Revert(2)); // the day line was written
+            Assert.Equal(0, day.Runs);
+        }
+
+        [Fact]
         public void SessionLine_NamesTheTwoSwitchesAsInMcm()
         {
             Assert.Equal("[session] AutoTrader 1.5.7+abc1234 game=v1.5.7 Proof log=on Debug logging=off",

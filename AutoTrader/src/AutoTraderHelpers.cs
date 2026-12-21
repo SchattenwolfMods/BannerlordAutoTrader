@@ -117,6 +117,7 @@ namespace AutoTrader
             // Built before the lock: reading the MCM values and the version must not run under the log lock.
             List<string> lines = new List<string>();
             lines.Add(ProofLines.Session(ModVersionText(), gameVersion, AutoTraderConfig.ProofLog, AutoTraderConfig.DebugMode));
+            lines.AddRange(ProofLines.Legend());
             lines.AddRange(ProofLines.Settings(AutoTraderMcmSettings.DumpValues()));
             lock (logLock)
             {

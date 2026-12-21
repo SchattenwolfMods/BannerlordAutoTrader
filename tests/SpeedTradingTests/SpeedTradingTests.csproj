@@ -27,6 +27,7 @@
     <Compile Include="..\..\AutoTrader\src\Warehouse\DepositUndoPlanner.cs" Link="Warehouse\DepositUndoPlanner.cs" />
     <Compile Include="..\..\AutoTrader\src\Smithing\HardwoodTarget.cs" Link="Smithing\HardwoodTarget.cs" />
     <Compile Include="..\..\AutoTrader\src\Diagnostics\ProofLines.cs" Link="Diagnostics\ProofLines.cs" />
+    <Compile Include="..\..\AutoTrader\src\Diagnostics\RunProofLedgers.cs" Link="Diagnostics\RunProofLedgers.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\SellGate.cs" Link="Trading\SellGate.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\BuyGate.cs" Link="Trading\BuyGate.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\BuyRanking.cs" Link="Trading\BuyRanking.cs" />

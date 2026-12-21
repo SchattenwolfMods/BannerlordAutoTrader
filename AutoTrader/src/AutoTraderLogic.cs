@@ -158,10 +158,13 @@ namespace AutoTrader
         private bool _runAborted;
         private int _runForcedSales;
         // What happened since the last [day] line.
-        private int _dayRuns;
-        private long _dayNet;
-        private int _dayForcedSales;
-        private int _dayStopgaps;
+        // A run is taken out again when the player reverts its trade screen (T-0690).
+        private readonly DayLedger _day = new DayLedger();
+        // Runs with trades whose trade screen is still open: id -> net.
+        private readonly Dictionary<int, long> _openRunNets = new Dictionary<int, long>();
+        private int _runSeq;
+        private int _runId;
+        private RunBreakdown _runBreakdown = new RunBreakdown();
 
         public AutoTraderLogic(ILogicConnector logicConnector)
         {
@@ -215,6 +218,8 @@ namespace AutoTrader
             _runStartAvailable = _availablePlayerGold;
             _runAborted = false;
             _runForcedSales = 0;
+            _runId = ++_runSeq;
+            _runBreakdown = new RunBreakdown();
             AutoTraderHelpers.PrintDebugMessage(" - availablePlayerGold: " + _availablePlayerGold.ToString());
 
             _soldItems = new List<string>();
@@ -243,8 +248,13 @@ namespace AutoTrader
             // Warehouse moves bypass InventoryLogic, so the history does not show them (W2). Reset/Cancel takes them
             // back out of the stash, so the units still stored are read when the screen closes, not when the run ends.
             // A Reset after the run reverts it even if the player then trades by hand and presses Done.
-            Action<bool> tradeClosed = inventoryBooked => onTradeClosed?.Invoke(
-                PendingTradeReport.WasBooked(inventoryBooked, _logicConnector.GetDepositedUnits(), _logicConnector.WasTradeScreenReset()));
+            int thisRunId = _runId;
+            Action<bool> tradeClosed = inventoryBooked =>
+            {
+                bool booked = PendingTradeReport.WasBooked(inventoryBooked, _logicConnector.GetDepositedUnits(), _logicConnector.WasTradeScreenReset());
+                ProofRunClosed(thisRunId, booked);
+                onTradeClosed?.Invoke(booked);
+            };
 
             // Set trading state
             IsTradingActive = true;
@@ -468,7 +478,7 @@ namespace AutoTrader
                 int foodDays = _logicConnector.GetFoodDaysRemaining();
                 int grainDays = GrainDaysNow();
                 AutoTraderHelpers.ProofLine(ProofLines.RunStart(_logicConnector.GetTradePlaceName(), CurrentGold(), _startBand.ToString(),
-                    _cashFloor, grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays));
+                    _cashFloor, grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, _logicConnector.GetCampaignDay()));
             }
             catch (Exception e)
             {
@@ -500,15 +510,55 @@ namespace AutoTrader
                     AutoTraderHelpers.LogError("AutoTraderLogic.ProofRunEnd food figures", e);
                 }
                 AutoTraderHelpers.ProofLine(ProofLines.RunEnd(_unitsSold, _unitsBought, net, _runInitialGold, _runInitialGold + net,
-                    grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, _runAborted));
-                _dayRuns++;
-                _dayNet += net;
-                _dayForcedSales += _runForcedSales;
-                _dayStopgaps += _foodLog.StopgapUnits;
+                    grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, _runAborted, ProofDay(), _runBreakdown));
+                _day.Book(_runId, net, _runForcedSales, _foodLog.StopgapUnits);
+                if (_unitsSold + _unitsBought > 0)
+                {
+                    _openRunNets[_runId] = net;
+                }
             }
             catch (Exception e)
             {
                 AutoTraderHelpers.LogError("AutoTraderLogic.ProofRunEnd", e);
+            }
+        }
+
+        // The campaign day for the proof lines; -1 (field left out) when it cannot be read.
+        private int ProofDay()
+        {
+            try
+            {
+                return _logicConnector.GetCampaignDay();
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("AutoTraderLogic.ProofDay", e);
+                return -1;
+            }
+        }
+
+        // The trade screen of run runId was cancelled or reset: its transfers are gone, so the run leaves the day totals
+        // and one line says so. Runs that traded nothing stay booked (nothing to revert, net 0).
+        private void ProofRunClosed(int runId, bool booked)
+        {
+            try
+            {
+                long net;
+                if (!_openRunNets.TryGetValue(runId, out net))
+                {
+                    return;
+                }
+                _openRunNets.Remove(runId);
+                if (booked)
+                {
+                    return;
+                }
+                bool removed = _day.Revert(runId);
+                AutoTraderHelpers.ProofLine(ProofLines.RunReverted(net, removed));
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("AutoTraderLogic.ProofRunClosed", e);
             }
         }
 
@@ -518,17 +568,14 @@ namespace AutoTrader
         /// </summary>
         public string TakeDailyProofLine()
         {
-            if (_dayRuns == 0)
+            if (_day.Runs == 0)
             {
                 return null;
             }
             long gold = Hero.MainHero.Gold;
             string line = ProofLines.Day(gold, CashFloor.BandOf(gold, _cashFloor).ToString(), _cashFloor,
-                MobileParty.MainParty.GetNumDaysForFoodToLast(), _dayRuns, _dayNet, _dayForcedSales, _dayStopgaps);
-            _dayRuns = 0;
-            _dayNet = 0;
-            _dayForcedSales = 0;
-            _dayStopgaps = 0;
+                MobileParty.MainParty.GetNumDaysForFoodToLast(), _day.Runs, _day.Net, _day.ForcedSales, _day.Stopgaps, ProofDay());
+            _day.Clear();
             return line;
         }
 
@@ -1441,6 +1488,14 @@ namespace AutoTrader
             if (_logicConnector.IsBuying && _logicConnector.IsConsumable())
             {
                 NoteFoodUnit(name, _pendingReason);
+            }
+            if (_logicConnector.IsBuying)
+            {
+                _runBreakdown.AddBuy(_pendingReason, buyoutPrice);
+            }
+            else
+            {
+                _runBreakdown.AddSell(buyoutPrice, _pendingPurchasePrice);
             }
             _proofTrades.Add(_logicConnector.IsBuying, name, buyoutPrice, _pendingReason, goldBefore, CurrentGold(),
                 LivestockProofDetail(isLivestock, buyoutPrice));
