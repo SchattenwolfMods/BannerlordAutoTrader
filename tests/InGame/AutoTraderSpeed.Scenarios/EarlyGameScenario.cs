@@ -30,7 +30,7 @@ namespace AutoTraderSpeed.Scenarios
     /// floor C): pottery is released, gold ends at 2C or more, exactly one "to cover wages" chat line, a report line with reason
     /// SoldToCoverWages, food days at least 5, gold stays at or above C over two campaign days (the harness lets days pass).
     /// C (500 gold, 40 surplus food): observation plus no forced-sale line. D (50,000 gold, Comfortable, seeds as A): pottery
-    /// held, no forced-sale line, no "[buy] Skip: cash floor" line, hardwood or a riding mount bought as before.
+    /// held, no forced-sale line, no "[buy] Skip: cash floor" line, at least one hardwood bought (the market is topped up to 20 hardwood first; restored with the town market).
     /// C is read from the first "cash floor: start W=.. F=.. C=.." line of each run's mod log (the in-run value). Per variant the
     /// scenario also logs gold, TotalWage, food days, the party delta and the verdict lines of every seeded stack.
     /// Gold, party items, troops, MCM values, purchase records and the town's gold, market and stash are restored in the
@@ -42,6 +42,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int TroopCount = 20;
         private const int GoldA = 500;
         private const int GoldD = 50000;
+        private const int HardwoodSeedCount = 20;
         private const int ObservedDays = 2;
         private const string ForcedSaleMarker = "to cover wages";
         private const string CashFloorSkipMarker = "[buy] Skip: cash floor";
@@ -346,9 +347,15 @@ namespace AutoTraderSpeed.Scenarios
                     ctx.Check(tag + ".no-cash-floor-skips", skips == 0, "no '" + CashFloorSkipMarker + "' line in this run's log", skips + " line(s)");
                     HashSet<string> purposeNames = PurposeNames(items);
                     List<string> purpose = boughtNames.Where(purposeNames.Contains).ToList();
-                    ctx.Check(tag + ".purpose-buys-unchanged", purpose.Count > 0,
-                        "at least one hardwood or riding mount bought (Comfortable band, as before)",
-                        purpose.Count == 0 ? "none bought" : string.Join(", ", purpose.GroupBy(n => n).Select(g => g.Key + " x" + g.Count())));
+                    // The market was seeded with hardwood (Seed), and AT targets 100 hardwood at stock 0, so hardwood must be bought;
+                    // a riding mount bought in addition is fine, but no longer enough on its own.
+                    string hardwoodName = HardwoodName();
+                    int hardwoodBought = hardwoodName == null ? 0 : boughtNames.Count(n => n == hardwoodName);
+                    ctx.Check(tag + ".purpose-buys-unchanged", hardwoodBought > 0,
+                        "at least one hardwood bought (market seeded with " + HardwoodSeedCount + " hardwood, Comfortable band; a riding mount in addition is fine)",
+                        hardwoodBought == 0
+                            ? "no hardwood bought; purpose buys: " + (purpose.Count == 0 ? "none" : string.Join(", ", purpose.GroupBy(n => n).Select(g => g.Key + " x" + g.Count())))
+                            : "hardwood x" + hardwoodBought + "; purpose buys: " + string.Join(", ", purpose.GroupBy(n => n).Select(g => g.Key + " x" + g.Count())));
                     break;
             }
         }
@@ -591,11 +598,40 @@ namespace AutoTraderSpeed.Scenarios
                     : items.GainGood.StringId + " local price " + gainPrice + ", purchase record average " + gainAverage
                     + " (below); no records for " + string.Join(", ", items.Loot.Select(l => l.StringId))));
 
+            // Variant D checks that AT still buys for its purpose; that needs hardwood on offer, which random market stock
+            // does not guarantee. Added to the town market only; TradeStateBackup (captured before any seeding) restores it.
+            if (variant.Key == "d")
+            {
+                int stock = MarketCount(town, DefaultItems.HardWood);
+                int missing = HardwoodSeedCount - stock;
+                if (missing > 0)
+                {
+                    town.ItemRoster.AddToCounts(DefaultItems.HardWood, missing);
+                }
+                ctx.Log("seeded market: " + DefaultItems.HardWood.StringId + " stock " + stock + (missing > 0 ? " + " + missing + " added" : " (enough, nothing added)")
+                    + " -> " + MarketCount(town, DefaultItems.HardWood) + " in " + town.StringId);
+            }
+
             // The floor with the seeded food and the real wage bill; the in-run value (cash floor log line) decides the checks.
             probeFloor = CashFloorApi.CurrentCashFloorGold;
             int gold = variant.Trap ? Math.Max(1, probeFloor / 2) : variant.Gold;
             Hero.MainHero.ChangeHeroGold(gold - Hero.MainHero.Gold);
             return gold;
+        }
+
+        private static int MarketCount(Settlement town, ItemObject item)
+        {
+            int sum = 0;
+            ItemRoster market = town.ItemRoster;
+            for (int i = 0; i < market.Count; i++)
+            {
+                ItemRosterElement element = market.GetElementCopyAtIndex(i);
+                if (element.EquipmentElement.Item == item)
+                {
+                    sum += element.Amount;
+                }
+            }
+            return sum;
         }
 
         private static int LocalPrice(Settlement town, ItemObject item)
