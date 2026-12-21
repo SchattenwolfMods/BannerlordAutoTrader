@@ -1,8 +1,44 @@
+using System;
 using System.Collections.Generic;
 using AutoTrader.Report;
 
 namespace AutoTrader.Diagnostics
 {
+    /// <summary>
+    /// Shadow of the riding-mount price hold (T-0696): the spare mounts a run sold although the hold would have kept
+    /// them, counted per item once each unit is booked. Engine-free; read once at the run end, one "[held] ... shadow"
+    /// line per item, ordered by name.
+    /// </summary>
+    public sealed class MountHoldShadowTally
+    {
+        private readonly Dictionary<string, int> _units = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        public void Note(string item)
+        {
+            string key = item ?? string.Empty;
+            int units;
+            _units.TryGetValue(key, out units);
+            _units[key] = units + 1;
+        }
+
+        public IList<string> Lines()
+        {
+            var names = new List<string>(_units.Keys);
+            names.Sort(StringComparer.Ordinal);
+            var lines = new List<string>(names.Count);
+            foreach (string name in names)
+            {
+                lines.Add(ProofLines.MountHoldShadow(name, _units[name]));
+            }
+            return lines;
+        }
+
+        public void Clear()
+        {
+            _units.Clear();
+        }
+    }
+
     /// <summary>
     /// What one run spent on stock, by kind, and the realized margin of its sales against their purchase price
     /// (T-0696). Engine-free; fed unit by unit, read once for the "[run] end" line. A negative run net is mostly

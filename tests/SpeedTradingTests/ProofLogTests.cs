@@ -252,5 +252,31 @@ namespace SpeedTradingTests
             cap.Reset(0);
             Assert.False(cap.Add("1"));
         }
+
+        [Fact]
+        public void MountHoldShadow_OneLinePerItemWithTheUnitsSold()
+        {
+            var tally = new MountHoldShadowTally();
+            tally.Note("Hunter");
+            tally.Note("Hunter");
+            tally.Note("Courser");
+            tally.Note("Hunter");
+
+            Assert.Equal(new[]
+            {
+                "[held] Courser x1 why=BelowPurchasePrice shadow",
+                "[held] Hunter x3 why=BelowPurchasePrice shadow",
+            }, tally.Lines());
+        }
+
+        [Fact]
+        public void MountHoldShadow_ClearStartsTheNextRunEmpty()
+        {
+            var tally = new MountHoldShadowTally();
+            tally.Note("Hunter");
+            tally.Clear();
+
+            Assert.Empty(tally.Lines());
+        }
     }
 }

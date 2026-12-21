@@ -261,7 +261,7 @@ Rules (engine-free in `Trading/MountPricing.cs`; as they would act when switched
   = `max(0, ridable - target - herdRoom)` mounts push the herd over the party size, which is the only real cost
   of keeping one (spare mounts add 20 cargo capacity, weigh nothing, and cost no speed within the herd room).
   Mounts without a purchase record (loot, prisoners) are sold as before.
-- **Proof log (shadow).** A buy above the cap writes `[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow`
-  (once per item and run, the mount is bought); a sold mount stack the hold would have kept writes
-  `[held] Hunter x6 why=BelowPurchasePrice shadow` (not listed as kept in the trade report).
+- **Proof log (shadow).** A buy above the cap writes, once the unit is booked, `[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow`
+  (once per item and run, the mount is bought); the mount units sold although the hold would have kept them are counted per item and written at the run end, one line per item,
+  `[held] Hunter x6 why=BelowPurchasePrice shadow` (x6 = units sold; not listed as kept in the trade report).
 - Constants, no MCM setting: `MountPricing.MaxBuyPercentOfValue` (125) and `MinSellPercentOfPurchase` (90).

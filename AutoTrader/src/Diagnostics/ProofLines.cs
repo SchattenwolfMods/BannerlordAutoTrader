@@ -46,8 +46,8 @@ namespace AutoTrader.Diagnostics
         }
 
         /// <summary>
-        /// "[held] Hunter x2 why=BelowPurchasePrice shadow": a spare mount stack was sold although it is priced far below
-        /// its purchase; the price hold only reports (shadow mode), the trade report does not list it as kept.
+        /// "[held] Hunter x2 why=BelowPurchasePrice shadow": spare mount units of one item, sold in a run although priced far below
+        /// their purchase; the price hold only reports (shadow mode), the trade report does not list it as kept.
         /// </summary>
         public static string MountHoldShadow(string item, int units)
         {

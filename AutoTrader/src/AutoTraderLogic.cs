@@ -45,6 +45,11 @@ namespace AutoTrader
         private int _sellForcedMountBudget;
         // Items whose overpriced riding-mount buy was already logged this run ("[skip]" once per item).
         private readonly HashSet<string> _mountPriceSkipLogged = new HashSet<string>();
+        // Shadow of the mount price rules (T-0696) for the unit being traded; logged only once the unit is booked.
+        // Base value of a buy the cap would have skipped (0 = none); a sale the price hold would have kept.
+        private int _pendingMountCapBaseValue;
+        private bool _pendingMountHoldShadow;
+        private readonly MountHoldShadowTally _mountHoldShadow = new MountHoldShadowTally();
         private int _sellWarBudget;
         private int _sellNobleBudget;
         private int _sellPackBudget;
@@ -478,6 +483,7 @@ namespace AutoTrader
         private void ProofRunStart()
         {
             _mountPriceSkipLogged.Clear();
+            _mountHoldShadow.Clear();
             try
             {
                 int foodDays = _logicConnector.GetFoodDaysRemaining();
@@ -500,6 +506,10 @@ namespace AutoTrader
                 if (report != null)
                 {
                     AutoTraderHelpers.ProofLine(ProofLines.Held(report.Lines));
+                }
+                foreach (string line in _mountHoldShadow.Lines())
+                {
+                    AutoTraderHelpers.ProofLine(line);
                 }
                 long net = _availablePlayerGold - _runStartAvailable;
                 int grainDays = int.MaxValue;
@@ -785,6 +795,7 @@ namespace AutoTrader
             public bool SellUnit(string stackKey, int price)
             {
                 _logic._pendingSellBudget = SellBudget.None;
+                _logic._pendingMountHoldShadow = false;
                 _logic._pendingReason = ReportReason.SoldToCoverWages;
                 _logic._pendingPurchasePrice = _averagePurchase;
                 if (!_logic.ReserveAllowsRelease())
@@ -1504,6 +1515,16 @@ namespace AutoTrader
             {
                 _runBreakdown.AddSell(buyoutPrice, _pendingPurchasePrice);
             }
+            if (_logicConnector.IsBuying && _pendingMountCapBaseValue > 0)
+            {
+                ProofMountPriceSkip(name, buyoutPrice, _pendingMountCapBaseValue);
+            }
+            else if (!_logicConnector.IsBuying && _pendingMountHoldShadow)
+            {
+                _mountHoldShadow.Note(name);
+            }
+            _pendingMountCapBaseValue = 0;
+            _pendingMountHoldShadow = false;
             _proofTrades.Add(_logicConnector.IsBuying, name, buyoutPrice, _pendingReason, goldBefore, CurrentGold(),
                 LivestockProofDetail(isLivestock, buyoutPrice));
             if (!_logicConnector.IsBuying && _pendingReason == ReportReason.SoldToCoverWages)
@@ -1590,6 +1611,7 @@ namespace AutoTrader
         {
             AutoTraderHelpers.PrintDebugMessage("### Can buy check ###");
             _pendingBuyBudget = BuyBudget.None;
+            _pendingMountCapBaseValue = 0;
             _pendingFodderYield = 0;
             _pendingReason = ReportReason.None;
             _pendingTradeDetail = null;
@@ -1643,10 +1665,11 @@ namespace AutoTrader
                 {
                     return false;
                 }
-                // Shadow of the mount buy cap (T-0696): the mount is bought, the proof line says it would have been skipped.
+                // Shadow of the mount buy cap (T-0696): the mount is bought; once it is booked, the proof line says it
+                // would have been skipped.
                 if (MountPricing.WouldSkipBuy(decision, item))
                 {
-                    ProofMountPriceSkip(buyoutPrice, item.BaseValue);
+                    _pendingMountCapBaseValue = item.BaseValue;
                 }
                 _pendingBuyBudget = decision.Budget;
                 _pendingReason = decision.Code;
@@ -2077,6 +2100,7 @@ namespace AutoTrader
         {
             AutoTraderHelpers.PrintDebugMessage("### Can sell check ###");
             _pendingSellBudget = SellBudget.None;
+            _pendingMountHoldShadow = false;
             _pendingReason = ReportReason.None;
             _pendingPurchasePrice = averagePurchase;
             // Retrieve price
@@ -2109,11 +2133,9 @@ namespace AutoTrader
                 {
                     return false;
                 }
-                // Shadow of the mount price hold (T-0696): the sale goes ahead, the proof line says it would have been held.
-                if (MountPricing.WouldHoldSale(decision, itemView, _sellForcedMountBudget))
-                {
-                    ProofMountHoldShadow(amount);
-                }
+                // Shadow of the mount price hold (T-0696): the sale goes ahead; once it is booked, the unit is counted
+                // for the run-end line that says it would have been held.
+                _pendingMountHoldShadow = MountPricing.WouldHoldSale(decision, itemView, _sellForcedMountBudget);
                 _pendingSellBudget = decision.Budget;
                 _pendingReason = decision.Code;
                 return true;
@@ -2221,13 +2243,13 @@ namespace AutoTrader
             return true;
         }
 
-        // "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow", once per item and run.
-        private void ProofMountPriceSkip(int price, int baseValue)
+        // "[skip] Hunter @700 reason=MountPriceAboveCap value=500 cap=625 shadow": a booked mount buy the cap would have
+        // skipped, once per item and run (the price of the first such unit).
+        private void ProofMountPriceSkip(string name, int price, int baseValue)
         {
             try
             {
-                string name = _logicConnector.GetItemName();
-                if (_mountPriceSkipLogged.Add(name))
+                if (_mountPriceSkipLogged.Add(name ?? string.Empty))
                 {
                     _proofTrades.Flush();
                     AutoTraderHelpers.ProofLine(ProofLines.MountPriceSkipShadow(name, price, baseValue, MountPricing.BuyCap(baseValue)));
@@ -2236,20 +2258,6 @@ namespace AutoTrader
             catch (Exception e)
             {
                 AutoTraderHelpers.LogError("AutoTraderLogic.ProofMountPriceSkip", e);
-            }
-        }
-
-        // "[held] Hunter x2 why=BelowPurchasePrice shadow": a spare mount sold although the price hold would have kept it.
-        private void ProofMountHoldShadow(int amount)
-        {
-            try
-            {
-                _proofTrades.Flush();
-                AutoTraderHelpers.ProofLine(ProofLines.MountHoldShadow(_logicConnector.GetItemName(), amount));
-            }
-            catch (Exception e)
-            {
-                AutoTraderHelpers.LogError("AutoTraderLogic.ProofMountHoldShadow", e);
             }
         }
 
