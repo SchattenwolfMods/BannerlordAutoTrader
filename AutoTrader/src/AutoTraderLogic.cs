@@ -162,7 +162,7 @@ namespace AutoTrader
         private bool _runAborted;
         private int _runForcedSales;
         // What happened since the last [day] line.
-        // A run is taken out again when the player reverts its trade screen (T-0690).
+        // A run is taken out again when the player reverts its trade screen (T-0696).
         private readonly DayLedger _day = new DayLedger();
         // Runs with trades whose trade screen is still open: id -> net.
         private readonly Dictionary<int, long> _openRunNets = new Dictionary<int, long>();

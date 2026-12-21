@@ -5,7 +5,7 @@ namespace AutoTrader.Diagnostics
 {
     /// <summary>
     /// What one run spent on stock, by kind, and the realized margin of its sales against their purchase price
-    /// (T-0690). Engine-free; fed unit by unit, read once for the "[run] end" line. A negative run net is mostly
+    /// (T-0696). Engine-free; fed unit by unit, read once for the "[run] end" line. A negative run net is mostly
     /// this stock bought and kept, not a loss.
     /// </summary>
     public sealed class RunBreakdown
@@ -64,7 +64,7 @@ namespace AutoTrader.Diagnostics
 
     /// <summary>
     /// The runs counted since the last "[day]" line. A run is booked when it ends, but its transfers are only staged
-    /// until Done: Cancel/Reset of the trade screen reverts them, so the run must leave the day totals again (T-0690).
+    /// until Done: Cancel/Reset of the trade screen reverts them, so the run must leave the day totals again (T-0696).
     /// </summary>
     public sealed class DayLedger
     {
