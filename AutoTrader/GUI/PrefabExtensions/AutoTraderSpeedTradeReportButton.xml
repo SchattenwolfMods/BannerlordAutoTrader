@@ -11,7 +11,7 @@
   vanilla children carry no index (the swap button's index 0 belongs to its own scope SwapPlacesButtonScope).
   Single root widget.
 -->
-<ButtonWidget Id="AutoTraderSpeedReportButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="56" HorizontalAlignment="Center" MarginTop="6" Brush="Popup.Cancel.Button.NineGrid" Command.Click="ExecuteAtOpenTradeReport" IsVisible="@IsTrading" UpdateChildrenStates="true">
+<ButtonWidget Id="AutoTraderSpeedReportButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="64" HorizontalAlignment="Center" MarginTop="6" Brush="Popup.Cancel.Button.NineGrid" Command.Click="ExecuteAtOpenTradeReport" IsVisible="@IsTrading" UpdateChildrenStates="true">
   <Children>
     <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="35" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="Popup.Button.Text" Text="@AtReportButtonText" />
   </Children>

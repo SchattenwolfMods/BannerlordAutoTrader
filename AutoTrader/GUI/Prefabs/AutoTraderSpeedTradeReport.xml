@@ -13,14 +13,22 @@
     <Constant Name="Popup.CloseButton.Width" BrushName="Popup.CloseButton" BrushLayer="Default" BrushValueType="Width" />
     <Constant Name="Popup.CloseButton.Height" BrushName="Popup.CloseButton" BrushLayer="Default" BrushValueType="Height" />
 
+    <Constant Name="Header.Tab.Left.Width" BrushLayer="Default" BrushName="Header.Tab.Left" BrushValueType="Width" />
+    <Constant Name="Header.Tab.Left.Height" BrushLayer="Default" BrushName="Header.Tab.Left" BrushValueType="Height" />
+    <Constant Name="Header.Tab.Left.Width.Scaled" MultiplyResult="0.90" Value="!Header.Tab.Left.Width" />
+    <Constant Name="Header.Tab.Left.Height.Scaled" MultiplyResult="0.90" Value="!Header.Tab.Left.Height" />
+    <Constant Name="Header.Tab.Right.Width" BrushLayer="Default" BrushName="Header.Tab.Right" BrushValueType="Width" />
+    <Constant Name="Header.Tab.Right.Height" BrushLayer="Default" BrushName="Header.Tab.Right" BrushValueType="Height" />
+    <Constant Name="Header.Tab.Right.Width.Scaled" MultiplyResult="0.90" Value="!Header.Tab.Right.Width" />
+    <Constant Name="Header.Tab.Right.Height.Scaled" MultiplyResult="0.90" Value="!Header.Tab.Right.Height" />
     <Constant Name="Header.Tab.Center.Width" BrushLayer="Default" BrushName="Header.Tab.Center" BrushValueType="Width" />
     <Constant Name="Header.Tab.Center.Height" BrushLayer="Default" BrushName="Header.Tab.Center" BrushValueType="Height" />
     <Constant Name="Header.Tab.Center.Width.Scaled" MultiplyResult="0.90" Value="!Header.Tab.Center.Width" />
     <Constant Name="Header.Tab.Center.Height.Scaled" MultiplyResult="0.90" Value="!Header.Tab.Center.Height" />
 
     <!-- Run arrows: the vanilla encyclopedia back/forward buttons are 41x48 (EncyclopediaBar.xml); scaled to the 40 high context line. -->
-    <Constant Name="Arrow.Width" Value="34" />
-    <Constant Name="Arrow.Height" Value="40" />
+    <Constant Name="Arrow.Width" Value="41" />
+    <Constant Name="Arrow.Height" Value="48" />
 
     <!--
       Column widths. About 30 percent of room for German is planned in the text columns
@@ -64,7 +72,7 @@
                     <!--1. Title and context line. Run arrows follow the vanilla encyclopedia back/forward buttons (SandBox/GUI/Prefabs/Encyclopedia/EncyclopediaBar.xml): ButtonRightBigArrowBrush1 is the unflipped arrow_large_pointing_left (points left) and sits on the left, ButtonLeftBigArrowBrush1 is flipped (points right). Both have a Disabled style (Native/GUI/Brushes/Main.xml), so IsEnabled=false dims them; widget AlphaFactor did not dim the small arrow brushes (rig job 20261215-103423-2938).-->
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="65" MarginTop="5" Brush="Popup.Title.Text" Text="@TitleText" />
 
-                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="40" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight" IsVisible="@HasRuns">
+                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="!Arrow.Height" HorizontalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight" IsVisible="@HasRuns">
                       <Children>
                         <ButtonWidget Id="NewerButton" DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Arrow.Width" SuggestedHeight="!Arrow.Height" VerticalAlignment="Center" Brush="ButtonRightBigArrowBrush1" Command.Click="ExecuteShowNewer" IsEnabled="@CanShowNewer">
                           <Children>
@@ -231,20 +239,20 @@
 
                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="12" Brush="Clan.Subtitle.Text" Brush.TextHorizontalAlignment="Left" Text="@GoodsHeader" />
 
-                        <!--3. Tabs (ClanScreen.xml line 135 pattern)-->
+                        <!--3. Tabs (ClanScreen.xml line 135 pattern): left, centre and right shape, the centre one 6 lower as there.-->
                         <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginTop="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
                           <Children>
-                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Header.Tab.Center.Width.Scaled" SuggestedHeight="!Header.Tab.Center.Height.Scaled" Brush="Header.Tab.Center" Command.Click="ExecuteSelectBought" IsSelected="@IsBoughtSelected" UpdateChildrenStates="true">
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Header.Tab.Left.Width.Scaled" SuggestedHeight="!Header.Tab.Left.Height.Scaled" Brush="Header.Tab.Left" Command.Click="ExecuteSelectBought" IsSelected="@IsBoughtSelected" UpdateChildrenStates="true">
                               <Children>
                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Text="@BoughtTabText" />
                               </Children>
                             </ButtonWidget>
-                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Header.Tab.Center.Width.Scaled" SuggestedHeight="!Header.Tab.Center.Height.Scaled" Brush="Header.Tab.Center" Command.Click="ExecuteSelectSold" IsSelected="@IsSoldSelected" UpdateChildrenStates="true">
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Header.Tab.Center.Width.Scaled" SuggestedHeight="!Header.Tab.Center.Height.Scaled" PositionYOffset="6" Brush="Header.Tab.Center" Command.Click="ExecuteSelectSold" IsSelected="@IsSoldSelected" UpdateChildrenStates="true">
                               <Children>
                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Text="@SoldTabText" />
                               </Children>
                             </ButtonWidget>
-                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Header.Tab.Center.Width.Scaled" SuggestedHeight="!Header.Tab.Center.Height.Scaled" Brush="Header.Tab.Center" Command.Click="ExecuteSelectKept" IsSelected="@IsKeptSelected" UpdateChildrenStates="true">
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Header.Tab.Right.Width.Scaled" SuggestedHeight="!Header.Tab.Right.Height.Scaled" Brush="Header.Tab.Right" Command.Click="ExecuteSelectKept" IsSelected="@IsKeptSelected" UpdateChildrenStates="true">
                               <Children>
                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Clan.TabControl.Text" Text="@KeptTabText" />
                               </Children>
