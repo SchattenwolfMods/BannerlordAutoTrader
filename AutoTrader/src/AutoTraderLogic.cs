@@ -244,8 +244,9 @@ namespace AutoTrader
             _storedUnits = 0;
             int startAvailableGold = _availablePlayerGold;
             _availableMerchantGold = _logicConnector.GetMerchantGold();
-            UpdateAvailableInventoryCapacity();
+            // Settings first: the cargo budgets below depend on the configured capacity limit.
             AutoTraderMcmSettings.Apply();
+            UpdateAvailableInventoryCapacity();
             LogEffectiveSettings();
             ComputeMountBudgets();
             _reportGuard.Reset();
