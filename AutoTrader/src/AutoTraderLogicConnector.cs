@@ -41,6 +41,8 @@ namespace AutoTrader
         private TradeScreenDeposits _screenDeposits;
         // The trade screen whose Reset is watched for the trade report, and whether it was reset after the run.
         private InventoryLogic _resetWatchedLogic;
+        // The unbooked trade of a run without a trade screen.
+        private InventoryLogic _headlessLogic;
         private bool _tradeScreenReset;
 
         bool ILogicConnector.IsCaravan { get { return _isCaravan; } set { _isCaravan = value; } }
@@ -129,6 +131,118 @@ namespace AutoTrader
             return TryPrepareInventoryLogic();
         }
 
+        // The same InventoryLogic InventoryScreenHelper.OpenScreenAsTrade builds for a town (v1.5.7, ilspy), without
+        // pushing an InventoryState. DoneLogic books it; that is all the screen's Done does with a trade.
+        public bool InitHeadlessInventory()
+        {
+            ReleaseRunCaches();
+            if (_screenDeposits != null)
+            {
+                _screenDeposits.Detach();
+                _screenDeposits = null;
+            }
+            UnwatchReset();
+            _tradeScreenReset = false;
+            _headlessLogic = null;
+
+            Settlement settlement = Settlement.CurrentSettlement;
+            if (settlement == null || !settlement.IsTown)
+            {
+                return false;
+            }
+            RefreshQuestDemands();
+            InventoryLogic logic = new InventoryLogic(settlement.Town.Owner);
+            logic.Initialize(settlement.ItemRoster, PartyBase.MainParty.ItemRoster, PartyBase.MainParty.MemberRoster, true, true,
+                CharacterObject.PlayerCharacter, InventoryScreenHelper.InventoryCategoryType.None, settlement.Town.MarketData,
+                false, InventoryScreenHelper.InventoryMode.Trade);
+            logic.SetInventoryListener(new TownInventoryListener(settlement.Town));
+            _headlessLogic = logic;
+            PrepareInventoryLogic(logic);
+            return true;
+        }
+
+        public void CommitHeadlessTrade()
+        {
+            InventoryLogic logic = _headlessLogic;
+            if (logic == null)
+            {
+                return;
+            }
+            bool booked;
+            try
+            {
+                booked = logic.DoneLogic();
+            }
+            catch
+            {
+                // Part of it may be booked already: never revert after this.
+                EndHeadlessTrade();
+                throw;
+            }
+            if (!booked)
+            {
+                throw new InvalidOperationException("The game refused the trade");
+            }
+            EndHeadlessTrade();
+        }
+
+        public bool RevertHeadlessTrade()
+        {
+            InventoryLogic logic = _headlessLogic;
+            if (logic == null)
+            {
+                return false;
+            }
+            // Like Cancel: restores the rosters and, through AfterReset, takes warehouse deposits back.
+            logic.Reset(true);
+            EndHeadlessTrade();
+            return true;
+        }
+
+        private void EndHeadlessTrade()
+        {
+            _headlessLogic = null;
+            if (_screenDeposits != null)
+            {
+                _screenDeposits.Detach();
+            }
+        }
+
+        // What vanilla's private MerchantInventoryListener does for a town.
+        private sealed class TownInventoryListener : InventoryListener
+        {
+            private readonly SettlementComponent _town;
+
+            public TownInventoryListener(SettlementComponent town)
+            {
+                _town = town;
+            }
+
+            public override int GetGold()
+            {
+                return _town.Gold;
+            }
+
+            public override TextObject GetTraderName()
+            {
+                return _town.Owner.Name;
+            }
+
+            public override void SetGold(int gold)
+            {
+                _town.ChangeGold(gold - _town.Gold);
+            }
+
+            public override PartyBase GetOppositeParty()
+            {
+                return _town.Owner;
+            }
+
+            public override void OnTransaction()
+            {
+            }
+        }
+
         // Runs from InventoryScreenHelper.CloseInventoryPresentation after Done AND after Cancel (v1.5.7, ilspy).
         // Cancel first calls InventoryLogic.Reset, which clears the transaction history and restores the rosters;
         // DoneLogic does not clear the history. So "something was bought or sold" tells Done from Cancel.
@@ -215,16 +329,22 @@ namespace AutoTrader
                 return false;
             }
 
-            // One state per screen: every screen has its own InventoryLogic.
-            _screenDeposits = new TradeScreenDeposits(_inventoryLogic);
-            _screenDeposits.Attach();
+            PrepareInventoryLogic(_inventoryLogic);
             WatchReset(_inventoryLogic);
-
-            if (_inventoryLogic.TotalAmountChange == null)
-            {
-                _inventoryLogic.TotalAmountChange = _ => { };
-            }
             return true;
+        }
+
+        private void PrepareInventoryLogic(InventoryLogic logic)
+        {
+            _inventoryLogic = logic;
+            // One state per screen: every screen has its own InventoryLogic.
+            _screenDeposits = new TradeScreenDeposits(logic);
+            _screenDeposits.Attach();
+
+            if (logic.TotalAmountChange == null)
+            {
+                logic.TotalAmountChange = _ => { };
+            }
         }
 
         public void BeginInventoryDisplayRefresh()

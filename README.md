@@ -5,6 +5,7 @@
 Your party trades for you. One option in town sells and buys, and you stay fast.
 
 - Sells and buys in one step, with a report of what happened and why
+- Optional: trade on each town entry (no town menu option then). Villages keep the menu option
 - Won't sell below what you paid while a nearby town pays more
 - Handles mounts and pack animals with your party speed in mind
 - Food and wages come first; quest items stay safe
@@ -107,9 +108,11 @@ Further setup notes: [CONTRIBUTING.md](CONTRIBUTING.md). To get the original mod
 ## Configuration
 
 Open Mod Options (MCM) and pick "AutoTrader". The options are
-grouped as Pricing, Budget & Capacity, Goods & Equipment, Supplies, Animals, Warehouse, Diagnostics and Trade report, and
+grouped as Pricing, Budget & Capacity, Goods & Equipment, Supplies, Animals, Warehouse, Diagnostics, Trade report and Automation, and
 there are four built-in presets (Merchant, Warlord, Blacksmith, Minimalist). A German translation is
 included.
+
+"Trade automatically when entering a town" (Automation, off by default) runs the autotrade once per town visit and hides the town menu option while on.
 
 ## Custom profiles
 

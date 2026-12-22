@@ -157,6 +157,7 @@ namespace AutoTraderSpeed.Scenarios
             bool originalDebug = settings.DebugMode;
             bool originalNoLoss = settings.NoLossSales;
             bool originalShowReport = settings.OpenTradeReportAfterRun;
+            bool originalOnEntry = settings.TradeOnTownEntry;
             int originalMinProfitGold = settings.MinResaleProfitGold;
             int originalMinProfitPercent = settings.MinResaleProfitPercent;
             bool languageChanged = false;
@@ -170,6 +171,8 @@ namespace AutoTraderSpeed.Scenarios
                 // The default is off: the report opens only on demand. A fresh settings object is the shipped default.
                 bool defaultOff = !new AutoTraderMcmSettings().OpenTradeReportAfterRun;
                 settings.OpenTradeReportAfterRun = false;
+                // Everything up to the town entry phase at the end trades through the menu option.
+                settings.TradeOnTownEntry = false;
                 // The minimum resale profit would skip small stacks; the report window is checked with bought rows.
                 settings.MinResaleProfitGold = 0;
                 settings.MinResaleProfitPercent = 0;
@@ -536,7 +539,7 @@ namespace AutoTraderSpeed.Scenarios
                             }
 
                             string deLine = ModLogFile.ReadSince(deRun.LogOffset).Split('\n')
-                                .LastOrDefault(x => x.Contains("[chat] "))?.TrimEnd('\r');
+                                .LastOrDefault(x => x.Contains("AutoTrader: ") && x.Contains(" verkauft, "))?.TrimEnd('\r');
                             ctx.Check("de.chat-line", deLine != null && deLine.Contains(" verkauft, ") && deLine.Contains("in Tiere investiert."),
                                 "German chat line with the trade summary and the animal investment",
                                 deLine == null ? "no chat line since the German run" : "'" + deLine + "'");
@@ -604,6 +607,14 @@ namespace AutoTraderSpeed.Scenarios
                 }
                 bool outside = PlayerEncounter.Current == null && MobileParty.MainParty.CurrentSettlement == null;
                 ctx.Check("town.left", outside, "no encounter, party outside any settlement", outside ? "outside" : "still in the town");
+
+                if (outside)
+                {
+                    foreach (ScenarioStep step in TownEntryPhase(ctx, settings, town, surplus, history))
+                    {
+                        yield return step;
+                    }
+                }
             }
             finally
             {
@@ -623,6 +634,7 @@ namespace AutoTraderSpeed.Scenarios
                 settings.DebugMode = originalDebug;
                 settings.NoLossSales = originalNoLoss;
                 settings.OpenTradeReportAfterRun = originalShowReport;
+                settings.TradeOnTownEntry = originalOnEntry;
                 settings.MinResaleProfitGold = originalMinProfitGold;
                 settings.MinResaleProfitPercent = originalMinProfitPercent;
                 AutoTraderMcmSettings.Apply();
@@ -639,6 +651,81 @@ namespace AutoTraderSpeed.Scenarios
         }
 
         // ---------------------------------------------------------------- phases
+
+        // T-0636: the automatic run on town entry. Judged by the summary line and the live party, never by proof lines.
+        private static IEnumerable<ScenarioStep> TownEntryPhase(IScenarioContext ctx, AutoTraderMcmSettings settings, Settlement town,
+            ItemObject surplus, List<TradeRunReport> history)
+        {
+            ItemRoster items = MobileParty.MainParty.ItemRoster;
+            items.AddToCounts(surplus, SurplusCount);
+
+            // Off: entering trades nothing and the option is there.
+            history.Clear();
+            long offset = ModLogFile.Length();
+            foreach (ScenarioStep step in TownFixture.EnterTown(town))
+            {
+                yield return step;
+            }
+            yield return ScenarioStep.Ticks(ScreenTicks);
+            int runs = SummaryLine.Matches(ModLogFile.ReadSince(offset)).Count;
+            ctx.Check("auto.off-no-run", runs == 0 && history.Count == 0, "no run on entry with the switch off",
+                runs + " summary lines, " + history.Count + " reports");
+            bool visible = TownOptionVisible();
+            ctx.Check("auto.off-option-visible", visible, TownOptionId + " shown with the switch off", visible ? "shown" : "hidden");
+            foreach (ScenarioStep step in TownFixture.LeaveTown())
+            {
+                yield return step;
+            }
+
+            // On: exactly one booked run, no screen, option gone.
+            settings.TradeOnTownEntry = true;
+            int goldBefore = Hero.MainHero.Gold;
+            int surplusBefore = items.GetItemNumber(surplus);
+            offset = ModLogFile.Length();
+            foreach (ScenarioStep step in TownFixture.EnterTown(town))
+            {
+                yield return step;
+            }
+            yield return ScenarioStep.Ticks(ScreenTicks);
+            runs = SummaryLine.Matches(ModLogFile.ReadSince(offset)).Count;
+            ctx.Check("auto.on-one-run", runs == 1 && history.Count == 1, "one run on entry", runs + " summary lines, " + history.Count + " reports");
+
+            TradeRunReport report = history.FirstOrDefault();
+            int sold = report == null ? 0 : report.Lines.Where(l => l.Action == ReportAction.Sold).Sum(l => l.Quantity);
+            int bought = report == null ? 0 : report.Lines.Where(l => l.Action == ReportAction.Bought).Sum(l => l.Quantity);
+            int goldDelta = Hero.MainHero.Gold - goldBefore;
+            int surplusAfter = items.GetItemNumber(surplus);
+            ctx.Check("auto.on-goods-applied", report != null && sold > 0 && surplusAfter < surplusBefore && goldDelta == report.NetGold,
+                "surplus sold from the party and hero gold moved by the report's net",
+                "sold " + sold + ", bought " + bought + ", surplus " + surplusBefore + " -> " + surplusAfter + ", gold delta " + goldDelta
+                + ", report net " + (report == null ? "none" : report.NetGold.ToString()));
+            bool noScreen = !ScreenFixture.IsInventoryOpen && !TradeReportScreen.IsOpen && TownFixture.IsInTownMenu();
+            ctx.Check("auto.on-no-screen", noScreen, "town menu, no trade screen, no report window",
+                "menu '" + CurrentMenuId() + "', inventory " + ScreenFixture.IsInventoryOpen + ", report " + TradeReportScreen.IsOpen);
+            visible = TownOptionVisible();
+            ctx.Check("auto.on-option-hidden", !visible, TownOptionId + " hidden with the switch on", visible ? "shown" : "hidden");
+
+            GameMenu.SwitchToMenu("town");
+            yield return ScenarioStep.Ticks(ScreenTicks);
+            runs = SummaryLine.Matches(ModLogFile.ReadSince(offset)).Count;
+            ctx.Check("auto.on-no-rerun", runs == 1 && history.Count == 1, "no second run when the town menu reopens",
+                runs + " summary lines, " + history.Count + " reports");
+
+            settings.TradeOnTownEntry = false;
+            visible = TownOptionVisible();
+            ctx.Check("auto.option-back-after-off", visible, TownOptionId + " shown again in the same visit", visible ? "shown" : "hidden");
+            foreach (ScenarioStep step in TownFixture.LeaveTown())
+            {
+                yield return step;
+            }
+        }
+
+        private static bool TownOptionVisible()
+        {
+            MenuContext menu;
+            GameMenuOption option = FindOption(TownOptionId, out menu);
+            return option != null && option.GetConditionsHold(Game.Current, menu);
+        }
 
         // Runs the live "autotrader_town" option (else TradeBehavior directly) and waits for the trade screen.
         private static IEnumerable<ScenarioStep> StartTrade(IScenarioContext ctx, TradeBehavior trade, string prefix, TradeRun run)

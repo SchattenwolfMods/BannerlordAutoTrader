@@ -245,5 +245,8 @@
     <string id="AutoTrader_Report_HintGrainReserve" text="Tage, die das Getreide in Eurem Inventar nach dem Lauf reicht, im Vergleich zum Getreidevorrat. Nahrung beruht auf Getreide; andere Nahrung zählt nicht dazu." />
     <string id="AutoTrader_Report_HintRealisedProfit" text="Verkaufspreis minus Euer durchschnittlicher Einkaufspreis, summiert über die verkauften Zeilen mit Einkaufsnachweis." />
     <string id="AutoTrader_Mcm_Group_Report" text="8. Handelsbericht" />
+    <string id="AutoTrader_Mcm_Group_Automation" text="9. Automatik" />
+    <string id="AutoTrader_Mcm_TradeOnTownEntry_Name" text="Beim Betreten einer Stadt automatisch handeln" />
+    <string id="AutoTrader_Mcm_TradeOnTownEntry_Hint" text="Handelt bei jedem Betreten einer Stadt einmal automatisch, ohne ein Fenster zu öffnen. Solange das an ist, verschwindet „Waren automatisch handeln“ aus dem Stadtmenü. In Dörfern bleibt der Menüpunkt." />
   </strings>
 </base>

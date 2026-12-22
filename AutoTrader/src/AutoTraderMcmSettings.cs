@@ -57,6 +57,8 @@ namespace AutoTrader
         private const string DiagnosticsGroup = "{=AutoTrader_Mcm_Group_Diagnostics}7. Diagnostics";
         private const string ReportGroup = "{=AutoTrader_Mcm_Group_Report}8. Trade report";
 
+        private const string AutomationGroup = "{=AutoTrader_Mcm_Group_Automation}9. Automation";
+
         // Mode option lists. Mapping uses SelectedIndex, so the labels can be reworded freely.
         private static readonly string[] PricingModes = { "{=AutoTrader_Mcm_PricingMode_Opt0}Trade rumours (smart)", "{=AutoTrader_Mcm_PricingMode_Opt1}Fixed thresholds" };
         private static readonly string[] ScanModes = { "{=AutoTrader_Mcm_ScanMode_Opt0}Nearby towns only", "{=AutoTrader_Mcm_ScanMode_Opt1}All towns (weighted)" };
@@ -388,6 +390,14 @@ namespace AutoTrader
         // Renamed from ShowTradeReport (default was on): MCM stores a value under the property name, so saved
         // files with the old key keep every other setting and only this one falls back to its default (off).
         public bool OpenTradeReportAfterRun { get; set; } = false;
+
+        // --- 9. Automation ---------------------------------------------------
+
+        [SettingPropertyBool("{=AutoTrader_Mcm_TradeOnTownEntry_Name}Trade automatically when entering a town", Order = 0, RequireRestart = false,
+            HintText = "{=AutoTrader_Mcm_TradeOnTownEntry_Hint}Runs the autotrade once each time you enter a town, without opening a screen. " +
+                "While on, the 'Automatically trade wares' option disappears from the town menu. Villages keep the menu option.")]
+        [SettingPropertyGroup(AutomationGroup, GroupOrder = 8)]
+        public bool TradeOnTownEntry { get; set; } = false;
 
         /// <summary>
         /// Every setting of this page as name/value, for the proof log's session header. Read by reflection over the

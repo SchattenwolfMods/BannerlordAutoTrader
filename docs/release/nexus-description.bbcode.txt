@@ -2,9 +2,9 @@
 Your party trades for you. One option in town sells and buys, and you stay fast.
 [list]
 [*]Sells and buys in one step, with a report of what happened and why
+[*]Optional: trade on each town entry (no town menu option then). Villages keep the menu option
 [*]Won't sell below what you paid while a nearby town pays more
-[*]Handles mounts and pack animals with your party speed in mind
-[*]Food and wages come first; quest items stay safe
+[*]Handles mounts and pack animals with your party speed in mind; food and wages come first, quest items stay safe
 [*]Settings with presets in Mod Configuration Menu, English and German
 [/list]
 Needs: Bannerlord v1.5.7, Harmony, ButterLib, UIExtenderEx and Mod Configuration Menu (MCM). War Sails is optional.

@@ -11,6 +11,7 @@ using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Conversation;
 using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameMenus;
+using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Localization;
 
@@ -46,6 +47,9 @@ namespace AutoTrader
                 _autoTraderLogic.WasTradeScreenReset(), out firstIsPending);
         }
 
+        // Once-per-visit state of the automatic run on town entry. Not saved, see OnGameLoaded.
+        private readonly TownEntryGate _townEntry = new TownEntryGate();
+
         public TradeBehavior(AutoTraderLogic autoTraderLogic)
         {
             _autoTraderLogic = autoTraderLogic;
@@ -59,6 +63,9 @@ namespace AutoTrader
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, new Action<CampaignGameStarter>(this.OnGameLoaded));
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, new Action(this.OnDailyTick));
+            CampaignEvents.AfterSettlementEntered.AddNonSerializedListener(this, new Action<MobileParty, Settlement, Hero>(this.OnSettlementEntered));
+            CampaignEvents.OnSettlementLeftEvent.AddNonSerializedListener(this, new Action<MobileParty, Settlement>(this.OnSettlementLeft));
+            CampaignEvents.GameMenuOpened.AddNonSerializedListener(this, new Action<MenuCallbackArgs>(this.OnGameMenuOpened));
             // The menu options are added from AutoTraderSubModule.OnAfterGameInitializationFinished, see AddMenuOptions.
         }
 
@@ -120,7 +127,9 @@ namespace AutoTrader
         // it to the history, Cancel drops it. A run that opened no trade screen commits at once (A7 still drops
         // runs without lines). Only a menu run that really added a report opens the window (A2, A6), and only
         // after the trade screen is gone (TradeReportScreen.Tick).
-        private void RunAndReport(bool isCaravan)
+        // The automatic run on town entry (headless) stages nothing for the player: it is booked or reverted before
+        // PerformAutoTrade returns, and never opens the report window.
+        private void RunAndReport(bool isCaravan, bool headless = false)
         {
             int token = _pendingReport.Begin();
             AutoTrader.UI.TradeReportScreen.CancelRequest();
@@ -130,9 +139,9 @@ namespace AutoTrader
                 {
                     RequestAutoOpen(isCaravan);
                 }
-            });
+            }, headless);
             _pendingReport.Hold(token, report);
-            if (!_autoTraderLogic.TradeScreenOpened && _pendingReport.Finish(token, true))
+            if (!_autoTraderLogic.TradeScreenOpened && _pendingReport.Finish(token, !_autoTraderLogic.RunReverted) && !headless)
             {
                 RequestAutoOpen(isCaravan);
             }
@@ -148,13 +157,150 @@ namespace AutoTrader
         }
 
 
+        private static bool TradesOnTownEntry()
+        {
+            // Read from the settings object, not AutoTraderConfig: the menu conditions follow a change at once.
+            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            return settings != null && settings.TradeOnTownEntry;
+        }
+
+        private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)
+        {
+            try
+            {
+                if (party == null || party != MobileParty.MainParty || settlement == null || !settlement.IsTown)
+                {
+                    return;
+                }
+                LogTownEntry(settlement, _townEntry.Entered(settlement.StringId, TradesOnTownEntry()));
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.OnSettlementEntered", e);
+            }
+        }
+
+        private void OnSettlementLeft(MobileParty party, Settlement settlement)
+        {
+            try
+            {
+                if (party != null && party == MobileParty.MainParty)
+                {
+                    LogTownEntry(settlement, _townEntry.Left());
+                }
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.OnSettlementLeft", e);
+            }
+        }
+
+        // The run waits for the menu that would offer it by hand, so it is judged by that option's own condition.
+        private void OnGameMenuOpened(MenuCallbackArgs args)
+        {
+            if (!_townEntry.IsWaiting)
+            {
+                return;
+            }
+            try
+            {
+                Settlement settlement = Settlement.CurrentSettlement;
+                GameMenu menu = args?.MenuContext?.GameMenu;
+                if (settlement == null || menu == null)
+                {
+                    return;
+                }
+
+                Func<MenuCallbackArgs, bool> access = TradeAccessOf(menu);
+                if (access == null)
+                {
+                    return;
+                }
+
+                MenuCallbackArgs probe = new MenuCallbackArgs(args.MenuContext, new TextObject("", null));
+                bool allowed = access(probe) && probe.IsEnabled;
+                TownEntryResult result = _townEntry.TradeMenuOpened(settlement.StringId, allowed);
+                LogTownEntry(settlement, result);
+                if (result == TownEntryResult.Run)
+                {
+                    RunAndReport(false, true);
+                }
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.OnGameMenuOpened", e);
+            }
+        }
+
+        // The access rule behind the AutoTrader option of this town or port menu, or null when the menu has none.
+        private Func<MenuCallbackArgs, bool> TradeAccessOf(GameMenu menu)
+        {
+            foreach (string id in menu.MenuOptions.Select(option => option.IdString))
+            {
+                if (id == MenuOptionAnchors.Town.OptionId)
+                {
+                    return TownTradeAccess;
+                }
+                if (id == MenuOptionAnchors.Port.OptionId || id == MenuOptionAnchors.NavalVirtualPort.OptionId)
+                {
+                    return PortTradeAccess;
+                }
+            }
+            return null;
+        }
+
+        // "[auto]": one line per town entry. A waiting visit has no decision yet.
+        private static void LogTownEntry(Settlement settlement, TownEntryResult result)
+        {
+            if (result == TownEntryResult.None || result == TownEntryResult.Wait)
+            {
+                return;
+            }
+            // ProofRun lines use the settings of the last run; refresh so the proof log switch is current.
+            AutoTraderMcmSettings.Apply();
+            string reason = result == TownEntryResult.Run ? null : result.ToString().Substring("Skip".Length);
+            AutoTraderHelpers.ProofLine(ProofLines.AutoTrade(settlement?.Name?.ToString() ?? "?", reason));
+        }
+
+        // A save made inside a town must not trade again after loading.
+        private void MarkCurrentTown()
+        {
+            Settlement settlement = MobileParty.MainParty?.CurrentSettlement;
+            if (settlement != null && settlement.IsTown)
+            {
+                _townEntry.AlreadyInside(settlement.StringId);
+            }
+        }
+
         private void OnGameLoaded(CampaignGameStarter campaignGameStarter)
         {
+            try
+            {
+                MarkCurrentTown();
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.MarkCurrentTown", e);
+            }
+
             if (campaignGameStarter != null)
                 this.AddDialogAndGameMenus(campaignGameStarter);
         }
 
         private bool AutoTradeGoodsCondition(MenuCallbackArgs args)
+        {
+            return ShowTradeOption(false) && TownTradeAccess(args);
+        }
+
+        // Towns lose the menu option while the automatic run replaces it (village menus do not ask).
+        private bool ShowTradeOption(bool isVirtualPort)
+        {
+            Settlement settlement = Settlement.CurrentSettlement;
+            return settlement == null || TownEntryGate.ShowMenuOption(TradesOnTownEntry(), settlement.IsTown, isVirtualPort,
+                _townEntry.SawEntry(settlement.StringId));
+        }
+
+        private bool TownTradeAccess(MenuCallbackArgs args)
         {
             bool shouldBeDisabled;
             TextObject disabledText;
@@ -208,7 +354,7 @@ namespace AutoTrader
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Town, this.AutoTradeGoodsCondition);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Village, this.AutoTradeGoodsVillageCondition);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.NavalVirtualPort, this.AutoTradeNavalCampaignCondition);
-            AddMenuOption(campaignGameStarter, MenuOptionAnchors.Port, this.AutoTradeNavalCampaignCondition);
+            AddMenuOption(campaignGameStarter, MenuOptionAnchors.Port, this.AutoTradePortCondition);
         }
 
         private void AddMenuOption(CampaignGameStarter campaignGameStarter, MenuOptionAnchor anchor, GameMenuOption.OnConditionDelegate condition)
@@ -243,7 +389,17 @@ namespace AutoTrader
             }
         }
 
+        private bool AutoTradePortCondition(MenuCallbackArgs args)
+        {
+            return ShowTradeOption(false) && PortTradeAccess(args);
+        }
+
         private bool AutoTradeNavalCampaignCondition(MenuCallbackArgs args)
+        {
+            return ShowTradeOption(true) && PortTradeAccess(args);
+        }
+
+        private bool PortTradeAccess(MenuCallbackArgs args)
         {
             Settlement currentSettlement = Settlement.CurrentSettlement;
             if (currentSettlement == null || currentSettlement.IsUnderSiege)

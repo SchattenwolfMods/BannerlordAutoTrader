@@ -109,6 +109,15 @@ namespace AutoTrader
         /// true when the staged transfers were booked (Done) and false when they were reverted (Cancel).
         /// </summary>
         bool InitInventory(Action<bool> onTradeClosed);
+
+        /// <summary>Prepares a town trade without opening the trade screen. False outside a town.</summary>
+        bool InitHeadlessInventory();
+
+        /// <summary>Books the headless trade like Done. Throws when the game refuses it.</summary>
+        void CommitHeadlessTrade();
+
+        /// <summary>Takes an unbooked headless trade back like Cancel. False when there is none.</summary>
+        bool RevertHeadlessTrade();
         int GetMerchantGold();
         bool IsItemTierLowerThan(ItemObject.ItemTiers tier);
 

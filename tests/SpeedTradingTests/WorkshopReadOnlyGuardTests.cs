@@ -35,6 +35,10 @@ namespace SpeedTradingTests
             "InitializeWorkshopAction",
         };
 
+        // The one allowed hit: SettlementComponent.ChangeGold is the town's market gold, not a workshop. It is what
+        // vanilla's trade listener does, needed for the run without a trade screen.
+        private const string TownGoldCall = "_town.ChangeGold(gold - _town.Gold);";
+
         private static readonly Regex SyncDataCall = new Regex(@"\.SyncData\(\s*(\w+)\s*,\s*ref\s+(\w+)\s*\)");
 
         [Fact]
@@ -47,6 +51,10 @@ namespace SpeedTradingTests
                 for (int i = 0; i < lines.Length; i++)
                 {
                     string code = StripLineComment(lines[i]);
+                    if (code.Trim() == TownGoldCall && Path.GetFileName(file) == "AutoTraderLogicConnector.cs")
+                    {
+                        continue;
+                    }
                     foreach (string writer in VanillaWorkshopWriters)
                     {
                         if (Regex.IsMatch(code, @"\b" + writer + @"\b"))

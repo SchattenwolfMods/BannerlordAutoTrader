@@ -196,18 +196,27 @@ namespace AutoTrader
         /// <summary>True when the last run left a trade screen open (its transfers are staged until Done or Cancel).</summary>
         public bool TradeScreenOpened { get; private set; }
 
+        /// <summary>True when the last headless run was taken back (it failed or the game refused it): not to be recorded.</summary>
+        public bool RunReverted { get; private set; }
+
+        /// <param name="headless">No trade screen: the run is booked before this returns (town entry).</param>
         /// <param name="onTradeClosed">Runs when the player closes the trade screen of this run: true = Done, false = Cancel.</param>
         /// <returns>The report of this run (also for a failed run, flagged as aborted).</returns>
-        public TradeRunReport PerformAutoTrade(bool isCaravan = false, Action<bool> onTradeClosed = null)
+        public TradeRunReport PerformAutoTrade(bool isCaravan = false, Action<bool> onTradeClosed = null, bool headless = false)
         {
-            TradeRunReport report = RunAutoTrade(isCaravan, onTradeClosed);
+            TradeRunReport report = RunAutoTrade(isCaravan, onTradeClosed, headless);
             ProofRunEnd(report);
+            if (headless)
+            {
+                ProofRunClosed(_runId, !RunReverted);
+            }
             return report;
         }
 
-        private TradeRunReport RunAutoTrade(bool isCaravan, Action<bool> onTradeClosed)
+        private TradeRunReport RunAutoTrade(bool isCaravan, Action<bool> onTradeClosed, bool headless)
         {
             TradeScreenOpened = false;
+            RunReverted = false;
             // Settings first: wage and cargo budgets of this run depend on the MCM values.
             AutoTraderMcmSettings.Apply();
             AutoTraderHelpers.PrintDebugMessage("####### Performing AutoTrade #######");
@@ -280,7 +289,7 @@ namespace AutoTrader
             IsTradingActive = true;
             try
             {
-                if (!_logicConnector.InitInventory(tradeClosed))
+                if (!(headless ? _logicConnector.InitHeadlessInventory() : _logicConnector.InitInventory(tradeClosed)))
                 {
                     AutoTraderHelpers.PrintDebugMessage("Failed to initialize the inventory!");
                     aborted = true;
@@ -288,7 +297,7 @@ namespace AutoTrader
                     return CloseReport(initialGold, startAvailableGold, aborted);
                 }
 
-                TradeScreenOpened = true;
+                TradeScreenOpened = !headless;
                 ComputeCashFloor();
                 // The reserve grain is only known once the daily food use is read above; without a buy before the
                 // first sale the flag would still be the one from the run start, judged without the reserve.
@@ -308,7 +317,14 @@ namespace AutoTrader
                 {
                     AutoTraderHelpers.Proof("store", ProofLines.Store(_storedUnits - _storedOverQuotaUnits, _storedOverQuotaUnits, _storedList));
                 }
-                _logicConnector.BeginInventoryDisplayRefresh();
+                if (headless)
+                {
+                    _logicConnector.CommitHeadlessTrade();
+                }
+                else
+                {
+                    _logicConnector.BeginInventoryDisplayRefresh();
+                }
                 string foodNote = ReportFoodRun();
                 string heldNote = LossFloor.DescribeHeld(_heldGoods,
                     what => new TextObject("{=AutoTrader_Msg_HeldForMarket}Held for a better market: {WHAT}")
@@ -328,6 +344,8 @@ namespace AutoTrader
             {
                 aborted = true;
                 AutoTraderHelpers.LogError("AutoTraderLogic.PerformAutoTrade", e);
+                // Without a screen nobody can Cancel a half-done run: take it back here (no-op once booked).
+                RunReverted = headless && _logicConnector.RevertHeadlessTrade();
                 string failure = new TextObject("{=AutoTrader_Msg_RunFailed}My Lord! Something terrible happened to our autotraders! The last we heard of them is:").ToString()
                     + "\n" + e.ToString();
                 AutoTraderHelpers.PrintMessage(RunChatLine.Aborted(failure, _fleetWarning, _logicConnector.QuestReadFailure));

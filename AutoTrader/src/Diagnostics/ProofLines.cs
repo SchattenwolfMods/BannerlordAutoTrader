@@ -109,6 +109,12 @@ namespace AutoTrader.Diagnostics
             };
         }
 
+        /// <summary>"[auto] town=Epicrotea ran" or "... skipped reason=Off": the decision of one town entry.</summary>
+        public static string AutoTrade(string town, string skipReason)
+        {
+            return Tagged("auto", "town=" + town + (skipReason == null ? " ran" : " skipped reason=" + skipReason));
+        }
+
         /// <summary>"[run] reverted net=+180 not booked (trade screen reset or cancelled)"; a note when its [day] line was already written.</summary>
         public static string RunReverted(long net, bool removedFromDay)
         {
