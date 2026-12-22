@@ -18,11 +18,17 @@
       Id="Sandbox"
       Optional="false" />
     <DependedModule
-      Id="Bannerlord.MBOptionScreen"
+      Id="Bannerlord.Harmony"
+      Optional="false" />
+    <DependedModule
+      Id="Bannerlord.ButterLib"
       Optional="false" />
     <DependedModule
       Id="Bannerlord.UIExtenderEx"
-      Optional="true" />
+      Optional="false" />
+    <DependedModule
+      Id="Bannerlord.MBOptionScreen"
+      Optional="false" />
 	</DependedModules>
 	<SubModules>
 		<SubModule>

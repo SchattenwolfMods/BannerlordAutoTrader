@@ -6,7 +6,7 @@ namespace AutoTrader.UI
 {
     /// <summary>
     /// Registers the vanilla-UI extension (the "Trade report" button of the trade screen) with UIExtenderEx.
-    /// All contact with that library sits behind a guarded, non-inlined boundary: a missing or incompatible
+    /// All contact with that library sits behind a guarded, non-inlined boundary: a broken or incompatible
     /// UIExtenderEx costs only the button, everything else keeps working.
     /// </summary>
     public static class UiExtensionBridge

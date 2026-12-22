@@ -184,7 +184,7 @@
       <HintPath>$(McmBinPath)\MCMv5.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <!-- UIExtenderEx - the trade report button in the vanilla trade screen; optional at runtime. -->
+    <!-- UIExtenderEx - the trade report button in the vanilla trade screen. -->
     <Reference Include="Bannerlord.UIExtenderEx">
       <HintPath>$(UixBinPath)\Bannerlord.UIExtenderEx.dll</HintPath>
       <Private>False</Private>

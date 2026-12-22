@@ -50,9 +50,9 @@ needs: one entry per menu is enough, the report is a look-up, not a notification
    - Extension file `AutoTrader/GUI/PrefabExtensions/AutoTraderSpeedTradeReportButton.xml` (UIExtenderEx searches the
      whole module `GUI` folder for the name `[V-SRC]`; a separate folder keeps `GUI/Prefabs` for movies, which the
      prefab tests require to have a `<Prefab>` root). Copied by the existing GUI copy item of `AutoTrader.csproj`.
-   - Registration in `AutoTraderSubModule.OnSubModuleLoad` through a guarded, non-inlined bridge: a missing or broken
-     UIExtenderEx costs only the button. `SubModule.xml` lists `Bannerlord.UIExtenderEx` as an optional dependency (load order;
-     as in CompanionManagementSuite), `AutoTrader.csproj` references the workshop DLL (`UixBinPath` in `Directory.Build.props`).
+   - Registration in `AutoTraderSubModule.OnSubModuleLoad` through a guarded, non-inlined bridge: a broken or incompatible
+     UIExtenderEx costs only the button. `SubModule.xml` lists `Bannerlord.UIExtenderEx` as a required dependency,
+     `AutoTrader.csproj` references the workshop DLL (`UixBinPath` in `Directory.Build.props`).
    - Focus and input `[V-SRC]`: the report layer (order 4100, input restrictions "all", focus layer) is added to the top
      screen, here the inventory screen (`GauntletLayer` "InventoryScreen", order 15, also a focus layer). On close
      `ScreenManager.TryLoseFocus` hands the focus to the topmost active focus layer, the inventory layer. Esc is read in

@@ -17,9 +17,9 @@ the original. Fork maintained by GitHub user `SchattenwolfMods`.
 ## Requirements
 
 - Mount & Blade II: Bannerlord v1.5.7 (`SubModule.xml` depends on `Native` v1.5.7).
+- Harmony (`Bannerlord.Harmony`) and ButterLib (`Bannerlord.ButterLib`), which MCM needs.
+- UIExtenderEx, module `Bannerlord.UIExtenderEx`: adds the "Trade report" button to the trade screen.
 - Mod Configuration Menu (MCM) v5, module `Bannerlord.MBOptionScreen`. All settings live there.
-- UIExtenderEx, module `Bannerlord.UIExtenderEx` (MCM needs it as well): adds the "Trade report" button to the trade screen.
-  Without it everything else works, only the button is missing.
 - A single-player campaign (the module is single-player only).
 
 ## What this fork adds

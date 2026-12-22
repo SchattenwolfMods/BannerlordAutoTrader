@@ -26,11 +26,23 @@ namespace SpeedTradingTests
         [InlineData("Native")]
         [InlineData("SandBoxCore")]
         [InlineData("Sandbox")]
-        [InlineData("Bannerlord.MBOptionScreen")]
-        [InlineData("Bannerlord.UIExtenderEx")]
         public void ModuleManifest_DependsOn(string id)
         {
             Assert.Contains(id, Manifest().Descendants("DependedModule").Select(e => (string)e.Attribute("Id")));
+        }
+
+        // The four the store page names as needed: the launcher only warns about what the manifest requires.
+        [Theory]
+        [InlineData("Bannerlord.Harmony")]
+        [InlineData("Bannerlord.ButterLib")]
+        [InlineData("Bannerlord.UIExtenderEx")]
+        [InlineData("Bannerlord.MBOptionScreen")]
+        public void ModuleManifest_Requires(string id)
+        {
+            XElement entry = Manifest().Descendants("DependedModule").SingleOrDefault(e => (string)e.Attribute("Id") == id);
+
+            Assert.NotNull(entry);
+            Assert.Equal("false", (string)entry.Attribute("Optional"));
         }
 
         [Fact]
