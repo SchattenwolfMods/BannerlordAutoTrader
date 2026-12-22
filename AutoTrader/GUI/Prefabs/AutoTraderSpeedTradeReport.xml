@@ -28,7 +28,7 @@
       Price, total and profit carry a coin in the header; 15 extra each keeps the German headers apart
       ("Summe [coin] Gewinn" was about 10 px apart, rig job 20261215-103750-8c19).
     -->
-    <Constant Name="Col.Icon" Value="80" />
+    <Constant Name="Col.Icon" Value="96" />
     <Constant Name="Col.Qty" Value="70" />
     <Constant Name="Col.Price" Value="105" />
     <Constant Name="Col.Total" Value="120" />
@@ -310,7 +310,7 @@
                                                 <!--Item icon as in InventoryItemTuple.xml line 114; hidden for an item the game no longer knows.-->
                                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@HasImage">
                                                   <Children>
-                                                    <ImageIdentifierWidget DataSource="{ImageIdentifier}" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="76" SuggestedHeight="42" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                                    <ImageIdentifierWidget DataSource="{ImageIdentifier}" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="42" HorizontalAlignment="Left" VerticalAlignment="Center" />
                                                   </Children>
                                                 </Widget>
                                               </Children>
