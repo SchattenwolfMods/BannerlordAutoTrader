@@ -58,6 +58,8 @@ namespace AutoTraderSpeed.Scenarios
         private const int MenuFadeTicks = 180;
         private const int PlayerGold = 50000;
         private const string SurplusItemId = "pottery";
+        private const string PackAnimalItemId = "sumpter_horse";
+        private const int PackAnimalStock = 5;
         private const int SurplusCount = 30;
         private const int FixedThresholdsIndex = 1;
         private const int BuyThreshold = 90;
@@ -78,9 +80,6 @@ namespace AutoTraderSpeed.Scenarios
         private const string GermanId = "Deutsch";
         private const string TitleKey = "AutoTrader_Report_Title";
         private const string EnglishTitle = "Trade report"; // the English literal of ReportTexts.Title
-
-        private static readonly Regex SummaryLine = new Regex(
-            @"AutoTrader: sold (\d+), bought (\d+) items, net ([+-]?\d[\d.,\u00a0]*) gold", RegexOptions.CultureInvariant);
 
         public string Id => "autotrader.trade-report-ui";
 
@@ -513,7 +512,8 @@ namespace AutoTraderSpeed.Scenarios
 
                         // The new elements in German: a trade screen opened under German with a staged run (button, pending note).
                         // The earlier runs sold the surplus and bought their animals: remove all animals and stage the surplus again, so the German
-                        // run trades and invests (the backup restores the party roster afterwards).
+                        // run trades and invests (the backup restores the party roster afterwards). The nearest town may sell no
+                        // pack animal at all, so some are put on sale for this run.
                         ItemRoster partyItems = MobileParty.MainParty.ItemRoster;
                         for (int i = partyItems.Count - 1; i >= 0; i--)
                         {
@@ -524,6 +524,14 @@ namespace AutoTraderSpeed.Scenarios
                             }
                         }
                         partyItems.AddToCounts(surplus, SurplusCount);
+
+                        ItemObject packAnimal = MBObjectManager.Instance.GetObject<ItemObject>(PackAnimalItemId);
+                        ctx.Check("de.pack-animal-on-sale", packAnimal != null, PackAnimalItemId + " put on sale in the town",
+                            packAnimal != null ? "ok" : "item not found");
+                        if (packAnimal != null)
+                        {
+                            town.ItemRoster.AddToCounts(packAnimal, PackAnimalStock);
+                        }
 
                         TradeRun deRun = new TradeRun();
                         foreach (ScenarioStep step in StartTrade(ctx, trade, "de-run", deRun))
@@ -572,6 +580,12 @@ namespace AutoTraderSpeed.Scenarios
                                 yield break;
                             }
                             yield return ScenarioStep.Ticks(ScreenTicks);
+                        }
+
+                        // Cancel left the market as staged: take the extra animals off before the later phases.
+                        if (packAnimal != null)
+                        {
+                            town.ItemRoster.AddToCounts(packAnimal, -PackAnimalStock);
                         }
 
                         languageChanged = false;
@@ -667,7 +681,7 @@ namespace AutoTraderSpeed.Scenarios
                 yield return step;
             }
             yield return ScenarioStep.Ticks(ScreenTicks);
-            int runs = SummaryLine.Matches(ModLogFile.ReadSince(offset)).Count;
+            int runs = SummaryLines.Matches(ModLogFile.ReadSince(offset)).Count;
             ctx.Check("auto.off-no-run", runs == 0 && history.Count == 0, "no run on entry with the switch off",
                 runs + " summary lines, " + history.Count + " reports");
             bool visible = TownOptionVisible();
@@ -687,7 +701,7 @@ namespace AutoTraderSpeed.Scenarios
                 yield return step;
             }
             yield return ScenarioStep.Ticks(ScreenTicks);
-            runs = SummaryLine.Matches(ModLogFile.ReadSince(offset)).Count;
+            runs = SummaryLines.Matches(ModLogFile.ReadSince(offset)).Count;
             ctx.Check("auto.on-one-run", runs == 1 && history.Count == 1, "one run on entry", runs + " summary lines, " + history.Count + " reports");
 
             TradeRunReport report = history.FirstOrDefault();
@@ -707,7 +721,7 @@ namespace AutoTraderSpeed.Scenarios
 
             GameMenu.SwitchToMenu("town");
             yield return ScenarioStep.Ticks(ScreenTicks);
-            runs = SummaryLine.Matches(ModLogFile.ReadSince(offset)).Count;
+            runs = SummaryLines.Matches(ModLogFile.ReadSince(offset)).Count;
             ctx.Check("auto.on-no-rerun", runs == 1 && history.Count == 1, "no second run when the town menu reopens",
                 runs + " summary lines, " + history.Count + " reports");
 
@@ -762,7 +776,7 @@ namespace AutoTraderSpeed.Scenarios
         {
             int sold = report.Lines.Where(l => l.Action == ReportAction.Sold).Sum(l => l.Quantity);
             int bought = report.Lines.Where(l => l.Action == ReportAction.Bought).Sum(l => l.Quantity);
-            Match summary = SummaryLine.Matches(ModLogFile.ReadSince(run.LogOffset)).Cast<Match>().LastOrDefault();
+            Match summary = SummaryLines.Matches(ModLogFile.ReadSince(run.LogOffset)).LastOrDefault();
             if (summary == null)
             {
                 ctx.Check("done.units-match-summary", false, "summary line 'AutoTrader: sold N, bought M items' in the log since the run",
@@ -1413,7 +1427,7 @@ namespace AutoTraderSpeed.Scenarios
             string log = ModLogFile.ReadSince(run.LogOffset);
             string suffix = new TextObject(ReportTexts.ChatSuffix).ToString();
             string label = new TextObject(ReportTexts.OpenButton).ToString();
-            Match summary = SummaryLine.Matches(log).Cast<Match>().LastOrDefault();
+            Match summary = SummaryLines.Matches(log).LastOrDefault();
             string line = null;
             if (summary != null)
             {
