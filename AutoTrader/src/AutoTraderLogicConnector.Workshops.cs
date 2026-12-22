@@ -256,6 +256,8 @@ namespace AutoTrader
             // The same condition as the other market scans (GetNearbySellOffers).
             bool unlimitedRadius = AutoTraderConfig.UseWeightedValue || AutoTraderConfig.SearchRadiusValue > 999;
             double best = 0.0;
+            // With known prices only and no rumour anywhere in range, the item value stands in (T-0743).
+            double unknownBest = 0.0;
             foreach (Town other in Town.AllTowns)
             {
                 if (other == null || other == from)
@@ -276,6 +278,8 @@ namespace AutoTrader
                         PriceRumor rumor;
                         if (!book.TryGet(other.Settlement.StringId, item.StringId, out rumor))
                         {
+                            unknownBest = Math.Max(unknownBest, item.Value
+                                * WorkshopMath.TransportFactor(AutoTraderConfig.TransportPercentPer100DistanceValue, distance));
                             continue;
                         }
                         sellPrice = rumor.SellPrice;
@@ -301,7 +305,7 @@ namespace AutoTrader
                     }
                 }
             }
-            return best;
+            return best > 0.0 ? best : unknownBest;
         }
 
         // The item a category stands for in a town (WorkshopRules.PickRepresentative over the items vanilla may produce).

@@ -99,7 +99,7 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Report_PriceNoteReachesEveryLineOfTheStackOnce()
+        public void Report_PriceNoteReachesPriceBasedLinesOnce()
         {
             var recorder = Recorder();
             recorder.RecordUnit(ReportAction.Bought, "sheep|", "sheep", "Sheep", 100, ReportReason.ResaleProfit);
@@ -113,7 +113,8 @@ namespace SpeedTradingTests
             var lines = Close(recorder).Lines;
             Assert.Equal(new[] { Note, Note }, lines.Where(l => l.ItemId == "sheep" && l.Action == ReportAction.Bought)
                 .Select(l => l.ReasonDetail).ToArray());
-            Assert.Equal("Quest\n" + Note, lines.Single(l => l.Action == ReportAction.Kept).ReasonDetail);
+            // A hold by rule was not decided by a price.
+            Assert.Equal("Quest", lines.Single(l => l.Action == ReportAction.Kept).ReasonDetail);
             Assert.Null(lines.Single(l => l.ItemId == "salt").ReasonDetail);
         }
 

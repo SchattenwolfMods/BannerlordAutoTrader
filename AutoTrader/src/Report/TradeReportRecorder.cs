@@ -167,6 +167,11 @@ namespace AutoTrader.Report
             }
             foreach (ReportLine line in LinesOf(stackKey, true))
             {
+                // Gear, food or quest lines were not decided by a price; a price note there would only mislead.
+                if (!ReportReasons.IsPriceBased(line.Reason))
+                {
+                    continue;
+                }
                 if (string.IsNullOrEmpty(line.ReasonDetail))
                 {
                     line.ReasonDetail = note;

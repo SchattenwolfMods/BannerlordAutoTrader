@@ -21,6 +21,11 @@ namespace AutoTraderSpeed.Scenarios
     // second town was visited, after it (its prices are rumoured now), and with the switch off.
     public sealed partial class TradeReportUiScenario
     {
+        private static string SourceLine(ItemObject item, string source)
+        {
+            return "item=" + item.Name + " source=" + source;
+        }
+
         private const int NearbyTownsScanIndex = 0;
         private const int WidestSearchRadius = 999;
         private const int HintTicks = 30;
@@ -59,13 +64,16 @@ namespace AutoTraderSpeed.Scenarios
                     yield break;
                 }
                 string note = new TextObject(ReportTexts.NoKnownPrice).ToString();
+                // Without this the no-known-price case would be skipped unnoticed.
+                ctx.Check("known.before-unknown", before.Count == 0, "no rumour for " + surplus.StringId + " before the visit",
+                    before.Count + " towns");
                 if (before.Count == 0)
                 {
                     ctx.Check("known.before-note", first.Sold.NearbyBest.Count == 0 && (first.Sold.ReasonDetail ?? "").Contains(note),
                         "no rumour: no nearby price and the note '" + note + "'",
                         first.Sold.NearbyBest.Count + " prices, detail '" + first.Sold.ReasonDetail + "'");
-                    ctx.Check("known.before-item-value", first.Log.Contains("source=item-value"),
-                        "proof line: item value used", first.Log.Contains("source=item-value") ? "found" : "missing");
+                    ctx.Check("known.before-item-value", first.Log.Contains(SourceLine(surplus, "item-value")),
+                        "proof line: item value used", first.Log.Contains(SourceLine(surplus, "item-value")) ? "found" : "missing");
                 }
                 else
                 {
@@ -101,9 +109,9 @@ namespace AutoTraderSpeed.Scenarios
                     yield break;
                 }
                 CheckOnlyRumored(ctx, "known.after-only-rumored", second.Sold, after);
-                ctx.Check("known.proof-rumours", second.Log.Contains("rumours read=") && second.Log.Contains("source=rumours"),
+                ctx.Check("known.proof-rumours", second.Log.Contains("rumours read=") && second.Log.Contains(SourceLine(surplus, "rumours")),
                     "proof lines 'rumours read=' and 'source=rumours'", "read " + second.Log.Contains("rumours read=")
-                    + ", source " + second.Log.Contains("source=rumours"));
+                    + ", source " + second.Log.Contains(SourceLine(surplus, "rumours")));
 
                 TradeReportScreen.Open(trade.TradeReports);
                 TradeReportVM vm = TradeReportScreen.ViewModel;

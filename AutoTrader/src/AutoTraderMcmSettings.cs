@@ -83,7 +83,7 @@ namespace AutoTrader
         public Dropdown<string> PricingMode { get; set; } = Choice(PricingModes, 0);
 
         [SettingPropertyBool("{=AutoTrader_Mcm_OnlyKnownPrices_Name}Only prices you know", Order = 0, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_OnlyKnownPrices_Hint}Judge prices only by the game's trade rumours and the market you are in; without one the item value counts. Rumours never cover livestock, so none is bought for resale. Off: the trader reads the live prices of every town.")]
+            HintText = "{=AutoTrader_Mcm_OnlyKnownPrices_Hint}Judge prices only by the game's trade rumours and the market you are in; without one the item value counts. Rumours never cover livestock, so it is judged by its item value: none is bought for resale, and the herd is only filled when cheap. Off: the trader reads the live prices of every town.")]
         [SettingPropertyGroup(PricingGroup, GroupOrder = 0)]
         public bool OnlyKnownPrices { get; set; } = true;
 

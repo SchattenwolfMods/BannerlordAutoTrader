@@ -41,6 +41,11 @@ namespace AutoTrader.UI
                 text = new TextObject(ReportTexts.HintNearby)
                     .SetTextVariable("LIST", AutoTraderHelpers.TextSafe(row.NearbyList)).ToString();
             }
+            // The price note explains the reason, it does not replace it.
+            else if (row.ReasonDetail != null && row.ReasonDetail.Contains(new TextObject(ReportTexts.NoKnownPrice).ToString()))
+            {
+                text = ReasonText;
+            }
             if (row.ReasonDetail != null)
             {
                 text = text == null ? row.ReasonDetail : text + "\n" + row.ReasonDetail;
