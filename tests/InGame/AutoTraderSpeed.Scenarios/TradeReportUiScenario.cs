@@ -17,6 +17,7 @@ using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.GameState;
 using TaleWorlds.CampaignSystem.Inventory;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using TaleWorlds.Localization;
@@ -508,6 +509,19 @@ namespace AutoTraderSpeed.Scenarios
                         }
 
                         // The new elements in German: a trade screen opened under German with a staged run (button, pending note).
+                        // The earlier runs sold the surplus and bought their animals: remove all animals and stage the surplus again, so the German
+                        // run trades and invests (the backup restores the party roster afterwards).
+                        ItemRoster partyItems = MobileParty.MainParty.ItemRoster;
+                        for (int i = partyItems.Count - 1; i >= 0; i--)
+                        {
+                            ItemRosterElement element = partyItems.GetElementCopyAtIndex(i);
+                            if (element.EquipmentElement.Item.HasHorseComponent)
+                            {
+                                partyItems.AddToCounts(element.EquipmentElement, -element.Amount);
+                            }
+                        }
+                        partyItems.AddToCounts(surplus, SurplusCount);
+
                         TradeRun deRun = new TradeRun();
                         foreach (ScenarioStep step in StartTrade(ctx, trade, "de-run", deRun))
                         {
@@ -520,6 +534,12 @@ namespace AutoTraderSpeed.Scenarios
                             {
                                 yield return step;
                             }
+
+                            string deLine = ModLogFile.ReadSince(deRun.LogOffset).Split('\n')
+                                .LastOrDefault(x => x.Contains("[chat] "))?.TrimEnd('\r');
+                            ctx.Check("de.chat-line", deLine != null && deLine.Contains(" verkauft, ") && deLine.Contains("in Tiere investiert."),
+                                "German chat line with the trade summary and the animal investment",
+                                deLine == null ? "no chat line since the German run" : "'" + deLine + "'");
 
                             bool deClicked = ClickReportCommand(ctx);
                             TradeReportVM dePending = TradeReportScreen.ViewModel;
