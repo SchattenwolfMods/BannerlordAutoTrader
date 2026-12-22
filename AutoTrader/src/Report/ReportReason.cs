@@ -84,6 +84,24 @@ namespace AutoTrader.Report
     /// <summary>Which reasons make an item show up as "Kept" in the report.</summary>
     public static class ReportReasons
     {
+        /// <summary>True when a price decided the line, so the price source matters to the player.</summary>
+        public static bool IsPriceBased(ReportReason reason)
+        {
+            switch (reason)
+            {
+                case ReportReason.ResaleProfit:
+                case ReportReason.LivestockForTrade:
+                case ReportReason.LivestockForHerd:
+                case ReportReason.ProfitTargetReached:
+                case ReportReason.BetterPriceHere:
+                case ReportReason.BetterMarketNearby:
+                case ReportReason.BelowPurchasePrice:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         /// <summary>
         /// True for holds by a rule the player wants to see (D5 a). Items the player excluded by a
         /// setting, and market outcomes such as a poor price, would only flood the list.

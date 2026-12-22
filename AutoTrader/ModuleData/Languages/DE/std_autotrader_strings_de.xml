@@ -202,6 +202,10 @@
     <string id="AutoTrader_Report_HintSpeed" text="Kartentempo Eurer Gruppe vor und nach dem Durchlauf." />
     <string id="AutoTrader_Report_HintNoProfit" text="Kein Kaufbeleg (vor diesem Spielstand gekauft, gefunden oder mit Qualitätsmodifikator)." />
     <string id="AutoTrader_Report_HintNearby" text="Beste Preise in der Nähe: {LIST}" />
+    <string id="AutoTrader_Report_NoKnownPrice" text="Anderswo ist kein Preis bekannt, es zählt der Warenwert." />
+    <string id="AutoTrader_Price_ValidDays" text="{TOWN} (gilt {DAYS} T.)" />
+    <string id="AutoTrader_Mcm_OnlyKnownPrices_Name" text="Nur bekannte Preise" />
+    <string id="AutoTrader_Mcm_OnlyKnownPrices_Hint" text="Preise nur nach den Handelsgerüchten des Spiels und dem Markt beurteilen, auf dem Ihr steht; sonst zählt der Warenwert. Vieh kommt in Gerüchten nie vor und zählt daher nach Warenwert: Es wird nicht zum Weiterverkauf gekauft, und die Herde nur günstig aufgefüllt. Aus: Der Händler liest die aktuellen Preise aller Städte." />
     <string id="AutoTrader_Report_OpenButton" text="Handelsbericht" />
     <string id="AutoTrader_Mcm_ShowTradeReport_Name" text="Handelsbericht nach jedem Durchlauf zeigen" />
     <string id="AutoTrader_Mcm_ShowTradeReport_Hint" text="Öffnet den Handelsbericht, wenn „Waren automatisch handeln“ fertig ist. Aus: nur die Chatzeile; den Bericht öffnet Ihr mit der Schaltfläche „Handelsbericht“ im Handelsfenster." />

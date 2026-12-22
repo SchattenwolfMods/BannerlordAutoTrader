@@ -668,6 +668,8 @@ namespace AutoTraderSpeed.Scenarios
             AutoTraderMcmSettings s = rig.Settings;
             EarlyGameScenario.SettingsValues.Write(s, rig.Defaults);
             s.DebugMode = true;
+            // Livestock is never part of a trade rumour (T-0743): these figures are about the live prices.
+            s.OnlyKnownPrices = false;
             s.SearchRadius = 900;
             s.TradeBufferPercent = buffer;
             s.TradeLivestock = true;

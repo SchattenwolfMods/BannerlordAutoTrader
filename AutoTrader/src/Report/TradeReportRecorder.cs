@@ -149,14 +149,45 @@ namespace AutoTrader.Report
             return true;
         }
 
-        /// <summary>True when the stack has a sold or kept line whose nearby prices were not read yet.</summary>
-        public bool NeedsNearbyPrices(string stackKey)
+        /// <summary>
+        /// True when the stack has a sold or kept line (with <paramref name="includeBought"/> also a bought one)
+        /// whose nearby prices were not read yet.
+        /// </summary>
+        public bool NeedsNearbyPrices(string stackKey, bool includeBought = false)
         {
-            return NeedsNearby(ReportAction.Sold, stackKey) || NeedsNearby(ReportAction.Kept, stackKey);
+            return LinesOf(stackKey, includeBought).Any(line => line.NearbyBest.Count == 0);
         }
 
-        /// <summary>Attaches the best offers (highest price, then shortest distance) to the stack's sold and kept lines.</summary>
-        public void SetNearbyPrices(string stackKey, IEnumerable<NearbyPrice> offers)
+        /// <summary>Adds a note about the price source to every line of the stack, once.</summary>
+        public void SetPriceNote(string stackKey, string note)
+        {
+            if (_report == null || string.IsNullOrEmpty(note))
+            {
+                return;
+            }
+            foreach (ReportLine line in LinesOf(stackKey, true))
+            {
+                // Gear, food or quest lines were not decided by a price; a price note there would only mislead.
+                if (!ReportReasons.IsPriceBased(line.Reason))
+                {
+                    continue;
+                }
+                if (string.IsNullOrEmpty(line.ReasonDetail))
+                {
+                    line.ReasonDetail = note;
+                }
+                else if (line.ReasonDetail.IndexOf(note, StringComparison.Ordinal) < 0)
+                {
+                    line.ReasonDetail += "\n" + note;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Attaches the best offers (highest price, then shortest distance) to the stack's sold, kept and,
+        /// when they are asked for, bought lines.
+        /// </summary>
+        public void SetNearbyPrices(string stackKey, IEnumerable<NearbyPrice> offers, bool includeBought = false)
         {
             if (_report == null)
             {
@@ -170,12 +201,7 @@ namespace AutoTrader.Report
                 .Take(MaxNearbyPrices)
                 .ToArray();
 
-            ReportLine line;
-            if (_lines.TryGetValue(LineKey(ReportAction.Sold, stackKey), out line))
-            {
-                line.NearbyBest = best;
-            }
-            if (_lines.TryGetValue(LineKey(ReportAction.Kept, stackKey), out line))
+            foreach (ReportLine line in LinesOf(stackKey, includeBought))
             {
                 line.NearbyBest = best;
             }
@@ -202,10 +228,15 @@ namespace AutoTrader.Report
             return report;
         }
 
-        private bool NeedsNearby(ReportAction action, string stackKey)
+        // Bought lines have one key per reason ("action|stack|reason").
+        private IEnumerable<ReportLine> LinesOf(string stackKey, bool includeBought)
         {
-            ReportLine line;
-            return _report != null && _lines.TryGetValue(LineKey(action, stackKey), out line) && line.NearbyBest.Count == 0;
+            string bought = LineKey(ReportAction.Bought, stackKey) + "|";
+            string sold = LineKey(ReportAction.Sold, stackKey);
+            string kept = LineKey(ReportAction.Kept, stackKey);
+            return _lines.Where(pair => pair.Key == sold || pair.Key == kept
+                    || (includeBought && pair.Key.StartsWith(bought, StringComparison.Ordinal)))
+                .Select(pair => pair.Value);
         }
 
         private ReportLine GetOrAddLine(ReportAction action, string stackKey, string itemId, string itemName,

@@ -45,7 +45,7 @@ namespace AutoTraderSpeed.Scenarios
     /// saved, so the save and load of the history (AC5) is not covered here. Screenshots are taken through
     /// <c>ctx.Screenshot(name)</c> when the harness has it (found by reflection), else only logged as skipped.
     /// </summary>
-    public sealed class TradeReportUiScenario : IScenario
+    public sealed partial class TradeReportUiScenario : IScenario
     {
         private const string TownOptionId = "autotrader_town";
         private const string ReportOptionId = "autotrader_town_report"; // the menu option of earlier versions, now gone
@@ -625,6 +625,10 @@ namespace AutoTraderSpeed.Scenarios
                 if (outside)
                 {
                     foreach (ScenarioStep step in TownEntryPhase(ctx, settings, town, surplus, history))
+                    {
+                        yield return step;
+                    }
+                    foreach (ScenarioStep step in KnownPricesPhase(ctx, trade, settings, town, surplus, history))
                     {
                         yield return step;
                     }

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- New setting "Only prices you know" (on by default): other towns count only with the prices your party has heard as trade rumours, and the report shows how long each stays valid. Without a known price the item value applies and the report says so. Livestock never appears in rumours, so it is judged by its item value: none is bought for resale, and the herd is only filled when cheap. Switch it off for the previous behaviour.
 - Buttons keep their native proportions: the inventory report button is 64 high, the run arrows are larger and the three tabs have the left, centre and right shapes.
 - Trade report: item pictures are no longer squashed, rows are higher, and the window border no longer has a black band. The list shows whole rows only; the window is a little higher.
 

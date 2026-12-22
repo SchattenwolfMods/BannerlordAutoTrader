@@ -26,6 +26,11 @@ the original. Fork maintained by GitHub user `SchattenwolfMods`.
 
 Each item links to its spec, which has the details and the acceptance results.
 
+- **Only prices you know** ("Only prices you know" in MCM, on by default): trade decisions, the report's nearby
+  prices, sell offers and the workshop comparison use only the game's trade rumours plus the market you are in. The
+  report shows how long a price stays valid; without a known price the item value applies. Villages and livestock
+  never appear in rumours, so livestock is judged by its item value: none is bought for resale, and the herd is only filled when cheap. Off = live prices of all
+  towns in range, as before.
 - **Quest goods protection**: goods a running quest asks for are not sold or moved to the warehouse
   ("Protect quest goods" in MCM). Quest rewards and goods you are meant to sell on are excluded.
   [SPEC-QUEST-GOODS](docs/SPEC-QUEST-GOODS.md), [SPEC-QUEST-EXCLUSIONS](docs/SPEC-QUEST-EXCLUSIONS.md).

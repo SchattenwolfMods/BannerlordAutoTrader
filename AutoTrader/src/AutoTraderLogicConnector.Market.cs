@@ -138,7 +138,24 @@ namespace AutoTrader
 
                 try
                 {
-                    offers.Add(new MarketOffer((int)GetTownItemPrice(id, true), distance, GetTownById(id).Name.ToString()));
+                    Town town = GetTownById(id);
+                    string name = town.Name.ToString();
+                    float price;
+                    if (AutoTraderConfig.OnlyKnownPrices)
+                    {
+                        PriceRumor rumor;
+                        if (!TryGetRumor(town, _currentItemRosterElement.EquipmentElement.Item, out rumor))
+                        {
+                            continue;
+                        }
+                        price = rumor.SellPrice;
+                        name = RumoredTownName(town, in rumor);
+                    }
+                    else
+                    {
+                        price = GetTownItemPrice(id, true);
+                    }
+                    offers.Add(new MarketOffer((int)price, distance, name));
                 }
                 catch (Exception e)
                 {
@@ -152,6 +169,7 @@ namespace AutoTrader
         public void ReleaseRunCaches()
         {
             _reportTownDistances.Clear();
+            _priceBook = null;
             _reportScanFailureLogged = false;
         }
 
@@ -207,7 +225,18 @@ namespace AutoTrader
                         continue;
                     }
 
-                    float price = town.MarketData.GetPrice(_currentItemRosterElement.EquipmentElement.Item, PartyBase.MainParty.MobileParty, true);
+                    ItemObject item = _currentItemRosterElement.EquipmentElement.Item;
+                    if (AutoTraderConfig.OnlyKnownPrices)
+                    {
+                        PriceRumor rumor;
+                        if (TryGetRumor(town, item, out rumor))
+                        {
+                            offers.Add(new MarketOffer(rumor.SellPrice, distance, RumoredTownName(town, in rumor)));
+                        }
+                        continue;
+                    }
+
+                    float price = town.MarketData.GetPrice(item, PartyBase.MainParty.MobileParty, true);
                     offers.Add(new MarketOffer((int)price, distance, town.Name.ToString()));
                 }
                 catch (Exception e)
@@ -281,6 +310,15 @@ namespace AutoTrader
         public float GetTownItemPrice(int townId, bool isSelling)
         {
             var town = GetTownById(townId);
+            if (AutoTraderConfig.OnlyKnownPrices && !IsCurrentTown(townId))
+            {
+                PriceRumor rumor;
+                if (!TryGetRumor(town, _currentItemRosterElement.EquipmentElement.Item, out rumor))
+                {
+                    return float.NaN;
+                }
+                return isSelling ? rumor.SellPrice : rumor.BuyPrice;
+            }
             var result = town.MarketData.GetPrice(_currentItemRosterElement.EquipmentElement.Item, PartyBase.MainParty.MobileParty, isSelling);
             return result;
         }
@@ -327,6 +365,11 @@ namespace AutoTrader
 
         public float GetVillageItemPrice(int townId, bool isSelling)
         {
+            // Villages never appear in trade rumours.
+            if (AutoTraderConfig.OnlyKnownPrices && !IsCurrentVillage(townId))
+            {
+                return float.NaN;
+            }
             var town = GetVillageById(townId);
             var result = town.MarketData.GetPrice(_currentItemRosterElement.EquipmentElement.Item, PartyBase.MainParty.MobileParty, isSelling, null);
             return result;
