@@ -14,6 +14,9 @@ namespace AutoTrader.Report
         /// <summary>Goods stored in the warehouse; null when none.</summary>
         public string Stored { get; set; }
 
+        /// <summary>Replaces <see cref="Stored"/> where the line carries the details, so the goods are named.</summary>
+        public string StoredWithNames { get; set; }
+
         /// <summary>Stands in for <see cref="Summary"/> when the run traded nothing but has something to tell.</summary>
         public string NothingTraded { get; set; }
 
@@ -36,11 +39,12 @@ namespace AutoTrader.Report
         public static string Compose(bool traded, bool windowHasDetails, RunChatParts parts)
         {
             var line = new List<string>();
+            string stored = traded && windowHasDetails ? parts.Stored : parts.StoredWithNames ?? parts.Stored;
             if (traded)
             {
                 Add(line, parts.Summary);
                 Add(line, parts.Invested);
-                Add(line, parts.Stored);
+                Add(line, stored);
                 if (!windowHasDetails)
                 {
                     parts.Details.ForEach(d => Add(line, d));
@@ -54,7 +58,7 @@ namespace AutoTrader.Report
             else
             {
                 // Without a trade there may be no report to open, so the line itself carries the details.
-                Add(line, parts.Stored);
+                Add(line, stored);
                 parts.Details.ForEach(d => Add(line, d));
                 if (line.Count > 0 && !string.IsNullOrEmpty(parts.NothingTraded))
                 {
@@ -63,6 +67,18 @@ namespace AutoTrader.Report
                 parts.Warnings.ForEach(w => Add(line, w));
             }
             return line.Count == 0 ? null : string.Join(" ", line);
+        }
+
+        /// <summary>The one line of a run that threw: the failure message, then the warnings the run had collected.</summary>
+        public static string Aborted(string failure, params string[] warnings)
+        {
+            var line = new List<string>();
+            Add(line, failure);
+            foreach (string warning in warnings)
+            {
+                Add(line, warning);
+            }
+            return string.Join(" ", line);
         }
 
         private static void Add(List<string> line, string piece)

@@ -112,9 +112,11 @@ namespace AutoTrader
         private int _mountsSold;
         // Pieces of the run's one chat line (PrintRunLine), and the stored goods for the proof log.
         private string _storedList;
+        private string _storedNames;
         private string _releaseNote;
         private string _fleetWarning;
         private int _storedUnits;
+        private int _storedOverQuotaUnits;
 
         // Trade report of the running run (Report.TradeReportRecorder): fed where units are booked
         // (ProcessTransaction), where the sell pass holds goods back, and by the warehouse.
@@ -248,6 +250,7 @@ namespace AutoTrader
             _mountsBought = 0;
             _mountsSold = 0;
             _storedUnits = 0;
+            _storedOverQuotaUnits = 0;
             _storedList = null;
             _releaseNote = null;
             _fleetWarning = null;
@@ -303,7 +306,7 @@ namespace AutoTrader
                 _proofTrades.Flush();
                 if (_storedUnits > 0)
                 {
-                    AutoTraderHelpers.Proof("store", "units=" + _storedUnits + " (merchant out of gold) items=" + _storedList);
+                    AutoTraderHelpers.Proof("store", ProofLines.Store(_storedUnits - _storedOverQuotaUnits, _storedOverQuotaUnits, _storedList));
                 }
                 _logicConnector.BeginInventoryDisplayRefresh();
                 string foodNote = ReportFoodRun();
@@ -325,8 +328,9 @@ namespace AutoTrader
             {
                 aborted = true;
                 AutoTraderHelpers.LogError("AutoTraderLogic.PerformAutoTrade", e);
-                AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_RunFailed}My Lord! Something terrible happened to our autotraders! The last we heard of them is:").ToString()
-                    + "\n" + e.ToString());
+                string failure = new TextObject("{=AutoTrader_Msg_RunFailed}My Lord! Something terrible happened to our autotraders! The last we heard of them is:").ToString()
+                    + "\n" + e.ToString();
+                AutoTraderHelpers.PrintMessage(RunChatLine.Aborted(failure, _fleetWarning, _logicConnector.QuestReadFailure));
             } finally
             {
                 // Unset trading state
@@ -1367,6 +1371,7 @@ namespace AutoTrader
                 what += " " + AutoTraderHelpers.AndMore(stored.Count - 4);
             }
             _storedList = string.Join(", ", stored.ToArray());
+            _storedNames = what;
             AutoTraderHelpers.LogMessage(
                 new TextObject("{=AutoTrader_Msg_WarehouseStored}Warehouse: stored {WHAT}. It now holds {COUNT} items - see them under Keep, Open stash.")
                     .SetTextVariable("WHAT", AutoTraderHelpers.TextSafe(what))
@@ -1394,6 +1399,10 @@ namespace AutoTrader
                 return;
             }
             _storedUnits += amount;
+            if (reason == ReportReason.OverCargoQuota)
+            {
+                _storedOverQuotaUnits += amount;
+            }
             _reportGuard.Run("record stored", () => _report.RecordStored(stackKey, StackKey.ItemIdOf(stackKey), itemName, amount, reason));
             stored.Add($"{amount}x {itemName}");
 
@@ -1436,6 +1445,8 @@ namespace AutoTrader
             {
                 parts.Stored = new TextObject("{=AutoTrader_Msg_TradeSummaryStored}Stored {COUNT} in the warehouse (see Keep, Open stash).")
                     .SetTextVariable("COUNT", _storedUnits.ToString("N0", culture)).ToString();
+                parts.StoredWithNames = new TextObject("{=AutoTrader_Msg_TradeSummaryStoredNames}Stored {WHAT} in the warehouse (see Keep, Open stash).")
+                    .SetTextVariable("WHAT", AutoTraderHelpers.TextSafe(_storedNames)).ToString();
             }
             if (notes != null)
             {

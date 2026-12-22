@@ -228,6 +228,17 @@ namespace AutoTrader.Diagnostics
             return Tagged("error", where + ": " + exceptionType + ": " + text);
         }
 
+        /// <summary>The "store" line: units stored in the warehouse and why.</summary>
+        public static string Store(int goldBlockedUnits, int overQuotaUnits, string items)
+        {
+            const string gold = "merchant out of gold";
+            const string quota = "over cargo quota";
+            string reason = overQuotaUnits <= 0 ? gold
+                : goldBlockedUnits <= 0 ? quota
+                : gold + " " + goldBlockedUnits + ", " + quota + " " + overQuotaUnits;
+            return "units=" + (goldBlockedUnits + overQuotaUnits) + " (" + reason + ") items=" + items;
+        }
+
         /// <summary>Line breaks and runs of blanks become single spaces.</summary>
         public static string Flatten(string text)
         {

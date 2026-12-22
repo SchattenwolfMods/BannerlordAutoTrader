@@ -19,6 +19,7 @@
     <string id="AutoTrader_Msg_TradeSummary" text="AutoTrader: {SOLD} verkauft, {BOUGHT} gekauft, Saldo {NET} Gold." />
     <string id="AutoTrader_Msg_TradeSummaryMounts" text="Reittiere +{BOUGHT}/-{SOLD}." />
     <string id="AutoTrader_Msg_TradeSummaryStored" text="{COUNT} im Lager eingelagert (siehe Festung, Offenes Versteck)." />
+    <string id="AutoTrader_Msg_TradeSummaryStoredNames" text="{WHAT} im Lager eingelagert (siehe Festung, Offenes Versteck)." />
     <string id="AutoTrader_Msg_TradeSummaryInvested" text="{GOLD} Gold in Tiere investiert." />
     <string id="AutoTrader_Msg_NothingTraded" text="AutoTrader: nichts gehandelt." />
     <string id="AutoTrader_Msg_QuestReadFailed" text="Questwaren sind in diesem Durchlauf nicht geschützt, die Quests konnten nicht gelesen werden:" />

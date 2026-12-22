@@ -32,6 +32,7 @@ full and fast is my party now?*
   computed. Nothing is saved (`TradeBehavior.SyncData` is empty). `[V-SRC]`
 - Cargo: `GetCurrentWeight()` / `GetInventoryCapacity()` (fleet figures at sea, `...Party.cs:76-100`). Speed:
   `MobileParty.Speed` `[V-BIN]`; the mod does not read it today.
+  Known limitation (T-0631): only the after-run capacity is stored, so "a / cap -> b / cap" shows it on both sides even when the run's animal trades changed it.
 - Neighbour prices: `GetNearbySellOffers()` (`...Market.cs:81-105`) returns `MarketOffer(price, distance, town)`
   per item in the search radius; only used lazily by the loss floor. `[V-SRC]`
 - UI: none. Gauntlet assemblies are referenced (`AutoTrader.csproj:78-90`), UIExtenderEx is not. `[V-SRC]`

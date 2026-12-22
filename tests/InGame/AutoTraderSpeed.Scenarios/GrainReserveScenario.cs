@@ -275,8 +275,8 @@ namespace AutoTraderSpeed.Scenarios
                         "GrainReserve lines: " + Describe(grainReserve) + "; FoodStopgap lines: " + Describe(stopgap));
                     ctx.Check("g1.grain-days", grainDaysAfter >= keepGrainDays, "grain days after >= KeepGrainDays (" + keepGrainDays + ")",
                         "grain " + grainBefore + " -> " + grainAfter + ", " + grainDaysAfter + " days at " + use + " per day");
-                    ctx.Check("g1.chat-line", grainChat == 1 && stopgapChat == 0,
-                        "exactly one 'Grain reserve: bought N grain' chat line (mod log) and no stopgap line", grainChat + " grain line(s), " + stopgapChat + " stopgap line(s)");
+                    ctx.Check("g1.log-line", grainChat == 1 && stopgapChat == 0,
+                        "exactly one 'Grain reserve: bought N grain' log line (mod log) and no stopgap line", grainChat + " grain line(s), " + stopgapChat + " stopgap line(s)");
                     ctx.Check("g1.report-row", report.GrainDays.HasValue && report.GrainTarget.HasValue
                         && report.GrainDays.Value >= keepGrainDays && report.GrainTarget.Value >= keepGrainDays,
                         "the newest report holds GrainDays and GrainTarget, both >= KeepGrainDays (" + keepGrainDays + ")",
@@ -297,8 +297,8 @@ namespace AutoTraderSpeed.Scenarios
                         "stopgap units <= ceil(KeepGrainDays x daily use) + 1 = " + allowance + " (and > 0)", stopgapUnits + " unit(s), use " + use);
                     ctx.Check("g2.reason", stopgap.Count > 0 && grainReserve.Count == 0,
                         "the new report has FoodStopgap bought lines and no GrainReserve line", "FoodStopgap " + stopgap.Count + ", GrainReserve " + grainReserve.Count);
-                    ctx.Check("g2.chat-line", stopgapChat == 1 && grainChat == 0,
-                        "exactly one 'No grain on sale here: bought .. as a stopgap' chat line (mod log) and no grain reserve line", stopgapChat + " stopgap line(s), " + grainChat + " grain line(s)");
+                    ctx.Check("g2.log-line", stopgapChat == 1 && grainChat == 0,
+                        "exactly one 'No grain on sale here: bought .. as a stopgap' log line (mod log) and no grain reserve line", stopgapChat + " stopgap line(s), " + grainChat + " grain line(s)");
                     break;
                 }
 

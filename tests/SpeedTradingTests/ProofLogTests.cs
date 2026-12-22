@@ -13,6 +13,15 @@ namespace SpeedTradingTests
             return new ReportLine { ItemName = name, Action = ReportAction.Kept, KeptUnits = quantity, Reason = reason };
         }
 
+        [Theory]
+        [InlineData(3, 0, "units=3 (merchant out of gold) items=X")]
+        [InlineData(0, 2, "units=2 (over cargo quota) items=X")]
+        [InlineData(3, 2, "units=5 (merchant out of gold 3, over cargo quota 2) items=X")]
+        public void Store_NamesTheRealReason(int goldUnits, int quotaUnits, string expected)
+        {
+            Assert.Equal(expected, ProofLines.Store(goldUnits, quotaUnits, "X"));
+        }
+
         [Fact]
         public void Transaction_FormatsAverageUnitPrice()
         {

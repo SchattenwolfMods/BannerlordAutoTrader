@@ -47,6 +47,24 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void StoredGoodsAreNamedWhereTheLineCarriesTheDetails()
+        {
+            var parts = Parts();
+            parts.StoredWithNames = "NAMES";
+            Assert.Equal("SUMMARY INVESTED STORED HINT", RunChatLine.Compose(true, true, parts));
+            Assert.Equal("SUMMARY INVESTED NAMES HELD QUEST", RunChatLine.Compose(true, false, parts));
+            Assert.Equal("NOTHING NAMES HELD QUEST", RunChatLine.Compose(false, true, parts));
+        }
+
+        [Fact]
+        public void Aborted_KeepsTheWarningsInTheFailureMessage()
+        {
+            Assert.Equal("FAILED\nTRACE NOFLEET QUESTS", RunChatLine.Aborted("FAILED\nTRACE", "NOFLEET", "QUESTS"));
+            Assert.Equal("FAILED QUESTS", RunChatLine.Aborted("FAILED", null, "QUESTS"));
+            Assert.Equal("FAILED", RunChatLine.Aborted("FAILED", null, null));
+        }
+
+        [Fact]
         public void Warnings_JoinTheSameLine()
         {
             var parts = Parts();
