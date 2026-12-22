@@ -8,6 +8,9 @@ namespace AutoTrader.Report
         /// <summary>Same value as the Row.Height constant of the prefab.</summary>
         public const int RowHeight = 59;
 
+        /// <summary>Gap under each row plate (MarginBottom of RowTemplate in the prefab).</summary>
+        public const int RowGap = 4;
+
         /// <summary>
         /// Height the vanilla Standard.ScrollablePanel does not show rows in: 20 above and 10 below the panel,
         /// 5 above and 5 below its ClipRect.
@@ -22,7 +25,7 @@ namespace AutoTrader.Report
 
         public static int Height(bool aborted, bool pending)
         {
-            return VisibleRows(aborted, pending) * RowHeight + ScrollMargins;
+            return VisibleRows(aborted, pending) * (RowHeight + RowGap) + ScrollMargins;
         }
     }
 }

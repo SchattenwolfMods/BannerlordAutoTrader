@@ -4,6 +4,7 @@
 
 - Buttons keep their native proportions: the inventory report button is 64 high, the run arrows are larger and the three tabs have the left, centre and right shapes.
 - Trade report: item pictures are no longer squashed, rows are higher, and the window border no longer has a black band. The list shows whole rows only; the window is a little higher.
+- Trade report: the summary and the goods table sit on framed panels, and every table row has its own row plate.
 
 ## [2.0.1]
 
