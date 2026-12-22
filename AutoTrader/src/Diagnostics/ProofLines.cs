@@ -75,7 +75,7 @@ namespace AutoTrader.Diagnostics
             return days == int.MaxValue ? "-" : days.ToString(CultureInfo.InvariantCulture);
         }
 
-        /// <summary>"[session] AutoTrader 1.5.7+abc1234 game=v1.5.7.125802 Proof log=on Debug logging=off" (the MCM names of the two switches).</summary>
+        /// <summary>"[session] AutoTrader 2.0.0+abc1234 game=v1.5.7.125802 Proof log=on Debug logging=off" (the MCM names of the two switches).</summary>
         public static string Session(string modVersion, string gameVersion, bool proofLog, bool debugLogging)
         {
             return Tagged("session", "AutoTrader " + modVersion + " game=" + gameVersion

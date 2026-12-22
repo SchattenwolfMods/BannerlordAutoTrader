@@ -1,0 +1,46 @@
+[h1]AutoTrader Speed[/h1]
+Automatic trading for your party: goods, food, equipment and animals, with careful selling rules and mount handling that follows the game's party speed rules.
+
+by Schattenwolf. Based on [url=https://github.com/Eskalior/BannerlordAutoTrader]AutoTrader by Eskalior[/url] (MIT License).
+
+[h2]Features[/h2]
+[list]
+[*][b]Trade in one step:[/b] "Automatically trade wares" in town sells and buys for you; one chat line sums up the run.
+[*][b]Trade report on demand:[/b] a button on the trade screen shows what was bought, sold and kept, and why.
+[*][b]Careful selling:[/b] no sale below the purchase price while a nearby town pays more; adjustable profit taking; minimum resale profit.
+[*][b]Smart buy order:[/b] needed items first, then resale goods ranked by profit per gold or per cargo weight.
+[*][b]Speed-aware animal trading:[/b] spare mounts for foot soldiers and upgrades, pack animals for your cargo.
+[*][b]Food and wages first:[/b] grain reserve and cash floor; held goods are sold when you are short of gold.
+[*][b]Quest goods protected.[/b]
+[*][b]Smithing support:[/b] buys weapons for smelting only until your hardwood target is covered.
+[*][b]War Sails:[/b] optional cargo basis that counts animals by their at-sea weight.
+[*]Settings in Mod Configuration Menu with four presets; English and German.
+[/list]
+
+[h2]Requirements[/h2]
+[list]
+[*]Game version [b]v1.5.7[/b], single-player
+[*]Harmony, ButterLib, UIExtenderEx, Mod Configuration Menu v5 (see "Required items")
+[*]War Sails is supported, not required
+[/list]
+Load AutoTrader Speed below these mods. Do not enable it together with the original AutoTrader: both would trade your inventory.
+
+[h2]Save games[/h2]
+[list]
+[*]Settings are global, not stored in your save.
+[*]The save gets two text entries: trade report history and workshop data.
+[*]Safe to add to a running campaign and to remove again: no new save data types. The game shows its usual "missing module" notice when you load without the mod. (Checked against the game's save code.)
+[*]Goods moved to a town stash stay there.
+[*]Going back to an older version of this mod empties the trade report history.
+[/list]
+
+[h2]Known limits[/h2]
+[list]
+[*]Speed-aware animal trading has no effect at sea.
+[*]Built and tested for v1.5.7 only.
+[*]Not tested together with other trading mods.
+[*]Detailed logging ("Proof log") is off by default; the log file then only holds chat messages and errors. Before reporting a problem, switch it on under MCM, Diagnostics, load your save again, reproduce the problem and attach Documents\Mount and Blade II Bannerlord\Configs\AutoTrader.log.
+[/list]
+
+[h2]Credits[/h2]
+AutoTrader Speed is a modified version of AutoTrader by Eskalior, published under the MIT License. The license text with the original copyright notice ships with the mod (LICENSE.txt).

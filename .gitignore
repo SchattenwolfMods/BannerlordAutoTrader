@@ -345,3 +345,6 @@ ASALocalRun/
 healthchecksdb
 # AutoTrader user-specific configuration
 paths.props.user
+
+# Store texts and images of the public release; "[Rr]elease/" above would hide the folder.
+!docs/release/

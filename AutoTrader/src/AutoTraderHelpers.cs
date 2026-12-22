@@ -43,7 +43,7 @@ namespace AutoTrader
                 FileHelper.DeleteFile(AutoTraderHelpers.debugLogFilePath);
             }
             StartLogFile("AutoTrader log - ");
-            Write("Proof log (MCM: Diagnostics -> Proof log, on by default): one tagged line per decision, no personal data. Debug logging is the verbose trace (off by default).");
+            Write("Proof log (MCM: Diagnostics -> Proof log): one tagged line per decision, no personal data. Debug logging is the verbose trace (off by default).");
             Write("The previous session is kept as AutoTrader.previous.log; the log is capped at " + (MaxLogBytes / (1024 * 1024)) + " MB.");
         }
 

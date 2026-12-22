@@ -163,7 +163,7 @@
     <string id="AutoTrader_Mcm_DebugMode_Name" text="Debug-Protokoll" />
     <string id="AutoTrader_Mcm_DebugMode_Hint" text="Standardmäßig aus. Fügt AutoTrader.log (Ordner „Configs“) den vollständigen Entscheidungsverlauf hinzu; die vorherige Sitzung bleibt als AutoTrader.previous.log erhalten. Bremst den Handel." />
     <string id="AutoTrader_Mcm_ProofLog_Name" text="Beweisprotokoll" />
-    <string id="AutoTrader_Mcm_ProofLog_Hint" text="Standardmäßig an. Schreibt je Durchlauf, Handel, zurückgehaltener Ware, Bargeldgrenzen-Entscheidung und Klick im Handelsbericht eine kurze Zeile in AutoTrader.log (Ordner „Configs“), damit sich eine Spielsitzung danach prüfen lässt. Keine persönlichen Daten, keine Bremswirkung." />
+    <string id="AutoTrader_Mcm_ProofLog_Hint" text="Schreibt je Durchlauf, Handel, zurückgehaltener Ware, Bargeldgrenzen-Entscheidung und Klick im Handelsbericht eine kurze Zeile in AutoTrader.log (Ordner „Configs“), damit sich eine Spielsitzung danach prüfen lässt. Keine persönlichen Daten, keine Bremswirkung." />
     <string id="AutoTrader_Mcm_Preset_merchant" text="Kaufmann (maximale Marge)" />
     <string id="AutoTrader_Mcm_Preset_warlord" text="Kriegsherr (Armee zuerst)" />
     <string id="AutoTrader_Mcm_Preset_blacksmith" text="Schmied (herstellen &amp; verkaufen)" />

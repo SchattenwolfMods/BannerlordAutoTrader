@@ -14,7 +14,7 @@
     <Deterministic>true</Deterministic>
     <!-- The PDB ships with the mod: map the build folder so DLL, PDB and stack traces hold no local user path (tests/Check-NoUserPaths.ps1). -->
     <PathMap>$(MSBuildProjectDirectory)=AutoTraderSpeed</PathMap>
-    <ModVersion>1.5.7</ModVersion>
+    <ModVersion>2.0.0</ModVersion>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
   </PropertyGroup>
@@ -37,6 +37,15 @@
     <LangVersion>7.3</LangVersion>
     <ErrorReport>prompt</ErrorReport>
     <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <!--
+    -p:PublicRelease=true is the build players get (tools/package-release.ps1): proof log off by default, no PDB.
+    Stays after the configuration groups so it overrides their DefineConstants and DebugType.
+  -->
+  <PropertyGroup Condition="'$(PublicRelease)' == 'true'">
+    <DefineConstants>$(DefineConstants);PUBLIC_RELEASE</DefineConstants>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
   </PropertyGroup>
   <!-- Debug configuration: Start Bannerlord when debugging -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
@@ -219,6 +228,7 @@
     <Compile Include="UI\UiExtensionBridge.cs" />
     <Compile Include="UI\TradeReportButtonMixin.cs" />
     <Compile Include="UI\TradeReportButtonPatch.cs" />
+    <Compile Include="Diagnostics\BuildDefaults.cs" />
     <Compile Include="Diagnostics\ProofLines.cs" />
     <Compile Include="Diagnostics\RunProofLedgers.cs" />
     <Compile Include="Trading\SellGate.cs" />

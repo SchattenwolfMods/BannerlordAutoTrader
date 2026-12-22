@@ -219,7 +219,7 @@ namespace SpeedTradingTests
         [Fact]
         public void Scrub_RemovesUserName_CaseInsensitive()
         {
-            Assert.Equal("at C:\\Users\\<user>\\x and <user>", ProofLines.Scrub("at C:\\Users\\Arbeit\\x and ARBEIT", "Arbeit"));
+            Assert.Equal("at C:\\Users\\<user>\\x and <user>", ProofLines.Scrub("at C:\\Users\\Someone\\x and SOMEONE", "Someone"));
             Assert.Equal("ab", ProofLines.Scrub("ab", "ab"));   // too short to be a safe match
             Assert.Equal("text", ProofLines.Scrub("text", null));
         }

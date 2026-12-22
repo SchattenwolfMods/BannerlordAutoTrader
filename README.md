@@ -151,7 +151,7 @@ To make your own profile as an MCM preset:
 AutoTrader writes a short log so a play session can be checked afterwards: `Documents\Mount and Blade II Bannerlord\Configs\AutoTrader.log`
 (the previous session stays as `AutoTrader.previous.log`; each file is capped at 20 MB).
 
-- **Proof log** (on by default, MCM: Diagnostics -> Proof log): one short line per trade, held good, cash floor decision, daily summary and
+- **Proof log** (on by default in a source build, off in the public release package; MCM: Diagnostics -> Proof log): one short line per trade, held good, cash floor decision, daily summary and
   click in the trade report window, plus the mod version and all MCM values at the start of each game. It contains no user name and
   does not slow trading down. Errors are always logged, whatever the switches say.
 - **Debug logging** (off by default, MCM: Diagnostics -> Debug logging): the verbose trace of every filter check. It slows trading down; switch it on only to track down a problem.

@@ -2,7 +2,7 @@
 <Module>
 	<Name value = "AutoTrader Speed"/>
 	<Id value = "AutoTraderSpeed"/>
-	<Version value = "v1.5.7"/>
+	<Version value="v2.0.0"/>
 	<SingleplayerModule value="true"/>
 	<MultiplayerModule value="false"/>
 	<Official value="false"/>
@@ -10,6 +10,12 @@
     <DependedModule
       Id="Native"
       DependentVersion="v1.5.7"
+      Optional="false" />
+    <DependedModule
+      Id="SandBoxCore"
+      Optional="false" />
+    <DependedModule
+      Id="Sandbox"
       Optional="false" />
     <DependedModule
       Id="Bannerlord.MBOptionScreen"

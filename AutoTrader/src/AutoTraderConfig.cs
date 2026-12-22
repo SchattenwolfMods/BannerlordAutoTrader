@@ -1,5 +1,7 @@
 ﻿namespace AutoTrader
 {
+    using AutoTrader.Diagnostics;
+
     /// <summary>
     /// The effective configuration the trading logic reads.
     ///
@@ -130,9 +132,9 @@
         // behaviour diagnosable afterwards.
         public static bool DebugMode { get; set; } = false;
 
-        // The proof log: one compact tagged line per decision (docs/SPEC-GRAIN-RESERVE.md, "Proof log"). On by default until
-        // the public release; independent of DebugMode.
-        public static bool ProofLog { get; set; } = true;
+        // The proof log: one compact tagged line per decision (docs/SPEC-GRAIN-RESERVE.md, "Proof log"). The default depends on the
+        // build (Diagnostics/BuildDefaults.cs); independent of DebugMode.
+        public static bool ProofLog { get; set; } = BuildDefaults.ProofLog;
 
         // Open the trade report window after a menu-started run (MCM, default off: the report is opened on
         // demand with the "Trade report" button of the trade screen).

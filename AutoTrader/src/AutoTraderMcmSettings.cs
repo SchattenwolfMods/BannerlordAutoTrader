@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AutoTrader.Diagnostics;
 using AutoTrader.Report;
 using MCM.Abstractions;
 using MCM.Abstractions.Attributes;
@@ -374,10 +375,10 @@ namespace AutoTrader
         public bool DebugMode { get; set; } = false;
 
         [SettingPropertyBool("{=AutoTrader_Mcm_ProofLog_Name}Proof log", Order = 1, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_ProofLog_Hint}On by default. Writes one short line per run, trade, held good, cash floor decision and trade report click " +
+            HintText = "{=AutoTrader_Mcm_ProofLog_Hint}Writes one short line per run, trade, held good, cash floor decision and trade report click " +
                 "to AutoTrader.log (Configs folder), so a play session can be checked afterwards. No personal data, no slowdown.")]
         [SettingPropertyGroup(DiagnosticsGroup, GroupOrder = 6)]
-        public bool ProofLog { get; set; } = true;
+        public bool ProofLog { get; set; } = BuildDefaults.ProofLog;
 
         // --- 8. Trade report -------------------------------------------------
 
