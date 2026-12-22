@@ -50,6 +50,7 @@ namespace AutoTrader.UI
         private bool _isAborted;
         private readonly bool _firstIsPending;
         private bool _isPendingShown;
+        private float _listHeight;
         private bool _isListEmpty;
         private bool _canShowNewer;
         private bool _canShowOlder;
@@ -153,6 +154,7 @@ namespace AutoTrader.UI
                 KeptTabText = TabText(ReportTexts.TabKept, _view.Kept.Count);
             }
             IsPendingShown = _firstIsPending && _hasRuns && _runIndex == 0;
+            ListHeight = ReportListSize.Height(IsAborted, IsPendingShown);
             CanShowNewer = _runIndex > 0;
             CanShowOlder = _hasRuns && _runIndex < _history.Count - 1;
             SelectTab(_tab);
@@ -387,6 +389,13 @@ namespace AutoTrader.UI
         {
             get { return _isPendingShown; }
             private set { if (_isPendingShown != value) { _isPendingShown = value; OnPropertyChangedWithValue(value, "IsPendingShown"); } }
+        }
+
+        [DataSourceProperty]
+        public float ListHeight
+        {
+            get { return _listHeight; }
+            private set { if (_listHeight != value) { _listHeight = value; OnPropertyChangedWithValue(value, "ListHeight"); } }
         }
 
         [DataSourceProperty]

@@ -230,6 +230,7 @@
     <Compile Include="Report\TradeReportRecorder.cs" />
     <Compile Include="Report\TradeReportHistory.cs" />
     <Compile Include="Report\ReportColors.cs" />
+    <Compile Include="Report\ReportListSize.cs" />
     <Compile Include="Report\ReportTexts.cs" />
     <Compile Include="Report\TradeReportView.cs" />
     <Compile Include="Report\TradeReportPresenter.cs" />

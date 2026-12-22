@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Trade report: item pictures are no longer squashed, rows are higher, and the window border no longer has a black band.
+- Trade report: item pictures are no longer squashed, rows are higher, and the window border no longer has a black band. The list shows whole rows only; the window is a little higher.
 
 ## [2.0.1]
 

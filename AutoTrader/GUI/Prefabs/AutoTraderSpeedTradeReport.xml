@@ -48,7 +48,7 @@
       <Children>
 
         <!--Popup container; the close button sits in its top right corner (pattern of the SmithingSuite AdvisorPopup / CraftingHeroPopup).-->
-        <Widget Id="PopupContainer" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1200" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Widget Id="PopupContainer" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1200" SuggestedHeight="940" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Children>
 
             <Widget Id="PopupContent" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="35" MarginRight="35">
@@ -292,8 +292,8 @@
                           </Children>
                         </ListPanel>
 
-                        <!--5. Scrolling list (Tournament.xml line 65 pattern)-->
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+                        <!--5. Scrolling list (Tournament.xml line 65 pattern). Fixed height of whole rows (ReportListSize).-->
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="@ListHeight">
                           <Children>
                             <Standard.ScrollablePanel Id="RowsPanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
                               <Children>
