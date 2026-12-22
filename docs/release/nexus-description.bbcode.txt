@@ -38,7 +38,7 @@ Do not enable it together with the original AutoTrader: both would trade your in
 [list]
 [*]Settings are stored globally, not in your save.
 [*]The mod stores two text entries in the save: the trade report history and workshop data.
-[*]You can add it to a running campaign and remove it again. The mod adds no new save data types; the game shows its usual "missing module" notice when you load without it. (Checked against the game's save code.)
+[*]You can add it to a running campaign. Removing it mid-campaign has not been tested in-game yet. From the code: the mod adds no new save data types, so the game should load without it after its usual "missing module" notice. Keep a backup save before you remove it.
 [*]Goods the mod moved to a town stash stay in the stash.
 [*]Going back to an older version of this mod empties the trade report history.
 [/list]
