@@ -45,6 +45,8 @@ namespace AutoTrader
             return count;
         }
 
+        private string _shownQuestWarning;
+
         /// <summary>
         /// Which stacks of this town's warehouse consignment and caravans may sell now, see
         /// <see cref="WarehouseSaleRules"/>. Quests, locks and workshops are read once for the whole walk.
@@ -52,9 +54,19 @@ namespace AutoTrader
         public Func<ItemRosterElement, bool> CreateWarehouseSaleFilter(Settlement settlement)
         {
             RefreshQuestDemands();
-            bool questsUnreadable = QuestReadFailure != null;
+            // A trade run skips only a broken quest; the warehouse sells unattended, so it then keeps everything.
+            string questWarning = QuestReadFailure
+                ?? (_questDemands.ReadError == null ? null : QuestReadWarning(_questDemands.ReadError));
+            bool questsUnreadable = questWarning != null;
             if (questsUnreadable)
             {
+                // A broken quest stays broken: on screen once per game day, not once per town and caravan.
+                string shownKey = (int)CampaignTime.Now.ToDays + "|" + questWarning;
+                if (shownKey != _shownQuestWarning)
+                {
+                    _shownQuestWarning = shownKey;
+                    AutoTraderHelpers.PrintMessage(questWarning);
+                }
                 AutoTraderHelpers.LogMessage(" - [warehouse] quests unreadable, nothing is sold or loaded from " + settlement.Name);
             }
             List<string> locks = GetLocks();

@@ -198,6 +198,32 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void Collect_ReaderThrows_ResultSaysWhatCouldNotBeRead()
+        {
+            var d = QuestDemands.Collect(new[] { "good", "bad" }, q => Lazy(q), null);
+
+            Assert.Equal("boom", d.ReadError);
+        }
+
+        // The only quest is the broken one: there are no demands, but the result must not pass for "none".
+        [Fact]
+        public void Collect_OnlyBrokenQuest_ResultIsNotNone()
+        {
+            var d = QuestDemands.Collect(new[] { "bad" }, q => Lazy(q), null);
+
+            Assert.Equal("boom", d.ReadError);
+            Assert.Null(QuestDemands.None.ReadError);
+        }
+
+        [Fact]
+        public void Collect_AllQuestsRead_ReportsNoReadError()
+        {
+            var d = QuestDemands.Collect(new[] { "good" }, q => Lazy(q), null);
+
+            Assert.Null(d.ReadError);
+        }
+
+        [Fact]
         public void Collect_NullQuests_ReturnsNone()
         {
             var d = QuestDemands.Collect<string>(null, q => new[] { ItemDemand(q) }, null);

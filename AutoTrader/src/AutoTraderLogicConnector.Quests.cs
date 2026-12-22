@@ -54,10 +54,15 @@ namespace AutoTrader
             {
                 AutoTraderHelpers.LogError("AutoTraderLogicConnector.Quests.RefreshQuestDemands", ex);
                 _questDemands = QuestDemands.None;
-                QuestReadFailure = new TextObject("{=AutoTrader_Msg_QuestReadFailed}Quest goods are not protected this run, the quests could not be read:").ToString()
-                    + " " + ex.Message;
+                QuestReadFailure = QuestReadWarning(ex.Message);
                 AutoTraderHelpers.LogMessage(QuestReadFailure);
             }
+        }
+
+        private static string QuestReadWarning(string error)
+        {
+            return new TextObject("{=AutoTrader_Msg_QuestReadFailed}Quest goods are not protected this run, the quests could not be read:").ToString()
+                + " " + error;
         }
 
         // Quests hold the wanted goods in private fields; reading every ItemObject / WeaponClass field

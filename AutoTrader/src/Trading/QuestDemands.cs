@@ -93,6 +93,12 @@ namespace AutoTrader.Trading
 
         private readonly QuestDemand[] _demands;
 
+        /// <summary>
+        /// Error of the first quest <see cref="Collect{TQuest}"/> could not read, null when all were read.
+        /// The demands are then incomplete: that quest's goods are not among them.
+        /// </summary>
+        public string ReadError { get; private set; }
+
         public QuestDemands(IEnumerable<QuestDemand> demands)
         {
             _demands = demands == null ? new QuestDemand[0] : demands.ToArray();
@@ -109,6 +115,7 @@ namespace AutoTrader.Trading
             Func<TQuest, IEnumerable<QuestDemand>> read, Action<TQuest, Exception> onError)
         {
             var all = new List<QuestDemand>();
+            string readError = null;
             if (quests == null)
                 return None;
 
@@ -123,12 +130,16 @@ namespace AutoTrader.Trading
                 }
                 catch (Exception ex)
                 {
+                    readError = readError ?? ex.Message ?? ex.GetType().Name;
                     if (onError != null)
                         onError(quest, ex);
                 }
             }
 
-            return all.Count == 0 ? None : new QuestDemands(all);
+            if (all.Count == 0 && readError == null)
+                return None;
+
+            return new QuestDemands(all) { ReadError = readError };
         }
 
         /// <returns>True when an active quest needs this item; <paramref name="questTitle"/> names the first such quest.</returns>

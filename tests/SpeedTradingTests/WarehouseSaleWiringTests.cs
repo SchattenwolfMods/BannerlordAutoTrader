@@ -34,7 +34,13 @@ namespace SpeedTradingTests
         [Fact]
         public void SaleFilter_RefusesEverythingWhenTheQuestsCannotBeRead()
         {
-            Assert.Contains("QuestReadFailure != null", Source("AutoTraderLogicConnector.Warehouse.cs"));
+            string source = Source("AutoTraderLogicConnector.Warehouse.cs");
+
+            Assert.Contains("QuestReadFailure", source);
+            Assert.Contains("_questDemands.ReadError", source);
+            Assert.Contains("bool questsUnreadable = questWarning != null;", source);
+            Assert.Contains("AutoTraderHelpers.PrintMessage(questWarning);", source);
+            Assert.Contains("shownKey != _shownQuestWarning", source);
         }
 
         // Changed MCM settings must count before the mode is checked, not only after the next trade run.
