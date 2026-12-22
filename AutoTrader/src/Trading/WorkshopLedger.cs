@@ -179,36 +179,93 @@ namespace AutoTrader.Trading
             _towns[key] = new TownVisit { LastVisitDay = day, GapTenths = (int)Math.Round(gapDays * 10.0) };
         }
 
-        public string Serialize()
+        /// <summary>
+        /// The string for the savegame, never longer than <see cref="SaveStringLimit.MaxBytes"/>. When the ledger
+        /// is too long, the towns visited longest ago are left out first, then the workshops evaluated longest ago.
+        /// The ledger in memory is not changed. What was left out is reported to <paramref name="log"/> in one line.
+        /// </summary>
+        public string Serialize(Action<string> log = null)
         {
-            var sb = new StringBuilder();
-            Put(sb, Header);
-
-            var workshopKeys = new List<string>(_workshops.Keys);
-            workshopKeys.Sort(StringComparer.Ordinal);
-            Put(sb, workshopKeys.Count);
-            foreach (string key in workshopKeys)
+            var workshops = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, WorkshopState> entry in _workshops)
             {
-                WorkshopState s = _workshops[key];
-                Put(sb, key);
+                WorkshopState s = entry.Value;
+                var sb = new StringBuilder();
+                Put(sb, entry.Key);
                 Put(sb, s.TypeId);
                 Put(sb, s.AbarPermille);
                 Put(sb, s.LastEvalDay);
                 Put(sb, s.ShadowRhoPct);
                 Put(sb, s.LastChangeDay);
+                workshops.Add(entry.Key, sb.ToString());
             }
 
-            var townKeys = new List<string>(_towns.Keys);
-            townKeys.Sort(StringComparer.Ordinal);
-            Put(sb, townKeys.Count);
-            foreach (string key in townKeys)
+            var towns = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, TownVisit> entry in _towns)
             {
-                TownVisit t = _towns[key];
-                Put(sb, key);
-                Put(sb, t.LastVisitDay);
-                Put(sb, t.GapTenths);
+                var sb = new StringBuilder();
+                Put(sb, entry.Key);
+                Put(sb, entry.Value.LastVisitDay);
+                Put(sb, entry.Value.GapTenths);
+                towns.Add(entry.Key, sb.ToString());
             }
-            return sb.ToString();
+
+            // Header and the two counts; the counts only get shorter when entries are left out.
+            var frame = new StringBuilder();
+            Put(frame, Header);
+            Put(frame, workshops.Count);
+            Put(frame, towns.Count);
+            int bytes = SaveStringLimit.Bytes(frame.ToString());
+            foreach (string entry in workshops.Values)
+            {
+                bytes += SaveStringLimit.Bytes(entry);
+            }
+            foreach (string entry in towns.Values)
+            {
+                bytes += SaveStringLimit.Bytes(entry);
+            }
+            bytes = DropOldest(towns, key => _towns[key].LastVisitDay, bytes);
+            DropOldest(workshops, key => _workshops[key].LastEvalDay, bytes);
+
+            var result = new StringBuilder();
+            Put(result, Header);
+            Put(result, workshops.Count);
+            foreach (string entry in workshops.Values)
+            {
+                result.Append(entry);
+            }
+            Put(result, towns.Count);
+            foreach (string entry in towns.Values)
+            {
+                result.Append(entry);
+            }
+            string saved = result.ToString();
+            int droppedTowns = _towns.Count - towns.Count;
+            int droppedWorkshops = _workshops.Count - workshops.Count;
+            if (log != null && (droppedTowns > 0 || droppedWorkshops > 0))
+            {
+                log(string.Format(CultureInfo.InvariantCulture,
+                    "Workshop ledger: shortened to fit the save (dropped town visits={0}, workshops={1}; saved bytes={2})",
+                    droppedTowns, droppedWorkshops, SaveStringLimit.Bytes(saved)));
+            }
+            return saved;
+        }
+
+        // Removes the entries with the lowest day until the total fits; returns the new total.
+        private static int DropOldest(SortedDictionary<string, string> entries, Func<string, int> day, int bytes)
+        {
+            if (bytes <= SaveStringLimit.MaxBytes)
+            {
+                return bytes;
+            }
+            var oldestFirst = new List<string>(entries.Keys);
+            oldestFirst.Sort((a, b) => day(a) != day(b) ? day(a).CompareTo(day(b)) : string.CompareOrdinal(a, b));
+            for (int i = 0; i < oldestFirst.Count && bytes > SaveStringLimit.MaxBytes; i++)
+            {
+                bytes -= SaveStringLimit.Bytes(entries[oldestFirst[i]]);
+                entries.Remove(oldestFirst[i]);
+            }
+            return bytes;
         }
 
         /// <summary>

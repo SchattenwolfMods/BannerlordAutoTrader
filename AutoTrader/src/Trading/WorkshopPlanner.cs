@@ -173,7 +173,7 @@ namespace AutoTrader.Trading
         /// <summary>Weight of today's advantage in the daily average.</summary>
         public const double Alpha = 0.3;
 
-        /// <summary>Days a share stays after a change before an unforced change is allowed.</summary>
+        /// <summary>Days a share stays after a change before an unforced change is allowed (<see cref="WorkshopReason.NeverVisited"/> starts no hold).</summary>
         public const int HoldDays = 7;
 
         /// <summary>The share moves in steps of a quarter, as in the clan screen.</summary>
@@ -329,7 +329,10 @@ namespace AutoTrader.Trading
                     AbarPermille = abarPermille,
                     LastEvalDay = input.Today,
                     ShadowRhoPct = newHeldPct,
-                    LastChangeDay = moves ? input.Today : state.LastChangeDay
+                    // NeverVisited is a placeholder without visit data: it starts no hold (and clears one it started
+                    // in 2.0.0), so the first decision after a visit takes effect at once.
+                    LastChangeDay = reason == WorkshopReason.NeverVisited ? WorkshopState.None
+                        : moves ? input.Today : state.LastChangeDay
                 }
             };
         }

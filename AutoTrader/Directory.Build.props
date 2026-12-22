@@ -30,8 +30,18 @@
     <UixBinPath Condition="'$(UixBinPath)' == ''">$(BannerlordPath)\..\..\workshop\content\261550\2859222409\bin\Win64_Shipping_Client</UixBinPath>
   </PropertyGroup>
 
+  <!--
+    -p:UseReferenceAssemblies=true (CI) builds without a game installation, against NuGet reference assemblies
+    (see AutoTrader.csproj). Such a build never deploys into a game folder: the default Modules folder is a local
+    stage under src\bin\. Its own obj folder keeps the NuGet restore files away from normal builds.
+  -->
+  <PropertyGroup Condition="'$(UseReferenceAssemblies)' == 'true'">
+    <BaseIntermediateOutputPath>obj\ref\</BaseIntermediateOutputPath>
+    <BannerlordModulesPath>$(MSBuildThisFileDirectory)src\bin\ref-modules</BannerlordModulesPath>
+  </PropertyGroup>
+
   <!-- Validate paths -->
-  <Target Name="ValidateBannerlordPath" BeforeTargets="BeforeBuild">
+  <Target Name="ValidateBannerlordPath" BeforeTargets="BeforeBuild" Condition="'$(UseReferenceAssemblies)' != 'true'">
     <Error Condition="'$(BannerlordPath)' == ''" 
            Text="Bannerlord installation path not found. Please create 'paths.props.user' and set BannerlordPath. See paths.props.user.template for an example." />
     <Error Condition="!Exists('$(BannerlordBinPath)')" 
