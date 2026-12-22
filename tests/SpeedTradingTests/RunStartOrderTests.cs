@@ -5,23 +5,25 @@ using Xunit;
 namespace SpeedTradingTests
 {
     /// <summary>
-    /// The trade run needs the game to execute, so this reads the source: the cargo budgets depend on the MCM
-    /// capacity limit and must be computed after the settings were applied (T-0671).
+    /// The trade run needs the game to execute, so this reads the source: wage and cargo budgets depend on MCM
+    /// values and must be computed after the settings were applied (T-0671).
     /// </summary>
     public class RunStartOrderTests
     {
-        [Fact]
-        public void RunStart_AppliesSettingsBeforeTheCargoBudgets()
+        [Theory]
+        [InlineData("AutoTraderConfig.KeepWagesValue")]
+        [InlineData("UpdateAvailableInventoryCapacity();")]
+        public void RunStart_AppliesSettingsBeforeTheyAreRead(string firstUse)
         {
             string source = File.ReadAllText(Path.Combine(RepoRoot(), "AutoTrader", "src", "AutoTraderLogic.cs"));
-            int runStart = source.IndexOf("int startAvailableGold = _availablePlayerGold;", StringComparison.Ordinal);
+            int runStart = source.IndexOf("private TradeRunReport RunAutoTrade(", StringComparison.Ordinal);
             Assert.True(runStart >= 0, "run start not found");
 
             int apply = source.IndexOf("AutoTraderMcmSettings.Apply();", runStart, StringComparison.Ordinal);
-            int budgets = source.IndexOf("UpdateAvailableInventoryCapacity();", runStart, StringComparison.Ordinal);
+            int use = source.IndexOf(firstUse, runStart, StringComparison.Ordinal);
 
-            Assert.True(apply >= 0 && budgets >= 0 && apply < budgets,
-                "AutoTraderMcmSettings.Apply() must run before UpdateAvailableInventoryCapacity()");
+            Assert.True(apply >= 0 && use >= 0 && apply < use,
+                "AutoTraderMcmSettings.Apply() must run before " + firstUse);
         }
 
         private static string RepoRoot()

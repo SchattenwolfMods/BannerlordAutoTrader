@@ -235,7 +235,7 @@ namespace AutoTrader
                 List<string> ids = menu.MenuOptions.Select(option => option.IdString).ToList();
                 int at = ids.IndexOf(anchor.OptionId);
                 AutoTraderHelpers.ProofLine(ProofLines.MenuOption(anchor.MenuId, at, at > 0 ? ids[at - 1] : null,
-                    ids.Count(id => id == anchor.OptionId), Campaign.Current.CurrentMenuContext?.GameMenu?.StringId));
+                    ids.Count(id => id == anchor.OptionId)));
             }
             catch (Exception e)
             {

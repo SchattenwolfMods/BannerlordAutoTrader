@@ -202,6 +202,8 @@ namespace AutoTrader
         private TradeRunReport RunAutoTrade(bool isCaravan, Action<bool> onTradeClosed)
         {
             TradeScreenOpened = false;
+            // Settings first: wage and cargo budgets of this run depend on the MCM values.
+            AutoTraderMcmSettings.Apply();
             AutoTraderHelpers.PrintDebugMessage("####### Performing AutoTrade #######");
             _logicConnector.IsCaravan = isCaravan;
             AutoTraderHelpers.PrintDebugMessage(" - isCaravan: " + isCaravan);
@@ -244,8 +246,6 @@ namespace AutoTrader
             _storedUnits = 0;
             int startAvailableGold = _availablePlayerGold;
             _availableMerchantGold = _logicConnector.GetMerchantGold();
-            // Settings first: the cargo budgets below depend on the configured capacity limit.
-            AutoTraderMcmSettings.Apply();
             UpdateAvailableInventoryCapacity();
             LogEffectiveSettings();
             ComputeMountBudgets();

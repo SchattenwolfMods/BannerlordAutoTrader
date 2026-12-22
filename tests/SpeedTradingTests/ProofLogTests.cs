@@ -282,10 +282,10 @@ namespace SpeedTradingTests
         [Fact]
         public void MenuOption_NamesPositionNeighbourAndCount()
         {
-            Assert.Equal("[menu] town entry index=3 after=trade count=1 open=town",
-                ProofLines.MenuOption("town", 3, "trade", 1, "town"));
-            Assert.Equal("[menu] village entry index=0 after=none count=1 open=none",
-                ProofLines.MenuOption("village", 0, null, 1, null));
+            Assert.Equal("[menu] town entry index=3 after=trade count=1",
+                ProofLines.MenuOption("town", 3, "trade", 1));
+            Assert.Equal("[menu] village entry index=0 after=none count=1",
+                ProofLines.MenuOption("village", 0, null, 1));
         }
     }
 }
