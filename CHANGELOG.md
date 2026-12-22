@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.1
+## [2.0.1]
 
 - Fixed: large trade reports could make a saved game unloadable ("A problem occured while trying to load the saved game").
   The saved report history now has a size limit. If it is reached, the oldest reports are not saved; a single very large

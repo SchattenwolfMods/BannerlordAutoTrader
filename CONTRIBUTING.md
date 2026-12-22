@@ -75,6 +75,44 @@ ModuleData\
 
 This matches the exact structure required by Bannerlord.
 
+## Releasing
+
+Releases are made by `.github/workflows/release.yml`. A pull request into `main` and its merge (or any push to
+`main`) publish. Pull requests and pushes to `develop` only run the unit tests, build and package (the zip is
+attached to the workflow run).
+
+1. Set the new version in both places: `ModVersion` in `AutoTrader/src/AutoTrader.csproj` and
+   `<Version value="vX.Y.Z"/>` in `AutoTrader/src/SubModule.xml`.
+2. Add a `## [X.Y.Z]` section to `CHANGELOG.md`; it becomes the release notes.
+3. Merge into `main`.
+
+The push to `main` uploads the zip to Nexus Mods, archives the file version it replaces and then creates the
+GitHub Release `vX.Y.Z`. If the tag `vX.Y.Z` already exists, nothing is published; a version lower than an
+existing tag or than the newest version on Nexus Mods fails the run. If Nexus Mods already has this version but
+there is no tag (manual upload, or the release step failed), nothing is published either: create the release by
+hand with tag `vX.Y.Z`, the CHANGELOG section and the file that is on Nexus Mods (normally the zip artifact of
+the run). The workflow needs the repository secret `NEXUSMODS_API_KEY`
+([Nexus Mods API key](https://www.nexusmods.com/settings/api-keys)).
+
+CI builds without the game, against NuGet reference assemblies. To do the same locally (the folder must not
+exist yet, or come from an earlier run of the script):
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-release.ps1 -UseReferenceAssemblies -OutDir <folder>
+```
+
+After a game, MCM or UIExtenderEx update, change the package versions in `AutoTrader/src/AutoTrader.csproj`.
+
+The two `GameDriftTests` read a game DLL. CI skips them; run the unit tests with `BANNERLORD_PATH` set to your
+game folder before a release:
+
+```
+dotnet test tests/SpeedTradingTests/SpeedTradingTests.csproj
+```
+
+The Steam Workshop is not part of the workflow: `tools\package-release.ps1 -ItemId <Workshop item id>` writes the
+module folder and `WorkshopUpdate.xml` for a manual upload.
+
 ## License
 
 By contributing to this project, you agree that your contributions will be licensed under the same license as the project.

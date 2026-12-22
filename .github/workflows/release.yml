@@ -1,0 +1,174 @@
+# Pull requests and develop: build, test, package. A push to main also publishes the version in
+# AutoTrader/src/SubModule.xml, unless the tag vX.Y.Z already exists. See "Releasing" in CONTRIBUTING.md.
+name: release
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # The GameDriftTests (two tests) read a game DLL and are reported as skipped here.
+      - name: Unit tests
+        run: dotnet test tests/SpeedTradingTests/SpeedTradingTests.csproj
+
+      # No game on the runner: NuGet reference assemblies.
+      - name: Package
+        shell: powershell
+        run: |
+          .\tools\package-release.ps1 -UseReferenceAssemblies -OutDir "$env:RUNNER_TEMP\release"
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content AutoTrader/src/SubModule.xml -Raw)).Module.Version.value -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version '$version' in AutoTrader/src/SubModule.xml." }
+          $section = [regex]::Match((Get-Content CHANGELOG.md -Raw), '(?ms)^## \[' + [regex]::Escape($version) + '\][^\n]*\n(.*?)(?=^## |\z)')
+          if (-not $section.Success -or -not $section.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no section '## [$version]' with text." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AutoTrader-${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}\release\AutoTrader-v${{ steps.version.outputs.version }}-nexus.zip
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-release
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: v${{ needs.build.outputs.version }}
+      ZIP: AutoTrader-v${{ needs.build.outputs.version }}-nexus.zip
+      NEXUS_GAME: mountandblade2bannerlord
+      # Id of one file version on the mod page (https://www.nexusmods.com/mountandblade2bannerlord/mods/15811,
+      # version 2.0.0). It names the mod file that new versions are added to.
+      NEXUS_FILE_VERSION: '77573'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Publishes only a version above every v* tag. An existing tag ends the job green; a lower version (old run
+      # started again, reverted version number) fails it.
+      - name: Check the version against the release tags
+        id: tag
+        shell: bash # with pipefail
+        run: |
+          refs=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'refs/tags/v*')
+          released=$(sed -nE 's#^.*refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' <<< "$refs")
+          highest=$(printf '%s\n' "$released" "$VERSION" | sort -V | tail -n 1)
+          if grep -qxF "$VERSION" <<< "$released"; then
+            echo "::notice::Tag $TAG already exists: nothing to publish."
+          elif [ "$highest" != "$VERSION" ]; then
+            echo "::error::Version $VERSION is lower than the released version $highest. Nothing was published."
+            exit 1
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Everything that can fail without side effects runs before the first upload.
+      - name: Check the API key
+        if: steps.tag.outputs.publish == 'true'
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: |
+          if [ -z "$NEXUSMODS_API_KEY" ]; then
+            echo "::error::The repository secret NEXUSMODS_API_KEY is empty. Nothing was published."
+            exit 1
+          fi
+
+      - name: Release notes from CHANGELOG.md
+        if: steps.tag.outputs.publish == 'true'
+        run: |
+          awk -v head="## [$VERSION]" '
+            { sub(/\r$/, "") }
+            /^## / { inside = (index($0, head) == 1); next }
+            inside { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section '## [$VERSION]' with text. Nothing was published."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.tag.outputs.publish == 'true'
+        with:
+          name: AutoTrader-${{ needs.build.outputs.version }}
+
+      # A version that is already on Nexus (manual upload, or a re-run after a failed GitHub release) is neither
+      # uploaded again nor released on GitHub: the release must not carry a different file than Nexus.
+      - name: Find the Nexus Mods file
+        id: nexus
+        if: steps.tag.outputs.publish == 'true'
+        shell: bash # with pipefail
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: |
+          nexus() {
+            curl --silent --show-error --fail-with-body -H "apikey: $NEXUSMODS_API_KEY" \
+              -H "User-Agent: release-workflow" "https://api.nexusmods.com/v3/$1"
+          }
+          file_id=$(nexus "games/$NEXUS_GAME/mod-file-versions/$NEXUS_FILE_VERSION" | jq -er '.data.file.id')
+          echo "file_id=$file_id" >> "$GITHUB_OUTPUT"
+          nexus "mod-files/$file_id/versions" > "$RUNNER_TEMP/versions.json"
+          on_nexus=$(jq -r '.data.versions[] | select(.category != "removed") | .version' "$RUNNER_TEMP/versions.json" |
+            sed -nE 's/^v?([0-9]+(\.[0-9]+)*)\r?$/\1/p')
+          highest=$(printf '%s\n' "$on_nexus" "$VERSION" | sort -V | tail -n 1)
+          if [ "$highest" != "$VERSION" ]; then
+            echo "::error::Version $VERSION is lower than version $highest on Nexus Mods. Nothing was published."
+            exit 1
+          elif grep -qxF "$VERSION" <<< "$on_nexus"; then
+            message="Version $VERSION is already on Nexus Mods and there is no tag $TAG: nothing was published. To create the GitHub release by hand, download the artifact AutoTrader-$VERSION from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID, then create a release with tag $TAG on commit $GITHUB_SHA, attach $ZIP and paste the CHANGELOG.md section. If the file on Nexus Mods did not come from this run, attach that file instead."
+            echo "::notice::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload to Nexus Mods
+        if: steps.nexus.outputs.upload == 'true'
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ steps.nexus.outputs.file_id }}
+          filename: ${{ env.ZIP }}
+          version: ${{ env.VERSION }}
+          display_name: AutoTrader ${{ env.VERSION }}
+          category: main
+          # Version 2.0.0 corrupts saves: the version that is replaced leaves the main files.
+          archive_existing_version: 'true'
+          primary_mod_manager_download: 'true'
+          update_mod_version: 'true'
+
+      - name: Create the GitHub release
+        if: steps.nexus.outputs.upload == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "$ZIP" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "AutoTrader $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
