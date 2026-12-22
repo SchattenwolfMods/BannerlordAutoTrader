@@ -40,10 +40,6 @@ namespace AutoTrader.Warehouse
 
         private void OnDailyTickSettlement(Settlement settlement)
         {
-            if (AutoTraderConfig.WarehouseModeValue < AutoTraderConfig.WarehouseConsign)
-            {
-                return;
-            }
             if (settlement == null || !settlement.IsTown || settlement.Town == null)
             {
                 return;
@@ -53,6 +49,12 @@ namespace AutoTrader.Warehouse
                 return;
             }
             if (settlement.Stash == null || settlement.Stash.Count == 0)
+            {
+                return;
+            }
+            // Changed MCM settings count from now on; after the cheap checks, as this runs for every settlement.
+            AutoTraderMcmSettings.Apply();
+            if (AutoTraderConfig.WarehouseModeValue < AutoTraderConfig.WarehouseConsign)
             {
                 return;
             }
@@ -72,10 +74,6 @@ namespace AutoTrader.Warehouse
         /// </summary>
         private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)
         {
-            if (AutoTraderConfig.WarehouseModeValue < AutoTraderConfig.WarehouseCaravans)
-            {
-                return;
-            }
             if (party == null || !party.IsCaravan)
             {
                 return;
@@ -94,6 +92,11 @@ namespace AutoTrader.Warehouse
                 return;
             }
             if (settlement.Stash == null || settlement.Stash.Count == 0)
+            {
+                return;
+            }
+            AutoTraderMcmSettings.Apply();
+            if (AutoTraderConfig.WarehouseModeValue < AutoTraderConfig.WarehouseCaravans)
             {
                 return;
             }

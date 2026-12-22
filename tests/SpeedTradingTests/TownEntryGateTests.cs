@@ -147,9 +147,24 @@ namespace SpeedTradingTests
 
             Assert.Equal(TownEntryResult.None, gate.Entered(Town, true));
             Assert.Equal(TownEntryResult.None, OpenMenu(gate));
-            Assert.False(gate.RunRuledOut(Town));
+            // No run can happen any more, so the manual option must stay.
+            Assert.True(gate.RunRuledOut(Town));
             gate.PartyAt(Town, Town);
             Assert.Equal(TownEntryResult.None, OpenMenu(gate));
+        }
+
+        // A save made in an encounter-only visit: the party itself is not inside the town.
+        [Fact]
+        public void LoadedInEncounterOnlyVisit_LastsAsLongAsTheEncounter()
+        {
+            var gate = new TownEntryGate();
+            gate.AlreadyInside(Town);
+
+            gate.PartyAt(null, Town);
+            Assert.Equal(TownEntryResult.None, OpenMenu(gate));
+
+            gate.PartyAt(null, null);
+            Assert.Equal(TownEntryResult.Run, OpenMenu(gate));
         }
 
         [Theory]
@@ -175,6 +190,7 @@ namespace SpeedTradingTests
             Assert.Contains("_townEntry.TradeMenuOpened(settlement.StringId, TradesOnTownEntry(), allowed)", source);
             Assert.Contains("_townEntry.PartyAt(MobileParty.MainParty?.CurrentSettlement?.StringId", source);
             Assert.Contains("CampaignEvents.TickEvent.AddNonSerializedListener", source);
+            Assert.Contains("Settlement.CurrentSettlement ?? MobileParty.MainParty?.CurrentSettlement", source);
         }
 
         private static string ThisFile([CallerFilePath] string path = null)

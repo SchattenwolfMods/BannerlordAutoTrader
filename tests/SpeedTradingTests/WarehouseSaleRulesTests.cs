@@ -25,15 +25,15 @@ namespace SpeedTradingTests
             return new ItemView(price, 5, tier, armor, weapon, crafted, 0, false, horse, pack, false, noble, false, false, false);
         }
 
-        private static SellSettings Sell(bool protectPack = false)
+        private static SellSettings Sell()
         {
-            return new SellSettings(2, true, false, 0, 0, 0, true, protectPack, 2000, 0, 0, 0.0, 0, 0, false);
+            return new SellSettings(2, true, false, 0, 0, 0, true, false, 2000, 0, 0, 0.0, 0, 0, false);
         }
 
         private static bool MayLeave(FilterItem item, FilterSettings filter, ItemView view, bool workshopInput = false,
-            bool sellNoble = false, bool protectPack = false)
+            bool questsUnreadable = false)
         {
-            return WarehouseSaleRules.MayLeave(item, filter, view, Sell(protectPack), sellNoble, workshopInput);
+            return WarehouseSaleRules.MayLeave(item, filter, view, Sell(), workshopInput, questsUnreadable);
         }
 
         [Fact]
@@ -89,16 +89,30 @@ namespace SpeedTradingTests
             Assert.True(MayLeave(Stored(armor: true, goods: false), Filter(), View(armor: true, tier: 2)));
         }
 
-        [Fact]
-        public void ProtectedMounts_Stay()
+        [Theory]
+        // price, noble, pack
+        [InlineData(100, false, false)]
+        [InlineData(2000, false, false)]
+        [InlineData(100, true, false)]
+        [InlineData(100, false, true)]
+        public void MountsAndPackAnimals_AreNeverTaken(int price, bool noble, bool pack)
         {
             FilterItem horse = Stored(horse: true, goods: false);
-            Assert.False(MayLeave(horse, Filter(), View(price: 2000, horse: true)));
-            Assert.False(MayLeave(horse, Filter(), View(horse: true, noble: true)));
-            Assert.False(MayLeave(horse, Filter(), View(horse: true, pack: true), protectPack: true));
-            Assert.True(MayLeave(horse, Filter(), View(horse: true)));
-            Assert.True(MayLeave(horse, Filter(), View(horse: true, noble: true), sellNoble: true));
-            Assert.True(MayLeave(horse, Filter(), View(horse: true, pack: true)));
+
+            Assert.False(MayLeave(horse, Filter(), View(price: price, horse: true, noble: noble, pack: pack)));
+        }
+
+        [Fact]
+        public void UnreadableQuests_NothingLeaves()
+        {
+            Assert.False(MayLeave(Stored(), Filter(), View(), questsUnreadable: true));
+            Assert.False(MayLeave(Stored(armor: true, goods: false), Filter(), View(armor: true), questsUnreadable: true));
+        }
+
+        [Fact]
+        public void OtherLivestock_IsStillSold()
+        {
+            Assert.True(MayLeave(Stored(livestock: true), Filter(), View()));
         }
     }
 }

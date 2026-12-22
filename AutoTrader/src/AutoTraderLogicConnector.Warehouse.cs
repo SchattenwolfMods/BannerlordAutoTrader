@@ -52,15 +52,19 @@ namespace AutoTrader
         public Func<ItemRosterElement, bool> CreateWarehouseSaleFilter(Settlement settlement)
         {
             RefreshQuestDemands();
+            bool questsUnreadable = QuestReadFailure != null;
+            if (questsUnreadable)
+            {
+                AutoTraderHelpers.LogMessage(" - [warehouse] quests unreadable, nothing is sold or loaded from " + settlement.Name);
+            }
             List<string> locks = GetLocks();
             HashSet<ItemCategory> workshopInputs = OwnWorkshopInputs(settlement);
             FilterSettings filter = BuildFilterSettings();
             int tier = SellGate.SellUpToTier(AutoTraderConfig.MatchEquipmentToHeroesValue,
                 AutoTraderConfig.WeaponsArmorTierValue, GetBestEquippedTier());
-            // Only the gear and mount figures count here, the party stock figures stay zero.
+            // Only the gear figures count here, the party stock and animal figures stay zero.
             SellSettings sell = new SellSettings(tier, AutoTraderConfig.KeepSmeltingValue, false, 0, 0, 0,
-                AutoTraderConfig.SpeedAwareMountsValue, AutoTraderConfig.ProtectPackAnimalsValue,
-                AutoTraderConfig.KeepMountsAboveValueValue, 0, 0, 0.0, 0, 0, false);
+                false, false, 0, 0, 0, 0.0, 0, 0, false);
 
             return element =>
             {
@@ -89,8 +93,7 @@ namespace AutoTrader
                     AutoTraderHelpers.IsLivestock(item));
 
                 return WarehouseSaleRules.MayLeave(BuildFilterItem(element, IsLocked(element.EquipmentElement, locks), false),
-                    filter, view, sell, AutoTraderConfig.SellNobleMountsValue,
-                    workshopInputs.Contains(item.ItemCategory));
+                    filter, view, sell, workshopInputs.Contains(item.ItemCategory), questsUnreadable);
             };
         }
 

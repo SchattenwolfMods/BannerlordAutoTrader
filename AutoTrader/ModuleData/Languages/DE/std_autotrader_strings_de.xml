@@ -151,7 +151,7 @@
     <string id="AutoTrader_Mcm_LivestockMinMargin_Name" text="Mindestmarge Vieh (%)" />
     <string id="AutoTrader_Mcm_LivestockMinMargin_Hint" text="Gewinn, den ein Viehkauf nach dem Preisverfall beim Verkauf mehrerer Tiere und nach den Kosten für das auf der Reise gebundene Gold versprechen muss; zugleich der geringste Gewinn, zu dem ein gehandeltes Tier verkauft wird." />
     <string id="AutoTrader_Mcm_WarehouseMode_Name" text="Lager" />
-    <string id="AutoTrader_Mcm_WarehouseMode_Hint" text="In Städten Eures Clans Waren, für die der Händler kein Gold mehr hatte, im Lager der Stadt einlagern, statt sie weiterzuschleppen. Der Kommissionsverkauf verkauft dann täglich einen Teil davon in diesen Markt. Tagesverkauf und Karawanen lassen gesperrte Waren, Questgegenstände, Schmiedematerial und die Rohstoffe Eurer Werkstätten liegen." />
+    <string id="AutoTrader_Mcm_WarehouseMode_Hint" text="In Städten Eures Clans Waren, für die der Händler kein Gold mehr hatte, im Lager der Stadt einlagern, statt sie weiterzuschleppen. Der Kommissionsverkauf verkauft dann täglich einen Teil davon in diesen Markt. Tagesverkauf und Karawanen lassen Reit- und Packtiere, gesperrte Waren, Questgegenstände, Schmiedematerial und die Rohstoffe Eurer Werkstätten liegen." />
     <string id="AutoTrader_Mcm_ConsignmentShare_Name" text="Täglicher Anteil am Stadtgold (%)" />
     <string id="AutoTrader_Mcm_ConsignmentShare_Hint" text="Wie viel vom Gold der Stadt täglich in Lagerverkäufe fließen darf. Niedriger heißt langsamer, aber schonender für die Preise." />
     <string id="AutoTrader_Mcm_ConsignmentMinPrice_Name" text="Mindestpreis für Kommissionsverkauf" />

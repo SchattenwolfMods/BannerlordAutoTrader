@@ -30,7 +30,8 @@ Each item links to its spec, which has the details and the acceptance results.
   ("Protect quest goods" in MCM). Quest rewards and goods you are meant to sell on are excluded.
   [SPEC-QUEST-GOODS](docs/SPEC-QUEST-GOODS.md), [SPEC-QUEST-EXCLUSIONS](docs/SPEC-QUEST-EXCLUSIONS.md).
 - **Warehouse** in towns your clan owns (the town stash): by default it only stores what the merchant cannot afford;
-  daily sales and caravan pickup are opt-in. They leave locked and quest items, smithing materials (unless "Sell
+  daily sales and caravan pickup are opt-in. Mounts and pack animals in the stash are never sold or loaded, and nothing
+  is while the quests cannot be read. They also leave locked and quest items, smithing materials (unless "Sell
   smithing materials" is on), the inputs of your workshops in that town and whatever a trade run would keep.
 - **No sale below purchase price** while a nearby town pays more ("Never sell below purchase price",
   with a margin setting); works in both pricing modes. [SPEC-LOSS-FLOOR](docs/SPEC-LOSS-FLOOR.md).

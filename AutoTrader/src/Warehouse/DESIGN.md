@@ -47,6 +47,7 @@ every vanilla constraint and adds friction:
 - Sales are capped by the buying merchant's gold (as today).
 - Prices still react to quantity (vanilla market data).
 - Consignment sells only a limited amount per day.
+- Mounts and pack animals in the stash are never sold or loaded; nothing is while the quests cannot be read.
 - Caravan sales take a commission (default 15 %).
 - Nothing is instant: caravans have to travel.
 

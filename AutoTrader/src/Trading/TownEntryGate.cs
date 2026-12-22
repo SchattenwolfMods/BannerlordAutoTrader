@@ -36,7 +36,9 @@ namespace AutoTrader.Trading
             get { return _visit; }
         }
 
-        /// <summary>True when this visit gets no run because the switch was off or the manual option not usable.</summary>
+        /// <summary>
+        /// True when this visit gets no run: the switch was off, the manual option not usable or the game loaded inside.
+        /// </summary>
         public bool RunRuledOut(string townId)
         {
             return _ruledOut && IsVisit(townId);
@@ -46,7 +48,8 @@ namespace AutoTrader.Trading
         public void AlreadyInside(string townId)
         {
             Start(townId, false);
-            _partyInside = true;
+            // The manual option stays. PartyAt tells whether the party itself is inside or only the encounter.
+            _ruledOut = true;
         }
 
         /// <summary>The main party entered a town. A second event for the same visit changes nothing.</summary>

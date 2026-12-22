@@ -292,7 +292,7 @@ namespace AutoTrader
         // A save made inside a town must not trade again after loading.
         private void MarkCurrentTown()
         {
-            Settlement settlement = MobileParty.MainParty?.CurrentSettlement;
+            Settlement settlement = Settlement.CurrentSettlement ?? MobileParty.MainParty?.CurrentSettlement;
             if (settlement != null && settlement.IsTown)
             {
                 _townEntry.AlreadyInside(settlement.StringId);

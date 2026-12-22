@@ -31,6 +31,32 @@ namespace SpeedTradingTests
             Assert.Contains("WarehouseSaleRules.MayLeave(", source);
         }
 
+        [Fact]
+        public void SaleFilter_RefusesEverythingWhenTheQuestsCannotBeRead()
+        {
+            Assert.Contains("QuestReadFailure != null", Source("AutoTraderLogicConnector.Warehouse.cs"));
+        }
+
+        // Changed MCM settings must count before the mode is checked, not only after the next trade run.
+        [Theory]
+        [InlineData("private void OnDailyTickSettlement", "WarehouseConsign")]
+        [InlineData("private void OnSettlementEntered", "WarehouseCaravans")]
+        public void Handler_AppliesTheSettingsBeforeTheModeCheck(string handler, string mode)
+        {
+            string source = Source("Warehouse", "WarehouseBehavior.cs");
+            string body = source.Substring(source.IndexOf(handler, StringComparison.Ordinal));
+            int apply = body.IndexOf("AutoTraderMcmSettings.Apply();", StringComparison.Ordinal);
+            int check = body.IndexOf("WarehouseModeValue < AutoTraderConfig." + mode, StringComparison.Ordinal);
+            int end = body.IndexOf("(party, settlement);", StringComparison.Ordinal);
+            if (handler.EndsWith("OnDailyTickSettlement", StringComparison.Ordinal))
+            {
+                end = body.IndexOf("ConsignSlice(settlement);", StringComparison.Ordinal);
+            }
+
+            Assert.InRange(apply, 0, check);
+            Assert.InRange(check, apply, end);
+        }
+
         [Theory]
         [InlineData("IronOre")]
         [InlineData("IronIngot1")]
