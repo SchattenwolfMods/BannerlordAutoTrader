@@ -22,7 +22,8 @@ namespace AutoTrader.Report
         public const string LabelNetGold = "{=AutoTrader_Report_NetGold}Net gold";
         public const string LabelRealisedProfit = "{=AutoTrader_Report_RealisedProfit}Realised profit";
         public const string LabelCargo = "{=AutoTrader_Report_Cargo}Cargo";
-        public const string LabelSpeed = "{=AutoTrader_Report_Speed}Speed";
+        public const string LabelSpeed = "{=AutoTrader_Report_Speed}Speed (map units/h)";
+        public const string LabelInvested = "{=AutoTrader_Report_Invested}Investments";
         public const string LabelCashFloor = "{=AutoTrader_Report_CashFloor}Cash floor";
         public const string LabelGrainReserve = "{=AutoTrader_Report_GrainReserve}Grain reserve (days)";
 
@@ -42,6 +43,7 @@ namespace AutoTrader.Report
         public const string HintSpeed = "{=AutoTrader_Report_HintSpeed}Map speed of your party before and after the run.";
         public const string HintCashFloor = "{=AutoTrader_Report_HintCashFloor}Gold the trader keeps back: wages for the days you set, plus the grain missing for the grain reserve. Below it, held goods are sold; at twice this amount it stops.";
         public const string HintGrainReserve = "{=AutoTrader_Report_HintGrainReserve}Days the grain in your inventory lasts after the run, against the grain reserve. Food is based on grain; other food does not count.";
+        public const string HintInvested = "{=AutoTrader_Report_HintInvested}Gold this run spent on riding mounts, pack animals and herd livestock. It is part of the net gold, but not a trade loss.";
         public const string HintNetGold = "{=AutoTrader_Report_HintNetGold}Gold gained or spent by this run, from the trades it booked.";
         public const string HintRealisedProfit = "{=AutoTrader_Report_HintRealisedProfit}Sale price minus your average purchase price, summed over the sold lines that have a purchase record.";
         public const string HintNoProfit = "{=AutoTrader_Report_HintNoProfit}No purchase record (bought before this save, found, or with a quality modifier).";

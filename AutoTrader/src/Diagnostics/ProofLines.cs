@@ -105,7 +105,7 @@ namespace AutoTrader.Diagnostics
             {
                 Tagged("legend", "C = cash floor (wage reserve + food need); band = Comfortable/Short/... = gold against C; grain=x/yd = grain days held / grain days wanted; food=Nd = days the party's total food lasts (- = eats nothing); day = campaign day"),
                 Tagged("legend", "[run] end gold A->B is AutoTrader's own ledger (gold at run start + the run's net), not a read of your gold; [day] gold= is your real gold at the daily tick, so they differ by income and expenses outside AutoTrader"),
-                Tagged("legend", "[run] end stocked= is the gold the run spent on buys (kept as stock, not a loss); margin=+G/Nu is sale price minus purchase price over the N sold units whose purchase price is known; a run reverted in the trade screen (Cancel/Reset) is logged as [run] reverted and not counted in [day]"),
+                Tagged("legend", "[run] end stocked= is the gold the run spent on buys (kept as stock, not a loss); invested= is the part of it spent on animals for speed, cargo or the herd; margin=+G/Nu is sale price minus purchase price over the N sold units whose purchase price is known; a run reverted in the trade screen (Cancel/Reset) is logged as [run] reverted and not counted in [day]"),
             };
         }
 
@@ -117,7 +117,7 @@ namespace AutoTrader.Diagnostics
         }
 
         /// <summary>
-        /// "[run] end sold=12 bought=30 net=+180 gold 4200->4380 grain=6/5d food=9d day=412 stocked=900 goods=800 mounts=0 provisions=100 wood=0 herd=0 margin=+75/9u",
+        /// "[run] end sold=12 bought=30 net=+180 gold 4200->4380 grain=6/5d food=9d day=412 stocked=900 goods=800 mounts=0 provisions=100 wood=0 herd=0 invested=0 margin=+75/9u",
         /// " aborted" appended last for a failed run. The food figures are the state after the run (the start line has the state before).
         /// Without a <paramref name="day"/> (negative) or <paramref name="breakdown"/> (null) those fields are left out.
         /// </summary>
@@ -132,7 +132,7 @@ namespace AutoTrader.Diagnostics
         private static string BreakdownFields(RunBreakdown b)
         {
             return b == null ? "" : " stocked=" + b.Stocked + " goods=" + b.Goods + " mounts=" + b.Mounts + " provisions=" + b.Food
-                + " wood=" + b.Wood + " herd=" + b.Herd + " margin=" + (b.Margin >= 0 ? "+" : "") + b.Margin + "/" + b.MarginUnits + "u";
+                + " wood=" + b.Wood + " herd=" + b.Herd + " invested=" + b.Invested + " margin=" + (b.Margin >= 0 ? "+" : "") + b.Margin + "/" + b.MarginUnits + "u";
         }
 
         /// <summary>

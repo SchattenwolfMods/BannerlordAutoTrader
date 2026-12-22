@@ -202,6 +202,7 @@
     <Compile Include="Menu\MenuOptionAnchors.cs" />
     <Compile Include="Smithing\HardwoodTarget.cs" />
     <Compile Include="Report\ReportReason.cs" />
+    <Compile Include="Report\RunChatLine.cs" />
     <Compile Include="Report\TradeRunReport.cs" />
     <Compile Include="Report\PendingTradeReport.cs" />
     <Compile Include="Report\TradeReportRecorder.cs" />

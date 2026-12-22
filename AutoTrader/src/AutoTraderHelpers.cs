@@ -153,6 +153,13 @@ namespace AutoTrader
         public static void PrintMessage(string message, bool coveredByProofLog = false)
         {
             InformationManager.DisplayMessage(new InformationMessage(message, Color.FromUint(16753958U)));
+            LogMessage(message, coveredByProofLog);
+        }
+
+        /// <summary>The log half of <see cref="PrintMessage"/>, for a note that reaches the player through the run's one
+        /// chat line or the trade report instead of an own chat line.</summary>
+        public static void LogMessage(string message, bool coveredByProofLog = false)
+        {
             if (!coveredByProofLog || !AutoTraderConfig.ProofLog || AutoTraderConfig.DebugMode)
             {
                 Write(message);

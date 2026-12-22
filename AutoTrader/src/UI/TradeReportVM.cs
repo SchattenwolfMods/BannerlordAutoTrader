@@ -38,6 +38,7 @@ namespace AutoTrader.UI
         private string _cargoText = string.Empty;
         private string _speedText = string.Empty;
         private string _cashFloorText = string.Empty;
+        private string _investedText = string.Empty;
         private string _grainReserveText = string.Empty;
         private string _speedColor = ColorOf(ReportStatus.Neutral);
         private string _boughtTabText = string.Empty;
@@ -79,6 +80,7 @@ namespace AutoTrader.UI
             CargoLabel = new TextObject(ReportTexts.LabelCargo).ToString();
             SpeedLabel = new TextObject(ReportTexts.LabelSpeed).ToString();
             CashFloorLabel = new TextObject(ReportTexts.LabelCashFloor).ToString();
+            InvestedLabel = new TextObject(ReportTexts.LabelInvested).ToString();
             GrainReserveLabel = new TextObject(ReportTexts.LabelGrainReserve).ToString();
             ColumnItem = new TextObject(ReportTexts.ColumnItem).ToString();
             ColumnQuantity = new TextObject(ReportTexts.ColumnQuantity).ToString();
@@ -91,6 +93,7 @@ namespace AutoTrader.UI
             SpeedHint = new HintViewModel(new TextObject(ReportTexts.HintSpeed), null);
             CashFloorHint = new HintViewModel(new TextObject(ReportTexts.HintCashFloor), null);
             GrainReserveHint = new HintViewModel(new TextObject(ReportTexts.HintGrainReserve), null);
+            InvestedHint = new HintViewModel(new TextObject(ReportTexts.HintInvested), null);
             NetGoldHint = new HintViewModel(new TextObject(ReportTexts.HintNetGold), null);
             ProfitHint = new HintViewModel(new TextObject(ReportTexts.HintRealisedProfit), null);
             // The run arrows and the corner close button have no text label, so they need a hint (rubric 5).
@@ -136,7 +139,8 @@ namespace AutoTrader.UI
                 NetGoldColor = ColorOf(_view.NetGold.Status);
                 ProfitText = _view.RealisedProfit.Text;
                 ProfitColor = ColorOf(_view.RealisedProfit.Status);
-                CargoText = _view.CargoBeforeText + " -> " + _view.CargoAfterText + " / " + _view.CapacityText;
+                CargoText = _view.CargoText;
+                InvestedText = _view.InvestedText;
                 CargoFill = _view.CargoBarFill;
                 CargoOver = _view.CargoOverCapacity;
                 SpeedText = _view.SpeedBeforeText + " -> " + _view.SpeedAfterText + " (" + _view.SpeedDeltaText + ")";
@@ -255,6 +259,8 @@ namespace AutoTrader.UI
         [DataSourceProperty] public string SpeedLabel { get; }
         [DataSourceProperty] public string CashFloorLabel { get; }
         [DataSourceProperty] public string GrainReserveLabel { get; }
+        [DataSourceProperty] public string InvestedLabel { get; }
+        [DataSourceProperty] public HintViewModel InvestedHint { get; }
         [DataSourceProperty] public string ColumnItem { get; }
         [DataSourceProperty] public string ColumnQuantity { get; }
         [DataSourceProperty] public string ColumnPrice { get; }
@@ -338,6 +344,13 @@ namespace AutoTrader.UI
         {
             get { return _cashFloorText; }
             private set { if (_cashFloorText != value) { _cashFloorText = value; OnPropertyChangedWithValue(value, "CashFloorText"); } }
+        }
+
+        [DataSourceProperty]
+        public string InvestedText
+        {
+            get { return _investedText; }
+            private set { if (_investedText != value) { _investedText = value; OnPropertyChangedWithValue(value, "InvestedText"); } }
         }
 
         [DataSourceProperty]

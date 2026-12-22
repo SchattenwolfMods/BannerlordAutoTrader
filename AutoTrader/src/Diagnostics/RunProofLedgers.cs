@@ -55,6 +55,9 @@ namespace AutoTrader.Diagnostics
         /// <summary>Gold of all buys (the sum of the five kinds).</summary>
         public long Stocked { get { return Goods + Mounts + Food + Wood + Herd; } }
 
+        /// <summary>Gold of the buys that are an investment (<see cref="ReportReasons.IsInvestment"/>), part of Mounts and Herd.</summary>
+        public long Invested { get; private set; }
+
         /// <summary>Sale price minus average purchase price, summed over the sold units whose purchase price AT knew.</summary>
         public long Margin { get; private set; }
 
@@ -63,6 +66,10 @@ namespace AutoTrader.Diagnostics
 
         public void AddBuy(ReportReason reason, long price)
         {
+            if (ReportReasons.IsInvestment(reason))
+            {
+                Invested += price;
+            }
             switch (reason)
             {
                 case ReportReason.RidingMountForSpeed:

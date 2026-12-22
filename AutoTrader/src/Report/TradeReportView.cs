@@ -61,6 +61,12 @@ namespace AutoTrader.Report
         /// <summary>"-" (neutral) when no sold line has a known profit.</summary>
         public ReportValue RealisedProfit { get; internal set; }
 
+        /// <summary>Gold spent on animals (<see cref="TradeRunReport.InvestedGold"/>), grouped.</summary>
+        public string InvestedText { get; internal set; }
+
+        /// <summary>"310 / 600 -> 20 / 600": weight and capacity before and after.</summary>
+        public string CargoText { get; internal set; }
+
         public string CargoBeforeText { get; internal set; }
         public string CargoAfterText { get; internal set; }
         public string CapacityText { get; internal set; }

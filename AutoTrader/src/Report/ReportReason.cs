@@ -108,5 +108,16 @@ namespace AutoTrader.Report
                     return false;
             }
         }
+
+        /// <summary>
+        /// A purchase that stays with the party as equipment (riding mounts, pack animals, herd livestock): shown as an
+        /// investment, not as part of the trade result (T-0626).
+        /// </summary>
+        public static bool IsInvestment(ReportReason reason)
+        {
+            return reason == ReportReason.RidingMountForSpeed
+                || reason == ReportReason.PackAnimalForCargo
+                || reason == ReportReason.LivestockForHerd;
+        }
     }
 }

@@ -28,6 +28,7 @@ namespace AutoTrader
         private void RefreshQuestDemands()
         {
             _questKept.Clear();
+            QuestReadFailure = null;
             _questDemands = QuestDemands.None;
             try
             {
@@ -53,9 +54,9 @@ namespace AutoTrader
             {
                 AutoTraderHelpers.LogError("AutoTraderLogicConnector.Quests.RefreshQuestDemands", ex);
                 _questDemands = QuestDemands.None;
-                AutoTraderHelpers.PrintMessage(
-                    new TextObject("{=AutoTrader_Msg_QuestReadFailed}Quest goods are not protected this run, the quests could not be read:").ToString()
-                    + " " + ex.Message);
+                QuestReadFailure = new TextObject("{=AutoTrader_Msg_QuestReadFailed}Quest goods are not protected this run, the quests could not be read:").ToString()
+                    + " " + ex.Message;
+                AutoTraderHelpers.LogMessage(QuestReadFailure);
             }
         }
 
@@ -129,6 +130,9 @@ namespace AutoTrader
             return _questDemands.TryMatch(item.StringId, AutoTraderHelpers.IsLivestock(item),
                 weaponClass?.ToString(), out title) ? (title ?? QuestFallbackTitle) : null;
         }
+
+        /// <summary>Why this run could not read the quests; null when it could.</summary>
+        public string QuestReadFailure { get; private set; }
 
         public string GetQuestKeptNote()
         {

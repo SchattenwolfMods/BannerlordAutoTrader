@@ -79,7 +79,7 @@ namespace AutoTraderSpeed.Scenarios
         private const string EnglishTitle = "Trade report"; // the English literal of ReportTexts.Title
 
         private static readonly Regex SummaryLine = new Regex(
-            @"AutoTrader: sold (\d+), bought (\d+) items, net ([+-]?\d+) gold", RegexOptions.CultureInvariant);
+            @"AutoTrader: sold (\d+), bought (\d+) items, net ([+-]?\d[\d.,\u00a0]*) gold", RegexOptions.CultureInvariant);
 
         public string Id => "autotrader.trade-report-ui";
 

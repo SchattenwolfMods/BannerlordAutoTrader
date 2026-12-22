@@ -49,7 +49,8 @@ Each item links to its spec, which has the details and the acceptance results.
   Upgrading players get this rule with a 25-gold floor. [SPEC-MIN-RESALE-PROFIT](docs/SPEC-MIN-RESALE-PROFIT.md).
 - **The herd stays**: livestock within the herd room is not sold for price while the trader buys livestock
   or the livestock policy is "Keep". [SPEC-HERD-KEEP](docs/SPEC-HERD-KEEP.md).
-- **Trade report on demand**: after "Automatically trade wares" a chat line sums up the run; the full report
+- **Trade report on demand**: after "Automatically trade wares" at most one chat line sums up the run (net trade result without animal
+  purchases, gold invested in animals shown separately in the line and in the report summary); the full report
   (bought, sold, kept, with reasons) opens with the "Trade report" button of the trade screen, in any town or
   village trade screen, so the town menu keeps one entry. While the run's own trade screen is still open, the
   report already lists that run with a note that it is applied with Done (Cancel discards it). MCM group "Trade report" can open it after each run
@@ -57,7 +58,7 @@ Each item links to its spec, which has the details and the acceptance results.
 - **Cash floor first**: each run works out a cash floor C = wages for the "Keep wages" days plus the cost of the
   grain missing for the grain reserve (shown in the trade report summary). If your gold is still below C after the normal
   sales, goods you hold (price too low, held for a better market) are sold, smallest relative loss first, until you
-  have twice C; one chat line and the report ("Sold to cover wages") say what went and what it cost. With "Restock food
+  have twice C; the report ("Sold to cover wages") says what went and what it cost. With "Restock food
   automatically" on, food ranks first below three days of food (with it off, no food is bought for the cash
   floor and food buying is as before); below twice C hardwood, smelt fodder and riding mounts wait. Switch
   the selling off with "Sell held goods when cash is short" (Pricing, on by default); the food rules follow "Restock food automatically".
@@ -71,7 +72,7 @@ Each item links to its spec, which has the details and the acceptance results.
   that is never undercut; grain above it is an ordinary trade good. Other food is ordinary resale, but never sold if
   that would leave the party with less than the reserve days of food. A town without grain gets one exception: a small stopgap of other
   food, cheapest first, and only up to the shortfall. The cash floor holds back the gold for the missing grain days,
-  the trade report summary shows "Grain reserve (days)", and one chat line says when the reserve was bought or a
+  the trade report summary shows "Grain reserve (days)", and the report rows say when the reserve was bought or a
   stopgap was needed. Save note: the trade report history format changed again; older saves load fine, but
   downgrading empties the history. [SPEC-GRAIN-RESERVE](docs/SPEC-GRAIN-RESERVE.md).
 - **German translation** of the MCM page and the on-screen messages (the game language selects it).

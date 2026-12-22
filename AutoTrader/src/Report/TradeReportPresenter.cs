@@ -45,6 +45,9 @@ namespace AutoTrader.Report
                 CargoBeforeText = Whole(report.WeightBefore, culture),
                 CargoAfterText = Whole(report.WeightAfter, culture),
                 CapacityText = Whole(capacity, culture),
+                CargoText = Whole(report.WeightBefore, culture) + " / " + Whole(capacity, culture) + " -> "
+                    + Whole(report.WeightAfter, culture) + " / " + Whole(capacity, culture),
+                InvestedText = report.InvestedGold.ToString("N0", culture),
                 CargoFillRatio = ratio,
                 CargoBarFill = Math.Max(0f, Math.Min(1f, ratio)),
                 CargoOverCapacity = report.WeightAfter > capacity,

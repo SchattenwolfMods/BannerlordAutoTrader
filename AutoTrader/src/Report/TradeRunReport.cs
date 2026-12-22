@@ -111,6 +111,23 @@ namespace AutoTrader.Report
             }
         }
 
+        /// <summary>Gold of the bought lines that are an investment (<see cref="ReportReasons.IsInvestment"/>).</summary>
+        public int InvestedGold
+        {
+            get
+            {
+                int sum = 0;
+                foreach (ReportLine line in Lines)
+                {
+                    if (line.Action == ReportAction.Bought && ReportReasons.IsInvestment(line.Reason))
+                    {
+                        sum += line.Total;
+                    }
+                }
+                return sum;
+            }
+        }
+
         /// <summary>Sum of the known profits of the sold lines.</summary>
         public int RealisedProfit
         {

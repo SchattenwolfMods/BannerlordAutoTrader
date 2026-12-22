@@ -102,7 +102,7 @@
                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                   <Children>
                                     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="220" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@NetGoldLabel" />
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="170" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Brush.FontColor="@NetGoldColor" Text="@NetGoldText" />
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="250" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Brush.FontColor="@NetGoldColor" Text="@NetGoldText" />
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="8" VerticalAlignment="Center" Sprite="General\Icons\Coin@2x" />
                                   </Children>
                                 </ListPanel>
@@ -116,7 +116,7 @@
                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                   <Children>
                                     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="260" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@ProfitLabel" />
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="170" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Brush.FontColor="@ProfitColor" Text="@ProfitText" />
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="210" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Brush.FontColor="@ProfitColor" Text="@ProfitText" />
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="8" VerticalAlignment="Center" Sprite="General\Icons\Coin@2x" />
                                   </Children>
                                 </ListPanel>
@@ -135,12 +135,12 @@
                               <Children>
                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                   <Children>
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="110" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@CargoLabel" />
-                                    <FillBarWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="190" SuggestedHeight="27" VerticalAlignment="Center" ContainerWidget="ContainerWidget" FillWidget="FillBarParent\FillWidget" InitialAmountAsFloat="@CargoFill" MaxAmountAsFloat="1">
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="100" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@CargoLabel" />
+                                    <FillBarWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="110" SuggestedHeight="27" VerticalAlignment="Center" ContainerWidget="ContainerWidget" FillWidget="FillBarParent\FillWidget" InitialAmountAsFloat="@CargoFill" MaxAmountAsFloat="1">
                                       <Children>
-                                        <Widget Id="FillBarParent" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="174" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="13" MarginRight="14">
+                                        <Widget Id="FillBarParent" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="94" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" MarginLeft="8" MarginRight="8">
                                           <Children>
-                                            <Widget Id="FillWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="174" SuggestedHeight="14" Sprite="Clan\progress_bar">
+                                            <Widget Id="FillWidget" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="94" SuggestedHeight="14" Sprite="Clan\progress_bar">
                                               <Children>
                                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Right" Sprite="Clan\progress_bar_glow" />
                                               </Children>
@@ -150,8 +150,8 @@
                                         <Widget Id="ContainerWidget" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="Clan\progress_bar_frame" />
                                       </Children>
                                     </FillBarWidget>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="10" VerticalAlignment="Center" Sprite="Inventory\WeightIcon" />
-                                    <WarningTextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="6" VerticalAlignment="Center" Brush="InventoryWeightFont" Text="@CargoText" IsWarned="@CargoOver" />
+                                    <WarningTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="260" VerticalAlignment="Center" Brush="InventoryWeightFont" Brush.TextHorizontalAlignment="Right" Text="@CargoText" IsWarned="@CargoOver" />
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="8" VerticalAlignment="Center" Sprite="Inventory\WeightIcon" />
                                   </Children>
                                 </ListPanel>
                                 <HintWidget DataSource="{CargoHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
@@ -164,7 +164,7 @@
                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                   <Children>
                                     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="260" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@SpeedLabel" />
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="170" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Brush.FontColor="@SpeedColor" Text="@SpeedText" />
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="210" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Brush.FontColor="@SpeedColor" Text="@SpeedText" />
                                   </Children>
                                 </ListPanel>
                                 <HintWidget DataSource="{SpeedHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
@@ -182,11 +182,25 @@
                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                   <Children>
                                     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="220" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@CashFloorLabel" />
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="170" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Text="@CashFloorText" />
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="250" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Text="@CashFloorText" />
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="8" VerticalAlignment="Center" Sprite="General\Icons\Coin@2x" />
                                   </Children>
                                 </ListPanel>
                                 <HintWidget DataSource="{CashFloorHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+
+                            <!--Investments (T-0626): gold spent on animals, part of the net gold-->
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="520" SuggestedHeight="40">
+                              <Children>
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                  <Children>
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="260" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@InvestedLabel" />
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="210" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Text="@InvestedText" />
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="8" VerticalAlignment="Center" Sprite="General\Icons\Coin@2x" />
+                                  </Children>
+                                </ListPanel>
+                                <HintWidget DataSource="{InvestedHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                               </Children>
                             </Widget>
                           </Children>
@@ -200,7 +214,7 @@
                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                   <Children>
                                     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="220" VerticalAlignment="Center" Brush="Clan.Stat.Name.Text" Text="@GrainReserveLabel" />
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="170" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Text="@GrainReserveText" />
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="250" VerticalAlignment="Center" Brush="Clan.Stat.Value.Text" Brush.TextHorizontalAlignment="Right" Text="@GrainReserveText" />
                                   </Children>
                                 </ListPanel>
                                 <HintWidget DataSource="{GrainReserveHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />

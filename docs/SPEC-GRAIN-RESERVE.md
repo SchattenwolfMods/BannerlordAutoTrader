@@ -76,6 +76,9 @@ including reserve grain; this is intentional, since more capacity helps.
   reserve" was wrong for the buy side).
 
 ## Report and chat
+
+> Since T-0631 a run prints at most one chat line; this message is no longer a line of its own. The report window carries it (with the report off it is appended to the run line). See `Report/RunChatLine.cs`.
+
 - `ReportReason.GrainReserve` ("Grain reserve") and `FoodStopgap` ("Food stopgap, no grain"). Reasons are stored by enum name
   (`TradeReportSerializer`: `Reason.ToString()` / `Enum.TryParse`, unknown names become `None`), so adding members is save-safe;
   `FoodReserveRestock` is the total food top-up reason again (the Comfortable top-up to `KeepFoodDays`); stored reports still read.

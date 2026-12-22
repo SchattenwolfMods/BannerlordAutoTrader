@@ -140,6 +140,9 @@ namespace AutoTrader
         /// ("Kept for quests: A, B"), or null when nothing was held back.
         /// </summary>
         string GetQuestKeptNote();
+
+        /// <summary>Why this run could not read the quests; null when it could.</summary>
+        string QuestReadFailure { get; }
         /// <summary>
         /// Moves one unit of the current item. True only if the game executed the transfer; false when
         /// it refused (e.g. a quest item), in which case nothing changed.

@@ -27,6 +27,7 @@ Legend: `[V-SRC]` verified in code, `[A]` assumption to verify while implementin
 
 ## Surfaces
 - **Chat:** at most ONE extra line per run, only when the release pass sold something: `Sold 15 pottery to cover wages (-1,240 loss).` With several goods: `Sold 15 pottery, 3 linen to cover wages (-1,240 loss).` Game number format (thousands separator). New string id, DE translation in the DE XML.
+  > Since T-0631 a run prints at most one chat line; this message is no longer a line of its own. The report window carries it (with the report off it is appended to the run line). See `Report/RunChatLine.cs`.
 - **Report:** forced sales appear in the Sold tab with reason "Sold to cover wages" and their loss; summary shows the cash floor `C`.
 - **MCM:** bool "Sell held goods when cash is short", default ON, in the existing trading/pricing group, EN name + hint, DE strings. Off = rule 1 disabled; rules 2 and 3 always active.
 - **API:** public static read-only property for other mods (CompanionSuite later): `AutoTrader.CashFloorApi.CurrentCashFloorGold` (integration layer, computes `C` live for the main party with the same engine-free formula; 0 when no campaign). Not consumed by any mod yet.
