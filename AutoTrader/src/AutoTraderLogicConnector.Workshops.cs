@@ -97,12 +97,14 @@ namespace AutoTrader
             IFaction playerFaction = Clan.PlayerClan.MapFaction;
             // N_c per town and item, shared by the player's workshops in one town (with the towns skipped while reading it).
             var bestElsewhere = new Dictionary<string, KeyValuePair<double, int>>();
+            // Fresh for every reading: the daily workshop reading runs outside a trade run.
+            KnownPriceBook book = AutoTraderConfig.OnlyKnownPrices ? ReadPriceBook() : null;
 
             foreach (Workshop workshop in owned)
             {
                 try
                 {
-                    WorkshopSnapshot snapshot = ReadWorkshop(workshop, behavior, model, playerFaction, bestElsewhere);
+                    WorkshopSnapshot snapshot = ReadWorkshop(workshop, behavior, model, playerFaction, bestElsewhere, book);
                     if (snapshot != null)
                     {
                         result.Add(snapshot);
@@ -138,7 +140,7 @@ namespace AutoTrader
         }
 
         private WorkshopSnapshot ReadWorkshop(Workshop workshop, IWorkshopWarehouseCampaignBehavior behavior, WorkshopModel model,
-            IFaction playerFaction, Dictionary<string, KeyValuePair<double, int>> bestElsewhere)
+            IFaction playerFaction, Dictionary<string, KeyValuePair<double, int>> bestElsewhere, KnownPriceBook book)
         {
             Settlement settlement = workshop.Settlement;
             Town town = settlement != null ? settlement.Town : null;
@@ -168,7 +170,7 @@ namespace AutoTrader
                 ItemObject item = RepresentativeItem(town, categories[input.Key]);
                 if (item != null)
                 {
-                    inputCost += input.Value * town.GetItemPrice(item);
+                    inputCost += input.Value * WorkshopTownPrice(town, item, book);
                 }
             }
 
@@ -181,13 +183,13 @@ namespace AutoTrader
                 {
                     continue;
                 }
-                double credit = Math.Min(MaxCreditPerUnit, town.GetItemPrice(item));
+                double credit = Math.Min(MaxCreditPerUnit, WorkshopTownPrice(town, item, book));
                 string key = settlement.StringId + "|" + item.StringId;
                 KeyValuePair<double, int> net;
                 if (!bestElsewhere.TryGetValue(key, out net))
                 {
                     int skipped = 0;
-                    net = new KeyValuePair<double, int>(BestNetElsewhere(town, item, ref skipped), skipped);
+                    net = new KeyValuePair<double, int>(BestNetElsewhere(town, item, book, ref skipped), skipped);
                     bestElsewhere[key] = net;
                 }
                 skippedTowns = Math.Max(skippedTowns, net.Value);
@@ -228,9 +230,28 @@ namespace AutoTrader
             return list;
         }
 
+        private static bool IsPartyIn(Town town)
+        {
+            return Settlement.CurrentSettlement == town.Settlement;
+        }
+
+        // What the workshop's own town charges. A null book means every price counts (switch off).
+        private static double WorkshopTownPrice(Town town, ItemObject item, KnownPriceBook book)
+        {
+            if (book == null || IsPartyIn(town))
+            {
+                return town.GetItemPrice(item);
+            }
+            PriceRumor rumor;
+            bool rumored = book.TryGet(town.Settlement.StringId, item.StringId, out rumor);
+            AutoTraderHelpers.Proof("prices", "workshop town=" + town.Name + " item=" + item.Name
+                + " source=" + (rumored ? "rumour" : "item-value"));
+            return KnownPriceRules.TownPrice(false, 0.0, rumored, rumor.BuyPrice, item.Value);
+        }
+
         // N_c: the best sale price of the item in another town within the search radius of this one, after transport
         // (as LossFloor.NetPrice); 0 when no town qualifies. Towns whose price cannot be read are counted in skipped.
-        private double BestNetElsewhere(Town from, ItemObject item, ref int skipped)
+        private double BestNetElsewhere(Town from, ItemObject item, KnownPriceBook book, ref int skipped)
         {
             // The same condition as the other market scans (GetNearbySellOffers).
             bool unlimitedRadius = AutoTraderConfig.UseWeightedValue || AutoTraderConfig.SearchRadiusValue > 999;
@@ -249,7 +270,21 @@ namespace AutoTrader
                     {
                         continue;
                     }
-                    double net = other.GetItemPrice(item, MobileParty.MainParty, true)
+                    double sellPrice;
+                    if (book != null && !IsPartyIn(other))
+                    {
+                        PriceRumor rumor;
+                        if (!book.TryGet(other.Settlement.StringId, item.StringId, out rumor))
+                        {
+                            continue;
+                        }
+                        sellPrice = rumor.SellPrice;
+                    }
+                    else
+                    {
+                        sellPrice = other.GetItemPrice(item, MobileParty.MainParty, true);
+                    }
+                    double net = sellPrice
                         * WorkshopMath.TransportFactor(AutoTraderConfig.TransportPercentPer100DistanceValue, distance);
                     if (net > best)
                     {

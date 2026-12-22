@@ -381,6 +381,8 @@ namespace AutoTraderSpeed.Scenarios
 
             EarlyGameScenario.SettingsValues.Write(rig.Settings, rig.Defaults);
             rig.Settings.TradeLivestock = p.LivestockOn;
+            // Livestock is never part of a trade rumour (T-0743): these figures are about the live prices.
+            rig.Settings.OnlyKnownPrices = false;
             AutoTraderMcmSettings.Apply();
             PrepareParty(rig);
             party.IgnoreByOtherPartiesTill(CampaignTime.Never);

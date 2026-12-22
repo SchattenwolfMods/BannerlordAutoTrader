@@ -48,6 +48,7 @@ namespace AutoTrader.Report
         public const string HintRealisedProfit = "{=AutoTrader_Report_HintRealisedProfit}Sale price minus your average purchase price, summed over the sold lines that have a purchase record.";
         public const string HintNoProfit = "{=AutoTrader_Report_HintNoProfit}No purchase record (bought before this save, found, or with a quality modifier).";
         public const string HintNearby = "{=AutoTrader_Report_HintNearby}Best nearby: {LIST}";
+        public const string NoKnownPrice = "{=AutoTrader_Report_NoKnownPrice}No price known elsewhere, item value used.";
 
         public const string OpenButton = "{=AutoTrader_Report_OpenButton}Trade report";
         public const string McmShowAfterRunName = "{=AutoTrader_Mcm_ShowTradeReport_Name}Show the trade report after each run";

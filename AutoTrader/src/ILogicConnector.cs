@@ -172,6 +172,9 @@ namespace AutoTrader
         /// and with one distance per town per run. Never used for a trade decision.
         /// </summary>
         IReadOnlyList<Trading.MarketOffer> GetNearbyReportOffers();
+
+        /// <summary>Proof log: the rumours behind the current item's price (town, prices, days left).</summary>
+        string GetKnownPriceDetail();
         /// <summary>Drops what the connector cached for the run (the report's town distances); called when the run ends.</summary>
         void ReleaseRunCaches();
         int GetItemPrice();

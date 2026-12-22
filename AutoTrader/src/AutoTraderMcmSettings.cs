@@ -82,6 +82,11 @@ namespace AutoTrader
         [SettingPropertyGroup(PricingGroup, GroupOrder = 0)]
         public Dropdown<string> PricingMode { get; set; } = Choice(PricingModes, 0);
 
+        [SettingPropertyBool("{=AutoTrader_Mcm_OnlyKnownPrices_Name}Only prices you know", Order = 0, RequireRestart = false,
+            HintText = "{=AutoTrader_Mcm_OnlyKnownPrices_Hint}Judge prices only by the game's trade rumours and the market you are in; without one the item value counts. Rumours never cover livestock, so none is bought for resale. Off: the trader reads the live prices of every town.")]
+        [SettingPropertyGroup(PricingGroup, GroupOrder = 0)]
+        public bool OnlyKnownPrices { get; set; } = true;
+
         [SettingPropertyInteger("{=AutoTrader_Mcm_BuyThreshold_Name}Buy threshold (%)", 0, 200, "0", Order = 1, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_BuyThreshold_Hint}Only used in 'Fixed thresholds' mode: buy at or below this percent of the average price.")]
         [SettingPropertyGroup(PricingGroup, GroupOrder = 0)]
@@ -458,6 +463,7 @@ namespace AutoTrader
 
             // Pricing: rumour mode is index 0, fixed thresholds index 1.
             AutoTraderConfig.SimpleTradingAI = s.PricingMode.SelectedIndex == 0;
+            AutoTraderConfig.OnlyKnownPrices = s.OnlyKnownPrices;
             AutoTraderConfig.BuyThresholdValue = s.BuyThreshold;
             AutoTraderConfig.SellThresholdValue = s.SellThreshold;
             AutoTraderConfig.ProfitTakingPercentValue = s.ProfitTakingPercent;

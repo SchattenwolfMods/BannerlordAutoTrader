@@ -25,6 +25,8 @@
         public static int MinResaleProfitGoldValue { get; set; } = Trading.MinResaleProfit.DefaultMinGold;
         public static int MinResaleProfitPercentValue { get; set; } = Trading.MinResaleProfit.DefaultMinPercent;
         public static bool SimpleTradingAI { get; set; } = true;
+        // Only the game's trade rumours and the current market count as known prices (T-0743).
+        public static bool OnlyKnownPrices { get; set; } = true;
         public static bool UseWeightedValue { get; set; } = false;
         public static int MaxCapacityValue { get; set; } = 15;
         // Days of marching the party must always have food for. Replaces the old fixed item

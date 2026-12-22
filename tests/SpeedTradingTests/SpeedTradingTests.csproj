@@ -43,6 +43,7 @@
     <Compile Include="..\..\AutoTrader\src\Trading\QuestDemands.cs" Link="Trading\QuestDemands.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\StackKey.cs" Link="Trading\StackKey.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\LossFloor.cs" Link="Trading\LossFloor.cs" />
+    <Compile Include="..\..\AutoTrader\src\Trading\KnownPrices.cs" Link="Trading\KnownPrices.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\MountPricing.cs" Link="Trading\MountPricing.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\CashFloor.cs" Link="Trading\CashFloor.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\FoodReserve.cs" Link="Trading\FoodReserve.cs" />

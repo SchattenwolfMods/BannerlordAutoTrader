@@ -124,6 +124,8 @@ namespace AutoTrader
         // Every recorder call goes through this: a failing report switches itself off, never the run.
         // Set when the optional nearby-price scan failed; the rest of the run skips it (the report stays on).
         private bool _nearbyScanFailed;
+        // Items whose price source this run already logged.
+        private readonly HashSet<string> _proofedPrices = new HashSet<string>();
         private readonly TradeReportGuard _reportGuard = new TradeReportGuard(AutoTraderHelpers.LogErrorText);
         // Report reason and purchase record of the unit CanBuy/CanSell just approved; booked with it.
         private ReportReason _pendingReason;
@@ -270,6 +272,7 @@ namespace AutoTrader
             ComputeMountBudgets();
             _reportGuard.Reset();
             _nearbyScanFailed = false;
+            _proofedPrices.Clear();
             float weightBefore = _lastWeight;
             _reportGuard.Run("begin", () => _report.Begin(_logicConnector.GetTradePlaceName(), _logicConnector.GetCampaignDay(),
                 _fleetFiguresActive, initialGold, weightBefore, _logicConnector.GetPartySpeed()));
@@ -424,6 +427,7 @@ namespace AutoTrader
             AutoTraderHelpers.PrintDebugMessage(" - [config] pricing=" + (AutoTraderConfig.SimpleTradingAI ? "rumours" : "thresholds")
                 + " buy/sell=" + AutoTraderConfig.BuyThresholdValue + "/" + AutoTraderConfig.SellThresholdValue
                 + " scan=" + (AutoTraderConfig.UseWeightedValue ? "all" : "radius " + AutoTraderConfig.SearchRadiusValue)
+                + " knownPricesOnly=" + AutoTraderConfig.OnlyKnownPrices
                 + " capacity=" + AutoTraderConfig.UseInventorySpaceValue + "% perGood=" + AutoTraderConfig.MaxCapacityValue + "%"
                 + " fleet=" + AutoTraderConfig.UseMaxFleetCapacityValue);
             AutoTraderHelpers.PrintDebugMessage(" - [config] mounts=" + AutoTraderConfig.SpeedAwareMountsValue
@@ -1102,7 +1106,7 @@ namespace AutoTrader
         {
             _reportGuard.Run("nearby prices", () =>
             {
-                if (!_report.NeedsNearbyPrices(stackKey))
+                if (!_report.NeedsNearbyPrices(stackKey, AutoTraderConfig.OnlyKnownPrices))
                 {
                     return;
                 }
@@ -1130,7 +1134,11 @@ namespace AutoTrader
                         nearby.Add(new NearbyPrice(offer.TownName, offer.SellPrice, offer.Distance));
                     }
                 }
-                _report.SetNearbyPrices(stackKey, nearby);
+                _report.SetNearbyPrices(stackKey, nearby, AutoTraderConfig.OnlyKnownPrices);
+                if (AutoTraderConfig.OnlyKnownPrices && offers != null && offers.Count == 0)
+                {
+                    _report.SetPriceNote(stackKey, new TextObject(ReportTexts.NoKnownPrice).ToString());
+                }
             });
         }
 
@@ -1260,6 +1268,12 @@ namespace AutoTrader
                     }
 
                 } while (canBuy && amount > 0);
+
+                // With known prices only, the bought line shows which prices the purchase rested on.
+                if (AutoTraderConfig.OnlyKnownPrices && boughtUnits > 0)
+                {
+                    AttachNearbyPrices(candidate.StackKey, _logicConnector.GetNearbyReportOffers);
+                }
 
                 if (candidate.IsGrain)
                 {
@@ -1750,7 +1764,22 @@ namespace AutoTrader
             }
 
             // Price niveau
-            if (AutoTraderConfig.SimpleTradingAI)
+            if (AutoTraderConfig.SimpleTradingAI && AutoTraderConfig.OnlyKnownPrices)
+            {
+                // The vanilla price factor reads every town live; the known average (or the item value) replaces it.
+                if (!KnownPriceRules.RumorBuyAllowed(buyoutPrice, averagePrice))
+                {
+                    string itemName = _logicConnector.GetItemName();
+                    if (_proofedPrices.Add("skip|" + itemName))
+                    {
+                        AutoTraderHelpers.Proof("prices", "skip buy item=" + itemName + " price=" + buyoutPrice
+                            + " reason=above-known-average average=" + (int)averagePrice);
+                    }
+                    AutoTraderHelpers.PrintDebugMessage(" - do not buy because the price is above the known average (" + buyoutPrice + " > " + (averagePrice * KnownPriceRules.RumorBuyShare) + ")");
+                    return false;
+                }
+            }
+            else if (AutoTraderConfig.SimpleTradingAI)
             {
                 // Case: buying
                 float averagePriceFactorItemCategory = _logicConnector.GetAveragePriceFactorItemCategory();
@@ -2383,7 +2412,7 @@ namespace AutoTrader
         /// villages differ only in which connector calls to use, so they share this.
         /// </summary>
         private void ScanSettlements(string kind, int count_, RangeCheck inRange, Func<int, bool> isCurrent,
-            Func<int, bool, float> priceOf, ref float averagePrice, ref float count)
+            Func<int, bool, float> priceOf, ref float averagePrice, ref float count, ref int otherMarkets)
         {
             bool weighted = AutoTraderConfig.UseWeightedValue;
             bool unlimitedRadius = AutoTraderConfig.SearchRadiusValue > 999;
@@ -2407,9 +2436,19 @@ namespace AutoTrader
                 try
                 {
                     float divisor = (weighted && distance > 0f) ? distance : 1f;
-                    averagePrice += priceOf(id, true) / divisor;
+                    float sellPrice = priceOf(id, true);
+                    // NaN: only known prices count and there is no rumour from this settlement.
+                    if (float.IsNaN(sellPrice))
+                    {
+                        continue;
+                    }
+                    averagePrice += sellPrice / divisor;
                     averagePrice += priceOf(id, false) / divisor;
                     count += 2.0f / divisor;
+                    if (!isCurrent(id))
+                    {
+                        otherMarkets++;
+                    }
                 }
                 catch (Exception e)
                 {
@@ -2425,12 +2464,13 @@ namespace AutoTrader
             AutoTraderHelpers.PrintDebugMessage("### Getting average price ###");
             float averagePrice = 0;
             float count = 0.0f;
+            int otherMarkets = 0;
 
             ScanSettlements("town", _logicConnector.GetTownListSize(),
                 (int id, out float distance) => _logicConnector.IsTownInRange(id, out distance),
                 _logicConnector.IsCurrentTown,
                 _logicConnector.GetTownItemPrice,
-                ref averagePrice, ref count);
+                ref averagePrice, ref count, ref otherMarkets);
 
             // Villages only stock trade goods, so there is nothing to compare for anything else.
             if (_logicConnector.IsItemTradeGood())
@@ -2439,10 +2479,17 @@ namespace AutoTrader
                     (int id, out float distance) => _logicConnector.IsVillageInRange(id, out distance),
                     _logicConnector.IsCurrentVillage,
                     _logicConnector.GetVillageItemPrice,
-                    ref averagePrice, ref count);
+                    ref averagePrice, ref count, ref otherMarkets);
             }
 
-            if (count == 0.0f)
+            bool knownOnly = AutoTraderConfig.OnlyKnownPrices;
+            if (knownOnly && _proofedPrices.Add(_logicConnector.GetItemName()))
+            {
+                AutoTraderHelpers.Proof("prices", KnownPriceRules.Source(_logicConnector.GetItemName(), otherMarkets,
+                    _logicConnector.GetAveragePriceFallback()) + " " + _logicConnector.GetKnownPriceDetail());
+            }
+
+            if (count == 0.0f || KnownPriceRules.NeedsItemValue(knownOnly, otherMarkets))
                 return _logicConnector.GetAveragePriceFallback();
 
             averagePrice /= count;

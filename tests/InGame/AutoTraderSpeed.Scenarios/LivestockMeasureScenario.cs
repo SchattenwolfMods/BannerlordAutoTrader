@@ -750,6 +750,8 @@ namespace AutoTraderSpeed.Scenarios
 
                 EarlyGameScenario.SettingsValues.Write(settings, defaults);
                 settings.DebugMode = true;
+                // Livestock is never part of a trade rumour (T-0743): these figures are about the live prices.
+                settings.OnlyKnownPrices = false;
                 settings.BuyLivestock = variant == "buy-on";
                 AutoTraderMcmSettings.Apply();
 
