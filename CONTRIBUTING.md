@@ -93,6 +93,7 @@ there is no tag (manual upload, or the release step failed), nothing is publishe
 hand with tag `vX.Y.Z`, the CHANGELOG section and the file that is on Nexus Mods (normally the zip artifact of
 the run). The workflow needs the repository secret `NEXUSMODS_API_KEY`
 ([Nexus Mods API key](https://www.nexusmods.com/settings/api-keys)).
+The run is listed under "Deployments" on the repository as `NexusMods and GitHub Release`.
 
 CI builds without the game, against NuGet reference assemblies. To do the same locally (the folder must not
 exist yet, or come from an earlier run of the script):
@@ -110,8 +111,24 @@ game folder before a release:
 dotnet test tests/SpeedTradingTests/SpeedTradingTests.csproj
 ```
 
-The Steam Workshop is not part of the workflow: `tools\package-release.ps1 -ItemId <Workshop item id>` writes the
-module folder and `WorkshopUpdate.xml` for a manual upload.
+### Steam Workshop
+
+The Workshop is updated by hand from your own PC, not by the workflow. The script takes the zip of a GitHub
+Release, so the release has to exist; otherwise pass a local zip with `-ZipPath`. It uses
+[SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD):
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-steam.ps1 -Account <steam account> -SteamCmd <path to steamcmd.exe>
+```
+
+SteamCMD asks for the password and Steam Guard code itself. `-Version X.Y.Z` picks an older release, `-DryRun`
+shows what would be uploaded. The Workshop item has to be created once first (`tools/package-release.ps1` writes
+`WorkshopCreate.xml` for the official uploader); then put its id into `docs/release/steam-item-id.txt` or pass
+`-ItemId`. According to third-party reports SteamCMD does not set the game version tags, so update those on the
+Workshop page by hand.
+
+After the upload the script lists it under "Deployments" as `Steam Workshop`. That needs the
+[GitHub CLI](https://cli.github.com), signed in with write access; without it the script only warns.
 
 ## License
 
