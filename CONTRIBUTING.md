@@ -77,8 +77,8 @@ This matches the exact structure required by Bannerlord.
 
 ## Releasing
 
-Releases are made by `.github/workflows/release.yml`. A pull request into `main` and its merge (or any push to
-`main`) publish. Pull requests and pushes to `develop` only run the unit tests, build and package (the zip is
+Releases are made by `.github/workflows/release.yml`. Merging a pull request into `main` (or any push to `main`)
+publishes. Pull requests and pushes to `develop` only run the unit tests, build and package (the zip is
 attached to the workflow run).
 
 1. Set the new version in both places: `ModVersion` in `AutoTrader/src/AutoTrader.csproj` and
