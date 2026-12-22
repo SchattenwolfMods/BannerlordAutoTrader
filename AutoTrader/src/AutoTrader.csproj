@@ -14,7 +14,7 @@
     <Deterministic>true</Deterministic>
     <!-- The PDB ships with the mod: map the build folder so DLL, PDB and stack traces hold no local user path (tests/Check-NoUserPaths.ps1). -->
     <PathMap>$(MSBuildProjectDirectory)=AutoTraderSpeed</PathMap>
-    <ModVersion>2.0.0</ModVersion>
+    <ModVersion>2.0.1</ModVersion>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
   </PropertyGroup>
@@ -249,6 +249,7 @@
     <Compile Include="Trading\SellRules.cs" />
     <Compile Include="Trading\TradeBuffer.cs" />
     <Compile Include="Trading\WorkshopPlanner.cs" />
+    <Compile Include="Trading\SaveStringLimit.cs" />
     <Compile Include="Trading\WorkshopLedger.cs" />
     <Compile Include="Trading\WorkshopSnapshot.cs" />
     <Compile Include="Trading\WorkshopShadow.cs" />

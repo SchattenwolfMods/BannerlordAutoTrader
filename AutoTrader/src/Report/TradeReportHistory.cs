@@ -38,9 +38,54 @@ namespace AutoTrader.Report
             return true;
         }
 
+        /// <summary>
+        /// The string for the savegame, never longer than <see cref="SaveStringLimit.MaxBytes"/>. When the history
+        /// is too long, the oldest reports are left out; a newest report that is too long on its own loses its
+        /// nearby prices and then lines from the end. The reports in memory are not changed.
+        /// </summary>
         public string Serialize()
         {
-            return TradeReportSerializer.Write(_reports);
+            for (int count = _reports.Count; count > 0; count--)
+            {
+                string data = TradeReportSerializer.Write(_reports.GetRange(0, count));
+                if (SaveStringLimit.Fits(data))
+                {
+                    return data;
+                }
+            }
+            if (_reports.Count > 0)
+            {
+                string data = SerializeShortened(_reports[0]);
+                if (data != null)
+                {
+                    return data;
+                }
+            }
+            return TradeReportSerializer.Write(new TradeRunReport[0]);
+        }
+
+        // The report without nearby prices and with as many of its first lines as fit; null when not even one fits.
+        private static string SerializeShortened(TradeRunReport report)
+        {
+            var single = new[] { report };
+            string best = null;
+            int low = 1;
+            int high = report.Lines.Count;
+            while (low <= high)
+            {
+                int middle = low + (high - low) / 2;
+                string data = TradeReportSerializer.Write(single, false, middle);
+                if (SaveStringLimit.Fits(data))
+                {
+                    best = data;
+                    low = middle + 1;
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+            return best;
         }
 
         /// <summary>Reads a history written by <see cref="Serialize"/>. Null, empty or damaged data gives an empty history; never throws.
@@ -78,6 +123,13 @@ namespace AutoTrader.Report
 
         public static string Write(IReadOnlyList<TradeRunReport> reports)
         {
+            return Write(reports, true, int.MaxValue);
+        }
+
+        /// <summary>Like <see cref="Write(IReadOnlyList{TradeRunReport})"/>, optionally without the nearby prices and
+        /// with only the first <paramref name="maxLines"/> lines of each report. The format is the same.</summary>
+        public static string Write(IReadOnlyList<TradeRunReport> reports, bool withNearby, int maxLines)
+        {
             var sb = new StringBuilder();
             Put(sb, Header);
             Put(sb, reports.Count);
@@ -97,9 +149,11 @@ namespace AutoTrader.Report
                 Put(sb, r.CashFloor.HasValue ? r.CashFloor.Value.ToString(CultureInfo.InvariantCulture) : string.Empty);
                 Put(sb, r.GrainDays.HasValue ? r.GrainDays.Value.ToString(CultureInfo.InvariantCulture) : string.Empty);
                 Put(sb, r.GrainTarget.HasValue ? r.GrainTarget.Value.ToString(CultureInfo.InvariantCulture) : string.Empty);
-                Put(sb, r.Lines.Count);
-                foreach (ReportLine l in r.Lines)
+                int lineCount = Math.Min(r.Lines.Count, maxLines);
+                Put(sb, lineCount);
+                for (int i = 0; i < lineCount; i++)
                 {
+                    ReportLine l = r.Lines[i];
                     Put(sb, l.ItemId);
                     Put(sb, l.ItemName);
                     Put(sb, l.Action.ToString());
@@ -108,9 +162,11 @@ namespace AutoTrader.Report
                     Put(sb, l.Profit.HasValue ? l.Profit.Value.ToString(CultureInfo.InvariantCulture) : string.Empty);
                     Put(sb, l.Reason.ToString());
                     Put(sb, l.ReasonDetail);
-                    Put(sb, l.NearbyBest.Count);
-                    foreach (NearbyPrice n in l.NearbyBest)
+                    int nearbyCount = withNearby ? l.NearbyBest.Count : 0;
+                    Put(sb, nearbyCount);
+                    for (int k = 0; k < nearbyCount; k++)
                     {
+                        NearbyPrice n = l.NearbyBest[k];
                         Put(sb, n.TownName);
                         Put(sb, n.Price);
                         Put(sb, n.Distance);
