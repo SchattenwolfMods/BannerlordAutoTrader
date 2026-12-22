@@ -15,7 +15,7 @@ Before you begin, make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```
-git clone https://github.com/Else123/BannerlordAutoTrader.git
+git clone https://github.com/SchattenwolfMods/BannerlordAutoTrader.git
 ```
 
 ### 2. Configure Your Environment

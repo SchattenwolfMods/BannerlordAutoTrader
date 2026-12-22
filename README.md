@@ -12,7 +12,7 @@ Your party trades for you. One option in town sells and buys, and you stay fast.
 
 This is a fork of [AutoTrader](https://github.com/Eskalior/BannerlordAutoTrader) by Eskalior for Mount & Blade II: Bannerlord, MIT licensed like the
 original ([LICENSE.txt](LICENSE.txt)). Module id and folder are `AutoTraderSpeed`; do not enable it together with
-the original. Fork maintained by GitHub user `Else123`.
+the original. Fork maintained by GitHub user `SchattenwolfMods`.
 
 ## Requirements
 
