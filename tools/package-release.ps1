@@ -12,6 +12,12 @@
     OutDir must not exist yet or must hold the marker file of an earlier run. Only the script's own entries in it
     are replaced.
 
+    Needs Bannerlord, MCM and UIExtenderEx installed (AutoTrader\Directory.Build.props), unless
+    -UseReferenceAssemblies is set, and the Visual Studio Build Tools (MSBuild).
+
+.PARAMETER UseReferenceAssemblies
+    For CI: build against the NuGet reference assemblies instead of an installed game.
+
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-release.ps1
 #>
@@ -19,7 +25,8 @@ param(
     [string]$OutDir = 'C:\SchattenwolfRelease\AutoTraderSpeed',
     [ValidatePattern('^\d*$')][string]$ItemId = '',
     [string]$ChangeNotes = 'Update.',
-    [switch]$AllowDirty
+    [switch]$AllowDirty,
+    [switch]$UseReferenceAssemblies
 )
 
 $ErrorActionPreference = 'Stop'
@@ -173,7 +180,12 @@ try {
 
     # Own output folders below stage: nothing stale gets in and the repository's bin/obj stay untouched.
     # BannerlordModulesPath is mandatory: without it the post-build step deploys into the installed game.
-    & $msbuild $project -nologo -v:quiet -t:Rebuild -p:Configuration=Release -p:Platform=x64 -p:PublicRelease=true "-p:BannerlordModulesPath=$stage" "-p:OutputPath=$stage\bin/" "-p:IntermediateOutputPath=$stage\obj/"
+    $referenceArguments = @()
+    if ($UseReferenceAssemblies) {
+        # -restore fetches the packages; its files go below stage like every other build output.
+        $referenceArguments = @('-restore', '-p:UseReferenceAssemblies=true', "-p:BaseIntermediateOutputPath=$stage\obj/")
+    }
+    & $msbuild $project @referenceArguments -nologo -v:quiet -t:Rebuild -p:Configuration=Release -p:Platform=x64 -p:PublicRelease=true "-p:BannerlordModulesPath=$stage" "-p:OutputPath=$stage\bin/" "-p:IntermediateOutputPath=$stage\obj/"
     if ($LASTEXITCODE -ne 0) { throw "MSBuild failed with exit code $LASTEXITCODE" }
     $built = Join-Path $stage $moduleName
     if (-not (Test-Path -LiteralPath (Join-Path $built $dllRelative))) { throw 'the build did not deploy into the stage folder' }
@@ -228,6 +240,8 @@ try {
         $value = & git -C $repo config $key
         if ($value) { $needles += @{ Name = "git $key"; Value = $value } }
     }
+    # An unset key makes git exit 1; a CI step running this script must not take that as the script's result.
+    $global:LASTEXITCODE = 0
 
     # (c) only the expected files.
     Assert-SameSet 'the workshop folder' (@($expected | ForEach-Object { "$moduleName\$_" }) + @('preview.png', $xmlName)) (Get-RelativeFiles $workshop)
