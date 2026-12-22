@@ -1,4 +1,5 @@
 ﻿using Helpers;
+using AutoTrader.Diagnostics;
 using AutoTrader.Menu;
 using AutoTrader.Report;
 using AutoTrader.Trading;
@@ -224,6 +225,22 @@ namespace AutoTrader
             int index = MenuPlacement.IndexAfter(menu.MenuOptions.Select(option => option.IdString), anchor.AnchorOptionId, anchor.FallbackBeforeOptionId);
             campaignGameStarter.AddGameMenuOption(anchor.MenuId, anchor.OptionId, new TextObject("{=AutoTrader_Menu_TradeOption}Automatically trade wares", null).ToString(),
                 condition, new GameMenuOption.OnConsequenceDelegate(this.AutoTradeGoodsConsequence), false, index, false);
+            LogMenuOption(menu, anchor);
+        }
+
+        private static void LogMenuOption(GameMenu menu, MenuOptionAnchor anchor)
+        {
+            try
+            {
+                List<string> ids = menu.MenuOptions.Select(option => option.IdString).ToList();
+                int at = ids.IndexOf(anchor.OptionId);
+                AutoTraderHelpers.ProofLine(ProofLines.MenuOption(anchor.MenuId, at, at > 0 ? ids[at - 1] : null,
+                    ids.Count(id => id == anchor.OptionId), Campaign.Current.CurrentMenuContext?.GameMenu?.StringId));
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.LogMenuOption", e);
+            }
         }
 
         private bool AutoTradeNavalCampaignCondition(MenuCallbackArgs args)

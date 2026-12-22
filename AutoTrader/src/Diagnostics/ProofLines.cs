@@ -60,6 +60,17 @@ namespace AutoTrader.Diagnostics
         }
 
         // int.MaxValue stands for "the party eats nothing".
+        /// <summary>
+        /// Where the trade entry ended up in a settlement menu: its position, the entry in front of it and how many
+        /// entries with our id the menu holds (1 is expected). "open" is the menu already on screen, which after
+        /// loading a save made inside a settlement is that settlement's menu.
+        /// </summary>
+        public static string MenuOption(string menuId, int index, string previousOptionId, int count, string openMenuId)
+        {
+            return "[menu] " + menuId + " entry index=" + index + " after=" + (previousOptionId ?? "none")
+                + " count=" + count + " open=" + (openMenuId ?? "none");
+        }
+
         public static string Days(int days)
         {
             return days == int.MaxValue ? "-" : days.ToString(CultureInfo.InvariantCulture);
