@@ -29,7 +29,8 @@ The rule lives in `AutoTrader/src/Trading/WorkshopPlanner.cs` (state and visit r
   once per day; share in steps of 0.25; 7-day hold between changes (forced changes skip it); stale after 2 x V_T days without a visit;
   V_T = EMA of the gaps between AT visits (default 7, clamped 3..30); capital guard (the workshop's own `InitialCapital` and
   `WorkshopModel.DailyExpense`, read from the engine); warehouse room (`WarehouseCapacity` minus the stored weight).
-- A town AT has never visited counts as stale: share forced to 0, reason `NeverVisited` ("never visited").
+- A town AT has never visited counts as stale: share forced to 0, reason `NeverVisited` ("never visited"). This placeholder
+  rests on no visit data, so it starts no 7-day hold: the first decision after a visit takes effect at once.
 - Only paid productions count: every input and output of the production is a trade good (vanilla credits and charges nothing
   otherwise). `q_c` = speed x count per output; the input cost `I` = the item price once per input entry and cycle (count does not multiply).
 - `N_c` radius: unlimited when "use weighted value" is on or the search radius is above 999 (as the other market scans).

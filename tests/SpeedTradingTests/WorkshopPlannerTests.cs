@@ -422,6 +422,36 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void NeverVisited_DoesNotStartTheHold_SoTheFirstDataBasedDecisionIsNotPostponed()
+        {
+            WorkshopPlanInput before = Input(NetFor(0.20));
+            before.CurrentShare = 0.5;
+            before.DaysSinceVisit = -1;
+            WorkshopPlan placeholder = WorkshopPlanner.Plan(before);
+
+            WorkshopPlanInput after = Input(NetFor(0.20));
+            after.CurrentShare = 0.5;
+            after.Today = before.Today + 1;
+            after.State = placeholder.NewState;
+            WorkshopPlan first = WorkshopPlanner.Plan(after);
+
+            Assert.Equal(WorkshopReason.StockingPays, first.Reason);
+            Assert.Equal(1.0, first.HeldShare);
+            Assert.Equal(after.Today, first.NewState.LastChangeDay);
+        }
+
+        [Fact]
+        public void NeverVisited_ClearsAHoldAnEarlierPlaceholderStarted()
+        {
+            // A saved ledger of 2.0.0: the placeholder moved the share to 0 and stamped the change day.
+            WorkshopPlanInput input = Input(NetFor(0.20));
+            input.State = State(200, 9, 0, 9);
+            input.DaysSinceVisit = -1;
+
+            Assert.Equal(WorkshopState.None, WorkshopPlanner.Plan(input).NewState.LastChangeDay);
+        }
+
+        [Fact]
         public void CapitalGuard_UsesTheEnginesInitialCapitalAndExpense()
         {
             // Capital 20000 passes at the defaults (10000 + 7 x 100); with an engine initial capital of 19900 it does not.
