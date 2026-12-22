@@ -100,7 +100,7 @@ popup canvas like SmithingSuite's `AdvisorPopup`. Movie `AutoTraderSpeedTradeRep
   Hover profit "-": "No purchase record (bought before this save or found)."
 ```
 
-Building blocks (all vanilla, see the rubric table): popup canvas + `Popup.Frame`, `Popup.Title.Text`,
+Building blocks (all vanilla, see the rubric table): popup canvas + `frame_9` border, `Popup.Title.Text`,
 `Clan.Stat.Name.Text`/`Clan.Stat.Value.Text`, `InventoryGoldFontBrush` + `General\Icons\Coin@2x`, `FillBarWidget`
 with `Clan\progress_bar*` (over 100 %: `Inventory.Encumbered.Font`), `Header.Tab.*`, `Standard.ScrollablePanel`,
 item icons as in `InventoryItemTuple.xml`, `HintWidget` per row, `Popup.Done.Button`, `Popup.CloseButton`.

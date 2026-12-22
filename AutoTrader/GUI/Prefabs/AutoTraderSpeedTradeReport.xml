@@ -36,7 +36,7 @@
     <Constant Name="Col.Reason" Value="370" />
     <!-- Reason column plus its 25 left margin: the profit hint sits left of it. -->
     <Constant Name="Col.ReasonBlock" Value="395" />
-    <Constant Name="Row.Height" Value="50" />
+    <Constant Name="Row.Height" Value="59" />
   </Constants>
   <Window>
 
@@ -350,7 +350,7 @@
                 </ListPanel>
 
                 <!--Frame last so it draws over the content edges.-->
-                <BrushWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Frame" />
+                <ImageWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="frame_9" ExtendLeft="18" ExtendTop="18" ExtendRight="18" ExtendBottom="18" />
 
               </Children>
             </Widget>

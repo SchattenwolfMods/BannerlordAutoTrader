@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Trade report: item pictures are no longer squashed, rows are higher, and the window border no longer has a black band.
+
 ## [2.0.1]
 
 - Fixed: large trade reports could make a saved game unloadable ("A problem occured while trying to load the saved game").
