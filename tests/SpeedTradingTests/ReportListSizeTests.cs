@@ -17,7 +17,7 @@ namespace SpeedTradingTests
         public void Height_ShowsWholeRowsOnly(bool aborted, bool pending, int rows)
         {
             Assert.Equal(rows, ReportListSize.VisibleRows(aborted, pending));
-            Assert.Equal(rows * ReportListSize.RowHeight + ReportListSize.ScrollMargins, ReportListSize.Height(aborted, pending));
+            Assert.Equal(rows * (ReportListSize.RowHeight + ReportListSize.RowGap) + ReportListSize.ScrollMargins, ReportListSize.Height(aborted, pending));
         }
 
         [Fact]
@@ -31,6 +31,9 @@ namespace SpeedTradingTests
             XDocument prefab = XDocument.Load(Path.Combine(dir, "AutoTrader", "GUI", "Prefabs", "AutoTraderSpeedTradeReport.xml"));
             XElement constant = prefab.Descendants("Constant").Single(c => (string)c.Attribute("Name") == "Row.Height");
             Assert.Equal(ReportListSize.RowHeight, (int)constant.Attribute("Value"));
+
+            XElement row = prefab.Descendants("BrushWidget").Single(w => (string)w.Attribute("Id") == "RowTemplate");
+            Assert.Equal(ReportListSize.RowGap, (int)row.Attribute("MarginBottom"));
         }
     }
 }

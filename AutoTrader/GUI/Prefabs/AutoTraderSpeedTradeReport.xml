@@ -42,8 +42,8 @@
     <Constant Name="Col.Total" Value="120" />
     <Constant Name="Col.Profit" Value="115" />
     <Constant Name="Col.Reason" Value="370" />
-    <!-- Reason column plus its 25 left margin: the profit hint sits left of it. -->
-    <Constant Name="Col.ReasonBlock" Value="395" />
+    <!-- Reason column, its 25 left margin and the 12 row inset: the profit hint sits left of it. -->
+    <Constant Name="Col.ReasonBlock" Value="407" />
     <Constant Name="Row.Height" Value="59" />
   </Constants>
   <Window>
@@ -92,11 +92,29 @@
                     <ImageWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="26" MarginLeft="-10" MarginRight="-10" Sprite="StdAssets\Popup\divider" />
 
                     <!--Empty state: a sentence, not a blank area.-->
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="60" MarginRight="60" Brush="Popup.Description.Text" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="@EmptyText" IsVisible="@IsEmpty" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="scrollable_field_9" IsVisible="@IsEmpty">
+                      <Children>
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="frame_small_9" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="60" MarginRight="60" Brush="Popup.Description.Text" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="@EmptyText" />
+                      </Children>
+                    </Widget>
 
                     <!--2. Summary block (only with a run)-->
                     <ListPanel Id="Report" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasRuns">
                       <Children>
+
+                        <!--
+                          Background levels as vanilla layers them: popup canvas, framed section panel
+                          (sprite scrollable_field_9 with frame_small_9 on top, both nine-grid: CraftingHistoryPopup.xml,
+                          KingdomManagement.xml line 61), then row plates (brush Crafting.History.Tuple, Crafting.xml
+                          line 1484, nine-grid) or plain values. Nothing informative sits directly on the canvas.
+                        -->
+                        <ListPanel Id="SummaryPanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" Sprite="scrollable_field_9">
+                          <Children>
+                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" Sprite="frame_small_9">
+                              <Children>
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="14" MarginRight="10" MarginBottom="8" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
 
                         <!--Section subtitle (SandBox/GUI/Brushes/Clan.xml, used in ClanPartiesRightPanel.xml line 122); the brush centres, so left is set here.-->
                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="8" Brush="Clan.Subtitle.Text" Brush.TextHorizontalAlignment="Left" Text="@SummaryHeader" />
@@ -237,7 +255,21 @@
                         <!--Pending note: the shown run still waits for Done in the open trade screen-->
                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="6" Brush="Popup.Description.Text" Text="@PendingText" IsVisible="@IsPendingShown" />
 
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="12" Brush="Clan.Subtitle.Text" Brush.TextHorizontalAlignment="Left" Text="@GoodsHeader" />
+                                  </Children>
+                                </ListPanel>
+                              </Children>
+                            </ListPanel>
+                          </Children>
+                        </ListPanel>
+
+                        <ListPanel Id="GoodsPanel" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="8" StackLayout.LayoutMethod="VerticalTopToBottom" Sprite="scrollable_field_9">
+                          <Children>
+                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" Sprite="frame_small_9">
+                              <Children>
+                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="14" MarginRight="10" MarginBottom="4" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
+
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="8" Brush="Clan.Subtitle.Text" Brush.TextHorizontalAlignment="Left" Text="@GoodsHeader" />
 
                         <!--3. Tabs (ClanScreen.xml line 135 pattern): left, centre and right shape, the centre one 6 lower as there.-->
                         <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginTop="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
@@ -260,9 +292,11 @@
                           </Children>
                         </ListPanel>
 
-                        <!--4. Column headers; margins match the scroll panel's inner margins (25 + 15 left, 15 right).-->
-                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" MarginLeft="40" MarginRight="15" MarginTop="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                        <!--4. Column headers on their own framed bar; margins match the scroll panel's inner margins (25 + 15 left, 15 right), the inner insets those of the row plates.-->
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" MarginLeft="40" MarginRight="15" MarginTop="6" StackLayout.LayoutMethod="HorizontalLeftToRight" Sprite="frame_small_9">
                           <Children>
+                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="12" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                              <Children>
                             <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!Col.Icon" />
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="InventoryHeaderFontBrush" Brush.TextVerticalAlignment="Center" Text="@ColumnItem" />
                             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!Col.Qty" Brush="InventoryHeaderFontBrush" Brush.TextHorizontalAlignment="Right" Brush.TextVerticalAlignment="Center" Text="@ColumnQuantity" />
@@ -297,6 +331,8 @@
                               </Children>
                             </Widget>
                             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!Col.Reason" MarginLeft="25" Brush="InventoryHeaderFontBrush" Brush.TextVerticalAlignment="Center" Text="@ColumnReason" />
+                              </Children>
+                            </ListPanel>
                           </Children>
                         </ListPanel>
 
@@ -308,10 +344,10 @@
                                 <ListPanel Id="RowsList" DataSource="{Rows}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <ItemTemplate>
 
-                                    <!--One row: icon, name, quantity, unit price, total, profit, reason. HintWidgets: whole row, profit cell on top.-->
-                                    <Widget Id="RowTemplate" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Row.Height">
+                                    <!--One row on a native nine-grid plate (Crafting.History.Tuple, as in CraftingHistoryPopup.xml line 50): icon, name, quantity, unit price, total, profit, reason. HintWidgets: whole row, profit cell on top.-->
+                                    <BrushWidget Id="RowTemplate" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="!Row.Height" MarginBottom="4" Brush="Crafting.History.Tuple">
                                       <Children>
-                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="12" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                           <Children>
                                             <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!Col.Icon">
                                               <Children>
@@ -334,7 +370,7 @@
                                         <HintWidget DataSource="{RowHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                                         <HintWidget DataSource="{ProfitHint}" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="!Col.Profit" HorizontalAlignment="Right" MarginRight="!Col.ReasonBlock" IsVisible="@ProfitUnknown" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                                       </Children>
-                                    </Widget>
+                                    </BrushWidget>
 
                                   </ItemTemplate>
                                 </ListPanel>
@@ -343,6 +379,13 @@
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="80" MarginLeft="60" MarginRight="60" MarginTop="20" Brush="Popup.Description.Text" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="@TabEmptyText" IsVisible="@IsListEmpty" />
                           </Children>
                         </Widget>
+
+                                  </Children>
+                                </ListPanel>
+                              </Children>
+                            </ListPanel>
+                          </Children>
+                        </ListPanel>
 
                       </Children>
                     </ListPanel>

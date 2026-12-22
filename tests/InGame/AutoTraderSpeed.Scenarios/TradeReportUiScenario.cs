@@ -61,6 +61,8 @@ namespace AutoTraderSpeed.Scenarios
         private const string PackAnimalItemId = "sumpter_horse";
         private const int PackAnimalStock = 5;
         private const int SurplusCount = 30;
+        private const int RowGoodCount = 10;
+        private static readonly string[] RowGoodIds = { "oil", "wine", "velvet", "tools" };
         private const int FixedThresholdsIndex = 1;
         private const int BuyThreshold = 90;
         private const int SellThreshold = 0; // see TownTradeScenario: every good with a positive price factor is sold
@@ -524,6 +526,15 @@ namespace AutoTraderSpeed.Scenarios
                             }
                         }
                         partyItems.AddToCounts(surplus, SurplusCount);
+                        // A few more goods so the tables show several rows (the backup restores the roster).
+                        foreach (string goodId in RowGoodIds)
+                        {
+                            ItemObject good = MBObjectManager.Instance.GetObject<ItemObject>(goodId);
+                            if (good != null)
+                            {
+                                partyItems.AddToCounts(good, RowGoodCount);
+                            }
+                        }
 
                         ItemObject packAnimal = MBObjectManager.Instance.GetObject<ItemObject>(PackAnimalItemId);
                         ctx.Check("de.pack-animal-on-sale", packAnimal != null, PackAnimalItemId + " put on sale in the town",
@@ -566,6 +577,24 @@ namespace AutoTraderSpeed.Scenarios
                                 {
                                     yield return step;
                                 }
+
+                                // Both goods tables with several rows: the row plates and their spacing.
+                                dePending.ExecuteSelectSold();
+                                yield return ScenarioStep.Ticks(SettleTicks);
+                                int soldRows = dePending.Rows.Count;
+                                foreach (ScenarioStep step in Screenshot(ctx, "trade-report-rows-sold-de"))
+                                {
+                                    yield return step;
+                                }
+                                dePending.ExecuteSelectKept();
+                                yield return ScenarioStep.Ticks(SettleTicks);
+                                int keptRows = dePending.Rows.Count;
+                                foreach (ScenarioStep step in Screenshot(ctx, "trade-report-rows-kept-de"))
+                                {
+                                    yield return step;
+                                }
+                                ctx.Check("de.several-rows", Math.Max(soldRows, keptRows) >= 3,
+                                    "a goods table with at least 3 rows", "sold " + soldRows + ", kept " + keptRows);
                             }
                             TradeReportScreen.Close();
                             yield return ScenarioStep.Ticks(2);
