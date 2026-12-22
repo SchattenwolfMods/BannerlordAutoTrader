@@ -225,6 +225,15 @@ namespace AutoTrader.Trading
     /// </summary>
     public static class SellGate
     {
+        /// <summary>
+        /// The equipment tier that may be sold. In automatic mode it follows what the party wears: anything below the
+        /// best equipped tier is loot, anything at or above it is kept.
+        /// </summary>
+        public static int SellUpToTier(bool matchHeroes, int fixedTier, int equippedTier)
+        {
+            return matchHeroes ? System.Math.Max(1, equippedTier - 1) : fixedTier;
+        }
+
         public static SellDecision Evaluate(in ItemView item, in SellSettings s, in SellBudgets budgets)
         {
             if (item.IsArmor)

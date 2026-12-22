@@ -231,6 +231,7 @@
     <Compile Include="Diagnostics\BuildDefaults.cs" />
     <Compile Include="Diagnostics\ProofLines.cs" />
     <Compile Include="Diagnostics\RunProofLedgers.cs" />
+    <Compile Include="Warehouse\WarehouseSaleRules.cs" />
     <Compile Include="Trading\SellGate.cs" />
     <Compile Include="Trading\BuyGate.cs" />
     <Compile Include="Trading\BuyRanking.cs" />

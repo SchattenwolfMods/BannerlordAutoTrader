@@ -119,8 +119,8 @@
         public const int WarehouseCaravans = 3;
         // The cut a player-owned caravan takes for hauling warehouse goods away.
         public static int CaravanCommissionPercentValue { get; set; } = 15;
-        // Test-build default: the whole warehouse chain is on, see AutoTraderMcmSettings.
-        public static int WarehouseModeValue { get; set; } = WarehouseCaravans;
+        // Default: only store. Selling from the warehouse is opt-in, as the stash may hold goods the player keeps.
+        public static int WarehouseModeValue { get; set; } = WarehouseDeposit;
         // Share of the town's gold that may be spent on the warehouse per day.
         public static int ConsignmentSharePercentValue { get; set; } = 25;
         // Items below this unit price stay in the warehouse instead of flooding the market.

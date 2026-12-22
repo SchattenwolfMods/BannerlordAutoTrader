@@ -2125,7 +2125,7 @@ namespace AutoTrader
             }
 
             int equipped = _logicConnector.GetBestEquippedTier();
-            int effective = Math.Max(1, equipped - 1);
+            int effective = SellGate.SellUpToTier(true, AutoTraderConfig.WeaponsArmorTierValue, equipped);
             AutoTraderHelpers.PrintDebugMessage(" - [gear] heroes wear tier " + equipped
                 + ", selling up to tier " + effective);
             return effective;

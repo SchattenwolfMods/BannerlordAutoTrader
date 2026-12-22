@@ -1,3 +1,4 @@
+using System;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
@@ -15,12 +16,17 @@ namespace AutoTrader.Warehouse
     /// saved with the campaign and the player can inspect it with the normal stash screen -
     /// this behavior needs no persistence of its own.
     ///
+    /// The stash also holds what the player stored to keep, so only stacks <see cref="WarehouseSaleRules"/> releases
+    /// are ever sold or loaded.
+    ///
     /// The transfer mirrors what SellItemsAction does for a settlement buying from a party:
     /// take the item out of the seller's roster, put it into the town's roster (which raises
     /// the town's inventory-updated hook, so prices react), and have the settlement pay.
     /// </summary>
     public sealed class WarehouseBehavior : CampaignBehaviorBase
     {
+        private readonly AutoTraderLogicConnector _connector = new AutoTraderLogicConnector();
+
         public override void RegisterEvents()
         {
             CampaignEvents.DailyTickSettlementEvent.AddNonSerializedListener(this, OnDailyTickSettlement);
@@ -109,12 +115,13 @@ namespace AutoTrader.Warehouse
             int minPrice = AutoTraderConfig.ConsignmentMinPriceValue;
             int loadedUnits = 0;
             int paid = 0;
+            Func<ItemRosterElement, bool> maySell = _connector.CreateWarehouseSaleFilter(settlement);
 
             for (int i = settlement.Stash.Count - 1; i >= 0 && gold > 0 && freeCapacity > 0f; i--)
             {
                 ItemRosterElement element = settlement.Stash[i];
                 ItemObject item = element.EquipmentElement.Item;
-                if (item == null || element.Amount <= 0)
+                if (item == null || !maySell(element))
                 {
                     continue;
                 }
@@ -184,13 +191,14 @@ namespace AutoTrader.Warehouse
 
             int soldUnits = 0;
             int earned = 0;
+            Func<ItemRosterElement, bool> maySell = _connector.CreateWarehouseSaleFilter(settlement);
 
             // Walk the stash backwards so removing a depleted stack cannot skip an entry.
             for (int i = settlement.Stash.Count - 1; i >= 0 && budget > 0; i--)
             {
                 ItemRosterElement element = settlement.Stash[i];
                 ItemObject item = element.EquipmentElement.Item;
-                if (item == null || element.Amount <= 0)
+                if (item == null || !maySell(element))
                 {
                     continue;
                 }

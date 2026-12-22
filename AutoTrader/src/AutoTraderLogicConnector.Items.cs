@@ -47,14 +47,20 @@ namespace AutoTrader
 
         public bool IsItemLocked()
         {
-            var locks = GetLocks();
-            var itemStringId = _currentItemRosterElement.EquipmentElement.Item.StringId;
-            if (_currentItemRosterElement.EquipmentElement.ItemModifier != null)
+            bool locked = IsLocked(_currentItemRosterElement.EquipmentElement, GetLocks());
+            AutoTraderHelpers.PrintDebugMessage(" - IsLocked: " + locked.ToString());
+            return locked;
+        }
+
+        // Vanilla keys an inventory lock by item id plus modifier id.
+        private static bool IsLocked(EquipmentElement element, List<string> locks)
+        {
+            string key = element.Item.StringId;
+            if (element.ItemModifier != null)
             {
-                itemStringId += _currentItemRosterElement.EquipmentElement.ItemModifier.StringId;
+                key += element.ItemModifier.StringId;
             }
-            AutoTraderHelpers.PrintDebugMessage(" - IsLocked: " + locks.Contains(itemStringId).ToString());
-            return locks.Contains(itemStringId);
+            return locks.Contains(key);
         }
 
         public bool IsItemTradeGood()
@@ -187,29 +193,11 @@ namespace AutoTrader
                 return true;
             }
 
-            FilterItem item = new FilterItem(
-                _currentItemRosterElement.Amount,
+            FilterItem item = BuildFilterItem(
+                _currentItemRosterElement,
                 IsItemLocked(),
-                doneItems != null && doneItems.Exists(x => x == itemObject.Name.ToString()),
-                AutoTraderHelpers.IsSmithingMaterial(itemObject),
-                AutoTraderHelpers.IsHorse(itemObject),
-                AutoTraderHelpers.IsArmor(itemObject),
-                AutoTraderHelpers.IsWeapon(itemObject),
-                AutoTraderHelpers.IsLivestock(itemObject),
-                AutoTraderHelpers.IsTradeGood(itemObject),
-                AutoTraderHelpers.IsConsumable(itemObject),
-                _isBuying ? null : GetQuestNeed(_currentItemRosterElement));
-
-            FilterSettings settings = new FilterSettings(
-                AutoTraderConfig.SellSmithingValue,
-                AutoTraderConfig.SpeedAwareMountsValue,
-                _isBuying ? AutoTraderConfig.BuyHorsesValue : AutoTraderConfig.SellHorsesValue,
-                _isBuying ? AutoTraderConfig.BuyArmorValue : AutoTraderConfig.SellArmorValue,
-                _isBuying ? AutoTraderConfig.BuyWeaponsValue : AutoTraderConfig.SellWeaponsValue,
-                AutoTraderConfig.BuySmeltablesForHardwoodValue,
-                _isBuying ? AutoTraderConfig.BuyLivestockValue || (AutoTraderConfig.TradeLivestockActive && !_isCaravan) : AutoTraderConfig.SellLivestockValue,
-                _isBuying ? AutoTraderConfig.BuyGoodsValue : AutoTraderConfig.SellGoodsValue,
-                _isBuying ? AutoTraderConfig.BuyConsumablesValue : AutoTraderConfig.SellConsumablesValue);
+                doneItems != null && doneItems.Exists(x => x == itemObject.Name.ToString()));
+            FilterSettings settings = BuildFilterSettings();
 
             string reason;
             bool filtered = ItemFilter.IsFiltered(item, settings, _isBuying, out reason, out reasonCode);
@@ -240,6 +228,38 @@ namespace AutoTrader
                 }
             }
             return filtered;
+        }
+
+        // What the shared item filter needs to know, for a trade run and for the warehouse sale alike.
+        private FilterItem BuildFilterItem(ItemRosterElement element, bool locked, bool alreadyTraded)
+        {
+            ItemObject item = element.EquipmentElement.Item;
+            return new FilterItem(
+                element.Amount,
+                locked,
+                alreadyTraded,
+                AutoTraderHelpers.IsSmithingMaterial(item),
+                AutoTraderHelpers.IsHorse(item),
+                AutoTraderHelpers.IsArmor(item),
+                AutoTraderHelpers.IsWeapon(item),
+                AutoTraderHelpers.IsLivestock(item),
+                AutoTraderHelpers.IsTradeGood(item),
+                AutoTraderHelpers.IsConsumable(item),
+                _isBuying ? null : GetQuestNeed(element));
+        }
+
+        private FilterSettings BuildFilterSettings()
+        {
+            return new FilterSettings(
+                AutoTraderConfig.SellSmithingValue,
+                AutoTraderConfig.SpeedAwareMountsValue,
+                _isBuying ? AutoTraderConfig.BuyHorsesValue : AutoTraderConfig.SellHorsesValue,
+                _isBuying ? AutoTraderConfig.BuyArmorValue : AutoTraderConfig.SellArmorValue,
+                _isBuying ? AutoTraderConfig.BuyWeaponsValue : AutoTraderConfig.SellWeaponsValue,
+                AutoTraderConfig.BuySmeltablesForHardwoodValue,
+                _isBuying ? AutoTraderConfig.BuyLivestockValue || (AutoTraderConfig.TradeLivestockActive && !_isCaravan) : AutoTraderConfig.SellLivestockValue,
+                _isBuying ? AutoTraderConfig.BuyGoodsValue : AutoTraderConfig.SellGoodsValue,
+                _isBuying ? AutoTraderConfig.BuyConsumablesValue : AutoTraderConfig.SellConsumablesValue);
         }
 
         /// Helper Wrapper

@@ -66,6 +66,7 @@ namespace AutoTrader
             CampaignEvents.AfterSettlementEntered.AddNonSerializedListener(this, new Action<MobileParty, Settlement, Hero>(this.OnSettlementEntered));
             CampaignEvents.OnSettlementLeftEvent.AddNonSerializedListener(this, new Action<MobileParty, Settlement>(this.OnSettlementLeft));
             CampaignEvents.GameMenuOpened.AddNonSerializedListener(this, new Action<MenuCallbackArgs>(this.OnGameMenuOpened));
+            CampaignEvents.TickEvent.AddNonSerializedListener(this, new Action<float>(this.OnTick));
             // The menu options are added from AutoTraderSubModule.OnAfterGameInitializationFinished, see AddMenuOptions.
         }
 
@@ -195,18 +196,44 @@ namespace AutoTrader
             }
         }
 
-        // The run waits for the menu that would offer it by hand, so it is judged by that option's own condition.
-        private void OnGameMenuOpened(MenuCallbackArgs args)
+        private void OnTick(float dt)
         {
-            if (!_townEntry.IsWaiting)
+            try
+            {
+                EndVisitIfGone();
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.OnTick", e);
+            }
+        }
+
+        // An army member is moved out of a town without a left event.
+        private void EndVisitIfGone()
+        {
+            string town = _townEntry.VisitTown;
+            if (town == null)
             {
                 return;
             }
+            TownEntryResult result = _townEntry.PartyAt(MobileParty.MainParty?.CurrentSettlement?.StringId,
+                Settlement.CurrentSettlement?.StringId);
+            if (result != TownEntryResult.None)
+            {
+                LogTownEntry(Settlement.Find(town), result);
+            }
+        }
+
+        // The run happens at the menu that would offer it by hand, so it is judged by that option's own condition. An
+        // army member gets there without an entry event.
+        private void OnGameMenuOpened(MenuCallbackArgs args)
+        {
             try
             {
+                EndVisitIfGone();
                 Settlement settlement = Settlement.CurrentSettlement;
                 GameMenu menu = args?.MenuContext?.GameMenu;
-                if (settlement == null || menu == null)
+                if (settlement == null || !settlement.IsTown || menu == null)
                 {
                     return;
                 }
@@ -219,7 +246,7 @@ namespace AutoTrader
 
                 MenuCallbackArgs probe = new MenuCallbackArgs(args.MenuContext, new TextObject("", null));
                 bool allowed = access(probe) && probe.IsEnabled;
-                TownEntryResult result = _townEntry.TradeMenuOpened(settlement.StringId, allowed);
+                TownEntryResult result = _townEntry.TradeMenuOpened(settlement.StringId, TradesOnTownEntry(), allowed);
                 LogTownEntry(settlement, result);
                 if (result == TownEntryResult.Run)
                 {
@@ -289,15 +316,15 @@ namespace AutoTrader
 
         private bool AutoTradeGoodsCondition(MenuCallbackArgs args)
         {
-            return ShowTradeOption(false) && TownTradeAccess(args);
+            return ShowTradeOption() && TownTradeAccess(args);
         }
 
         // Towns lose the menu option while the automatic run replaces it (village menus do not ask).
-        private bool ShowTradeOption(bool isVirtualPort)
+        private bool ShowTradeOption()
         {
             Settlement settlement = Settlement.CurrentSettlement;
-            return settlement == null || TownEntryGate.ShowMenuOption(TradesOnTownEntry(), settlement.IsTown, isVirtualPort,
-                _townEntry.SawEntry(settlement.StringId));
+            return settlement == null || TownEntryGate.ShowMenuOption(TradesOnTownEntry(), settlement.IsTown,
+                _townEntry.RunRuledOut(settlement.StringId));
         }
 
         private bool TownTradeAccess(MenuCallbackArgs args)
@@ -353,7 +380,7 @@ namespace AutoTrader
         {
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Town, this.AutoTradeGoodsCondition);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Village, this.AutoTradeGoodsVillageCondition);
-            AddMenuOption(campaignGameStarter, MenuOptionAnchors.NavalVirtualPort, this.AutoTradeNavalCampaignCondition);
+            AddMenuOption(campaignGameStarter, MenuOptionAnchors.NavalVirtualPort, this.AutoTradePortCondition);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Port, this.AutoTradePortCondition);
         }
 
@@ -391,12 +418,7 @@ namespace AutoTrader
 
         private bool AutoTradePortCondition(MenuCallbackArgs args)
         {
-            return ShowTradeOption(false) && PortTradeAccess(args);
-        }
-
-        private bool AutoTradeNavalCampaignCondition(MenuCallbackArgs args)
-        {
-            return ShowTradeOption(true) && PortTradeAccess(args);
+            return ShowTradeOption() && PortTradeAccess(args);
         }
 
         private bool PortTradeAccess(MenuCallbackArgs args)

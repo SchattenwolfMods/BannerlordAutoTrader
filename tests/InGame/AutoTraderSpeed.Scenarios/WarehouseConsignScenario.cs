@@ -28,6 +28,7 @@ namespace AutoTraderSpeed.Scenarios
     {
         private const string GoodsItemId = "pottery";
         private const int GoodsCount = 20;
+        private const int IronCount = 10;
         private const int SharePercent = 25;
         private const int MinPrice = 0;
 
@@ -82,11 +83,15 @@ namespace AutoTraderSpeed.Scenarios
             int originalMode = settings.WarehouseMode.SelectedIndex;
             int originalShare = settings.ConsignmentShare;
             int originalMinPrice = settings.ConsignmentMinPrice;
+            bool originalSellSmithing = settings.SellSmithing;
             try
             {
                 settings.ConsignmentShare = SharePercent;
                 settings.ConsignmentMinPrice = MinPrice;
+                settings.SellSmithing = false;
                 town.Stash.AddToCounts(goods, GoodsCount);
+                // Added after the goods: the stash is walked from the end, so an unprotected sale takes it first.
+                town.Stash.AddToCounts(DefaultItems.IronOre, IronCount);
 
                 // Let the ownership change settle for one tick before measuring.
                 yield return ScenarioStep.Ticks(1);
@@ -98,12 +103,16 @@ namespace AutoTraderSpeed.Scenarios
                 InventorySnapshot after = InventorySnapshot.Capture(town);
                 CheckNoChange(ctx, before, after);
 
-                // Consign mode, exact deltas.
+                // Consign mode, exact deltas. Iron stored for the forge or a workshop must not be part of them.
+                int ironBefore = town.Stash.GetItemNumber(DefaultItems.IronOre);
                 SetMode(settings, ConsignModeIndex);
                 before = InventorySnapshot.Capture(town);
                 CampaignEventDispatcher.Instance.DailyTickSettlement(town);
                 after = InventorySnapshot.Capture(town);
                 int sold = CheckConsignment(ctx, before, after);
+                int ironLeft = town.Stash.GetItemNumber(DefaultItems.IronOre);
+                ctx.Check("consign.iron-stays", sold > 0 && ironLeft == ironBefore,
+                    ironBefore + " iron ore stays while other goods sell", ironLeft + " left, sold " + sold);
 
                 // Wiring: refill the stash and let more than one game day pass.
                 if (sold > 0)
@@ -132,6 +141,7 @@ namespace AutoTraderSpeed.Scenarios
                 settings.WarehouseMode.SelectedIndex = originalMode;
                 settings.ConsignmentShare = originalShare;
                 settings.ConsignmentMinPrice = originalMinPrice;
+                settings.SellSmithing = originalSellSmithing;
                 AutoTraderMcmSettings.Apply();
                 TownFixture.LeaveTownNow();
                 backup.RestoreAndCheck(ctx);

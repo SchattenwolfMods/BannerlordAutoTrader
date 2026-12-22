@@ -12,6 +12,7 @@ using TaleWorlds.CampaignSystem.Inventory;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.CampaignSystem.Settlements.Workshops;
 using TaleWorlds.Core;
 using TaleWorlds.Localization;
 
@@ -42,6 +43,76 @@ namespace AutoTrader
                 count += settlement.Stash[i].Amount;
             }
             return count;
+        }
+
+        /// <summary>
+        /// Which stacks of this town's warehouse consignment and caravans may sell now, see
+        /// <see cref="WarehouseSaleRules"/>. Quests, locks and workshops are read once for the whole walk.
+        /// </summary>
+        public Func<ItemRosterElement, bool> CreateWarehouseSaleFilter(Settlement settlement)
+        {
+            RefreshQuestDemands();
+            List<string> locks = GetLocks();
+            HashSet<ItemCategory> workshopInputs = OwnWorkshopInputs(settlement);
+            FilterSettings filter = BuildFilterSettings();
+            int tier = SellGate.SellUpToTier(AutoTraderConfig.MatchEquipmentToHeroesValue,
+                AutoTraderConfig.WeaponsArmorTierValue, GetBestEquippedTier());
+            // Only the gear and mount figures count here, the party stock figures stay zero.
+            SellSettings sell = new SellSettings(tier, AutoTraderConfig.KeepSmeltingValue, false, 0, 0, 0,
+                AutoTraderConfig.SpeedAwareMountsValue, AutoTraderConfig.ProtectPackAnimalsValue,
+                AutoTraderConfig.KeepMountsAboveValueValue, 0, 0, 0.0, 0, 0, false);
+
+            return element =>
+            {
+                ItemObject item = element.EquipmentElement.Item;
+                if (item == null || element.Amount <= 0)
+                {
+                    return false;
+                }
+
+                bool isHorse = AutoTraderHelpers.IsHorse(item);
+                ItemView view = new ItemView(
+                    settlement.Town.GetItemPrice(element.EquipmentElement, MobileParty.MainParty, true),
+                    element.Amount,
+                    (int)item.Tier + 1,
+                    AutoTraderHelpers.IsArmor(item),
+                    AutoTraderHelpers.IsWeapon(item),
+                    item.IsCraftedByPlayer,
+                    0,
+                    item == DefaultItems.HardWood,
+                    isHorse,
+                    isHorse && item.HorseComponent.IsPackAnimal,
+                    isHorse && item.HorseComponent.IsMount && item.ItemCategory == DefaultItemCategories.WarHorse,
+                    isHorse && item.HorseComponent.IsMount && item.ItemCategory == DefaultItemCategories.NobleHorse,
+                    AutoTraderHelpers.IsConsumable(item),
+                    item == DefaultItems.Grain,
+                    AutoTraderHelpers.IsLivestock(item));
+
+                return WarehouseSaleRules.MayLeave(BuildFilterItem(element, IsLocked(element.EquipmentElement, locks), false),
+                    filter, view, sell, AutoTraderConfig.SellNobleMountsValue,
+                    workshopInputs.Contains(item.ItemCategory));
+            };
+        }
+
+        // Vanilla workshops take their inputs by item category, so every item of an input category counts.
+        private static HashSet<ItemCategory> OwnWorkshopInputs(Settlement settlement)
+        {
+            var inputs = new HashSet<ItemCategory>();
+            foreach (Workshop workshop in Hero.MainHero.OwnedWorkshops)
+            {
+                if (workshop.Settlement != settlement || workshop.WorkshopType == null)
+                {
+                    continue;
+                }
+                foreach (WorkshopType.Production production in workshop.WorkshopType.Productions)
+                {
+                    foreach (var input in production.Inputs)
+                    {
+                        inputs.Add(input.Item1);
+                    }
+                }
+            }
+            return inputs;
         }
 
         /// <summary>

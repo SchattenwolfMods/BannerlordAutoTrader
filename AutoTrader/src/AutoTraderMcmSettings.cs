@@ -344,9 +344,10 @@ namespace AutoTrader
 
         [SettingPropertyDropdown("{=AutoTrader_Mcm_WarehouseMode_Name}Warehouse", Order = 0, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_WarehouseMode_Hint}In towns your clan owns, store goods the merchant ran out of gold for in the town stash, " +
-                "instead of hauling them on. Consignment then sells a slice into that market every day.")]
+                "instead of hauling them on. Consignment then sells a slice into that market every day. " +
+                "Daily sales and caravans leave locked and quest items, smithing materials and your workshops' inputs.")]
         [SettingPropertyGroup(WarehouseGroup, GroupOrder = 5)]
-        public Dropdown<string> WarehouseMode { get; set; } = Choice(WarehouseModes, 3);
+        public Dropdown<string> WarehouseMode { get; set; } = Choice(WarehouseModes, 1);
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_ConsignmentShare_Name}Daily share of town gold (%)", 0, 100, "0", Order = 1, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_ConsignmentShare_Hint}How much of the town's gold may go into warehouse sales per day. Lower means slower but gentler on prices.")]

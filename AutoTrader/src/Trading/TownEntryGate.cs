@@ -18,78 +18,120 @@ namespace AutoTrader.Trading
     }
 
     /// <summary>
-    /// Decides the "trade automatically when entering a town" run: at most once per visit, which lasts from the main
-    /// party entering a town until it leaves. Held in memory only; after a load the current town is marked with
+    /// Decides the "trade automatically when entering a town" run: at most once per visit. A visit starts when the main
+    /// party enters a town or, without that event (member of another lord's army), at the first trade menu. It ends when
+    /// the party leaves or is found elsewhere. Held in memory only; after a load the current town is marked with
     /// <see cref="AlreadyInside"/>. Engine-free so it is unit-tested.
     /// </summary>
     public sealed class TownEntryGate
     {
         private string _visit;
         private bool _waiting;
-        private bool _entrySeen;
+        private bool _ruledOut;
+        private bool _partyInside;
 
-        public bool IsWaiting
+        /// <summary>The town of the running visit, or null.</summary>
+        public string VisitTown
         {
-            get { return _waiting; }
+            get { return _visit; }
         }
 
-        /// <summary>True when the main party was seen entering this town in the current visit.</summary>
-        public bool SawEntry(string townId)
+        /// <summary>True when this visit gets no run because the switch was off or the manual option not usable.</summary>
+        public bool RunRuledOut(string townId)
         {
-            return _entrySeen && string.Equals(_visit, townId, StringComparison.Ordinal);
+            return _ruledOut && IsVisit(townId);
         }
 
         /// <summary>A loaded game that already is inside a town: that visit never triggers a run.</summary>
         public void AlreadyInside(string townId)
         {
-            _visit = townId;
-            _waiting = false;
-            _entrySeen = false;
+            Start(townId, false);
+            _partyInside = true;
         }
 
         /// <summary>The main party entered a town. A second event for the same visit changes nothing.</summary>
         public TownEntryResult Entered(string townId, bool enabled)
         {
-            if (string.Equals(_visit, townId, StringComparison.Ordinal))
+            if (IsVisit(townId))
             {
                 return TownEntryResult.None;
             }
-            _visit = townId;
-            _entrySeen = true;
-            _waiting = enabled;
+            Start(townId, enabled);
+            _partyInside = true;
+            _ruledOut = !enabled;
             return enabled ? TownEntryResult.Wait : TownEntryResult.SkipOff;
         }
 
         /// <summary>A menu carrying the manual trade option opened in <paramref name="townId"/>.</summary>
+        /// <param name="enabled">The automatic trade switch as it is now.</param>
         /// <param name="tradeAllowed">The manual option's own condition: shown and enabled.</param>
-        public TownEntryResult TradeMenuOpened(string townId, bool tradeAllowed)
+        public TownEntryResult TradeMenuOpened(string townId, bool enabled, bool tradeAllowed)
         {
-            if (!_waiting || !string.Equals(_visit, townId, StringComparison.Ordinal))
+            if (!IsVisit(townId))
+            {
+                Start(townId, true);
+            }
+            if (!_waiting)
             {
                 return TownEntryResult.None;
             }
             _waiting = false;
+            _ruledOut = !enabled || !tradeAllowed;
+            if (!enabled)
+            {
+                return TownEntryResult.SkipOff;
+            }
             return tradeAllowed ? TownEntryResult.Run : TownEntryResult.SkipNotAllowed;
+        }
+
+        /// <summary>
+        /// Ends a visit the game did not report as left. The party's own position counts once it was seen inside; a visit
+        /// reached through the encounter alone lasts while the game's current settlement is still that town.
+        /// </summary>
+        /// <param name="partyTownId">The settlement the main party is in, or null.</param>
+        /// <param name="hereTownId">The game's current settlement (encounter included), or null.</param>
+        public TownEntryResult PartyAt(string partyTownId, string hereTownId)
+        {
+            if (_visit == null)
+            {
+                return TownEntryResult.None;
+            }
+            if (IsVisit(partyTownId))
+            {
+                _partyInside = true;
+                return TownEntryResult.None;
+            }
+            return !_partyInside && IsVisit(hereTownId) ? TownEntryResult.None : Left();
         }
 
         /// <summary>The main party left the settlement: the visit is over.</summary>
         public TownEntryResult Left()
         {
             TownEntryResult result = _waiting ? TownEntryResult.SkipNoTradeMenu : TownEntryResult.None;
-            _visit = null;
-            _waiting = false;
-            _entrySeen = false;
+            Start(null, false);
             return result;
         }
 
         /// <summary>
         /// Whether the manual trade option of a town or port menu is shown (before the game's own access rules). The
-        /// automatic run replaces it in towns. The naval story's virtual port keeps it unless the visit's entry was seen,
-        /// because without an entry there is no automatic run. Village menus do not ask.
+        /// automatic run replaces it in towns, except in a visit that gets no run. Village menus do not ask.
         /// </summary>
-        public static bool ShowMenuOption(bool autoTradeOn, bool isTown, bool isVirtualPort, bool entrySeen)
+        public static bool ShowMenuOption(bool autoTradeOn, bool isTown, bool runRuledOut)
         {
-            return !(autoTradeOn && isTown && (!isVirtualPort || entrySeen));
+            return !(autoTradeOn && isTown && !runRuledOut);
+        }
+
+        private bool IsVisit(string townId)
+        {
+            return _visit != null && string.Equals(_visit, townId, StringComparison.Ordinal);
+        }
+
+        private void Start(string townId, bool waiting)
+        {
+            _visit = townId;
+            _waiting = waiting;
+            _ruledOut = false;
+            _partyInside = false;
         }
     }
 }
