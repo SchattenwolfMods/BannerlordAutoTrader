@@ -36,7 +36,7 @@ namespace AutoTrader
         // keeps stored values for keys it already knows, so a new default alone would not apply.
         public override string Id => "AutoTraderSpeed_v3";
 
-        public override string DisplayName => "AutoTrader Speed";
+        public override string DisplayName => "AutoTrader";
 
         public override string FolderName => "AutoTraderSpeed";
 

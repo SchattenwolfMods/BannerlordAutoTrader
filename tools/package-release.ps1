@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Rebuilds Release x64 with PublicRelease=true into <OutDir>\stage (never into the game folder) and writes
-    <OutDir>\AutoTraderSpeed-<version>-nexus.zip, <OutDir>\workshop\AutoTraderSpeed\, <OutDir>\workshop\preview.png,
+    <OutDir>\AutoTrader-<version>-nexus.zip, <OutDir>\workshop\AutoTraderSpeed\, <OutDir>\workshop\preview.png,
     <OutDir>\store\ (page texts and screenshots) and <OutDir>\workshop\WorkshopCreate.xml. With -ItemId (the id of the
     already published Workshop item) it writes WorkshopUpdate.xml instead, so a second item is never created. The result is verified (no personal paths or names, proof log off,
     expected files only, matching versions); a failed check removes the package.
@@ -29,7 +29,8 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $moduleName = 'AutoTraderSpeed'
 $markerName = '.autotrader-package'
 $dllRelative = 'bin\Win64_Shipping_Client\AutoTrader.dll'
-$description = 'Automatic trading for your party that keeps an eye on your travel speed.'
+# The Workshop page description is the full store text, so nothing has to be pasted by hand.
+$description = [IO.File]::ReadAllText((Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\release\steam-description.txt')).Trim().Replace("`r`n", "`n")
 $tags = @('Utility', 'UI', 'Singleplayer', 'Medieval', 'War Sails', 'v1.5.7')
 
 $repo = Split-Path -Parent $PSScriptRoot
@@ -64,7 +65,7 @@ function Remove-Package {
     Remove-Owned $stage
     Remove-Owned $workshop
     Remove-Owned $store
-    Get-ChildItem -LiteralPath $OutDir -File -Filter "$moduleName-*-nexus.zip" | ForEach-Object { Remove-Owned $_.FullName }
+    Get-ChildItem -LiteralPath $OutDir -File -Filter "AutoTrader*-nexus.zip" | ForEach-Object { Remove-Owned $_.FullName }
 }
 
 function Get-RelativeFiles([string]$Root) {
@@ -204,7 +205,7 @@ try {
     Copy-Item -Path (Join-Path $pages '*.txt'), (Join-Path $pages 'images\screenshot-*.png') -Destination $store
 
     # Entry names with "/" by hand: the .NET Framework folder zipper writes "\".
-    $zipPath = Join-Path $OutDir "$moduleName-$version-nexus.zip"
+    $zipPath = Join-Path $OutDir "AutoTrader-$version-nexus.zip"
     $zip = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMode]::Create)
     try {
         foreach ($relative in $expected) {
@@ -280,7 +281,7 @@ finally {
 }
 
 Write-Output ''
-Write-Output "AutoTrader Speed $version packaged (DLL $informational$(if ($dirty.Count) { ', uncommitted changes' }))"
+Write-Output "AutoTrader $version packaged (DLL $informational$(if ($dirty.Count) { ', uncommitted changes' }))"
 Write-Output "  zip      : $zipPath ($([int]((Get-Item -LiteralPath $zipPath).Length / 1KB)) KB)"
 Write-Output "  workshop : $module ($($expected.Count) files)"
 Write-Output "  preview  : $preview ($([int]($previewBytes / 1KB)) KB)"

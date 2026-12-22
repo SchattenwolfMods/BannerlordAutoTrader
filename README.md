@@ -1,13 +1,17 @@
-# AutoTraderSpeed
+# AutoTrader
 
-![AutoTraderSpeed banner](images/AutoTraderWarsails.png)
+![AutoTrader banner](images/AutoTraderWarsails.png)
 
-AutoTraderSpeed (module id `AutoTraderSpeed`, display name "AutoTrader Speed") is a fork of
-[AutoTrader](https://github.com/Eskalior/BannerlordAutoTrader) by Eskalior, a mod for Mount & Blade II:
-Bannerlord that trades goods, food, equipment and animals for your party. The fork keeps that base and adds
-safer selling rules, a ranked buy order, mount handling that follows the game's speed rules, and War Sails
-cargo weight. It is MIT licensed like the original; the original author is credited in
-[LICENSE.txt](LICENSE.txt). Fork maintained by GitHub user `Else123`.
+Your party trades for you. One option in town sells and buys, and you stay fast.
+
+- Sells and buys in one step, with a report of what happened and why
+- Won't sell below what you paid while a nearby town pays more
+- Handles mounts and pack animals with your party speed in mind
+- Food and wages come first; quest items stay safe
+
+This is a fork of [AutoTrader](https://github.com/Eskalior/BannerlordAutoTrader) by Eskalior for Mount & Blade II: Bannerlord, MIT licensed like the
+original ([LICENSE.txt](LICENSE.txt)). Module id and folder are `AutoTraderSpeed`; do not enable it together with
+the original. Fork maintained by GitHub user `Else123`.
 
 ## Requirements
 
@@ -64,7 +68,7 @@ Each item links to its spec, which has the details and the acceptance results.
   the selling off with "Sell held goods when cash is short" (Pricing, on by default); the food rules follow "Restock food automatically".
   Other mods can read the figure through `AutoTrader.CashFloorApi.CurrentCashFloorGold`.
   Save note: the trade report history is now saved in a new format. Older saves load fine, and removing the mod
-  stays safe, but downgrading to an earlier AutoTrader Speed version empties the trade report history.
+  stays safe, but downgrading to an earlier version of this mod empties the trade report history.
   [SPEC-CASH-FLOOR](docs/SPEC-CASH-FLOOR.md).
 - **Grain is the food basis**: the party always keeps a grain reserve of a few days ("Grain reserve (days)", Supplies,
   default 5). "Restock food automatically" buys grain, the cheapest food, up to that reserve in every gold band, and while your
@@ -94,7 +98,7 @@ fork, build it from source:
 3. Build `AutoTrader/src/AutoTrader.csproj` (old-style project, platform x64) with MSBuild, for example
    `msbuild AutoTrader/src/AutoTrader.csproj /p:Configuration=Release /p:Platform=x64`.
 4. The post-build step copies the module into `<game>\Modules\AutoTraderSpeed` (DLL, `SubModule.xml`,
-   `ModuleData`). Enable "AutoTrader Speed" in the launcher.
+   `ModuleData`). Enable "AutoTrader" in the launcher.
 
 Further setup notes: [CONTRIBUTING.md](CONTRIBUTING.md). To get the original mod instead:
 [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2875660601),
@@ -102,7 +106,7 @@ Further setup notes: [CONTRIBUTING.md](CONTRIBUTING.md). To get the original mod
 
 ## Configuration
 
-Open Mod Options (MCM) and pick "AutoTrader Speed". The options are
+Open Mod Options (MCM) and pick "AutoTrader". The options are
 grouped as Pricing, Budget & Capacity, Goods & Equipment, Supplies, Animals, Warehouse, Diagnostics and Trade report, and
 there are four built-in presets (Merchant, Warlord, Blacksmith, Minimalist). A German translation is
 included.
@@ -143,7 +147,7 @@ To make your own profile as an MCM preset:
    as numbers, on/off options as `true`/`false`, a dropdown option as the position of the entry in its list,
    counted from 0 (`"PricingMode": 1` is the second entry, "Fixed thresholds"). Options you leave out are set
    to their default when the preset is chosen, not kept as they are (MCM starts from a fresh settings object).
-3. MCM reads this folder for the presets of AutoTrader Speed, so the preset should show up in the preset
+3. MCM reads this folder for the presets of AutoTrader, so the preset should show up in the preset
    dropdown of its page in Mod Options (restart the game if it does not).
 
 ## Logging

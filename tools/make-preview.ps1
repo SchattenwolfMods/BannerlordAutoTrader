@@ -115,7 +115,7 @@ try {
         Add-Coin $coin[0] $coin[1] 62
     }
 
-    Add-Text 'AutoTrader Speed' 'Georgia' 108 ([Drawing.FontStyle]::Bold) '#f2e2bd' 640 450
+    Add-Text 'AutoTrader' 'Georgia' 108 ([Drawing.FontStyle]::Bold) '#f2e2bd' 640 450
     $g.DrawLine((New-Pen '#c9a45c' 2), 390, 588, 890, 588)
     Add-Text 'Smart party trading' 'Georgia' 46 ([Drawing.FontStyle]::Italic) '#d9bd82' 640 598
     Add-Text 'by Schattenwolf' 'Georgia' 24 ([Drawing.FontStyle]::Regular) '#a8936a' 1100 638
