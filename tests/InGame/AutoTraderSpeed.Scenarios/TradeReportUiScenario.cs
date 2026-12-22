@@ -686,6 +686,7 @@ namespace AutoTraderSpeed.Scenarios
                 runs + " summary lines, " + history.Count + " reports");
             bool visible = TownOptionVisible();
             ctx.Check("auto.off-option-visible", visible, TownOptionId + " shown with the switch off", visible ? "shown" : "hidden");
+            CheckPortOptions(ctx, "auto.off-port-option-visible-", true);
             foreach (ScenarioStep step in TownFixture.LeaveTown())
             {
                 yield return step;
@@ -718,6 +719,7 @@ namespace AutoTraderSpeed.Scenarios
                 "menu '" + CurrentMenuId() + "', inventory " + ScreenFixture.IsInventoryOpen + ", report " + TradeReportScreen.IsOpen);
             visible = TownOptionVisible();
             ctx.Check("auto.on-option-hidden", !visible, TownOptionId + " hidden with the switch on", visible ? "shown" : "hidden");
+            CheckPortOptions(ctx, "auto.on-port-option-hidden-", false);
 
             GameMenu.SwitchToMenu("town");
             yield return ScenarioStep.Ticks(ScreenTicks);
@@ -739,6 +741,27 @@ namespace AutoTraderSpeed.Scenarios
             MenuContext menu;
             GameMenuOption option = FindOption(TownOptionId, out menu);
             return option != null && option.GetConditionsHold(Game.Current, menu);
+        }
+
+        // The live port options, asked from the town visit: their condition depends on the settlement, not on the open menu.
+        private static void CheckPortOptions(IScenarioContext ctx, string prefix, bool expected)
+        {
+            foreach (MenuOptionAnchor anchor in new[] { MenuOptionAnchors.Port, MenuOptionAnchors.NavalVirtualPort })
+            {
+                GameMenu gameMenu = Campaign.Current.GameMenuManager.GetGameMenu(anchor.MenuId);
+                GameMenuOption option = gameMenu == null || !gameMenu.IsReady ? null
+                    : gameMenu.MenuOptions.FirstOrDefault(o => o.IdString == anchor.OptionId);
+                if (option == null && anchor.MenuId != MenuOptionAnchors.Port.MenuId)
+                {
+                    ctx.Log("menu " + anchor.MenuId + " not built, skipped");
+                    continue;
+                }
+
+                bool shown = option != null && option.GetConditionsHold(Game.Current, Campaign.Current.CurrentMenuContext);
+                ctx.Check(prefix + anchor.MenuId, option != null && shown == expected,
+                    anchor.OptionId + (expected ? " shown" : " hidden"),
+                    option == null ? "option missing" : (shown ? "shown" : "hidden"));
+            }
         }
 
         // Runs the live "autotrader_town" option (else TradeBehavior directly) and waits for the trade screen.
