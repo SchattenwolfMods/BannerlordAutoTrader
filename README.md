@@ -7,7 +7,7 @@ AutoTraderSpeed (module id `AutoTraderSpeed`, display name "AutoTrader Speed") i
 Bannerlord that trades goods, food, equipment and animals for your party. The fork keeps that base and adds
 safer selling rules, a ranked buy order, mount handling that follows the game's speed rules, and War Sails
 cargo weight. It is MIT licensed like the original; the original author is credited in
-[LICENSE.txt](LICENSE.txt). Fork maintained by GitHub user `Else123`.
+[LICENSE.txt](LICENSE.txt). Fork maintained by GitHub user `SchattenwolfMods`.
 
 ## Requirements
 
