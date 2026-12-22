@@ -72,7 +72,7 @@ namespace AutoTrader
 
         public override void SyncData(IDataStore dataStore)
         {
-            string data = dataStore.IsSaving ? _reportHistory.Serialize() : null;
+            string data = dataStore.IsSaving ? _reportHistory.Serialize(AutoTraderHelpers.LogErrorText) : null;
             dataStore.SyncData(TradeReportsKey, ref data);
             if (dataStore.IsLoading)
             {
@@ -81,7 +81,7 @@ namespace AutoTrader
                 _pendingReport = new PendingTradeReport(_reportHistory, AutoTraderHelpers.PrintDebugMessage);
             }
 
-            string workshops = dataStore.IsSaving ? _autoTraderLogic.WorkshopLedger.Serialize() : null;
+            string workshops = dataStore.IsSaving ? _autoTraderLogic.WorkshopLedger.Serialize(AutoTraderHelpers.LogErrorText) : null;
             dataStore.SyncData(WorkshopsKey, ref workshops);
             if (dataStore.IsLoading)
             {

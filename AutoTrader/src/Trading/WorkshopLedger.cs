@@ -182,9 +182,9 @@ namespace AutoTrader.Trading
         /// <summary>
         /// The string for the savegame, never longer than <see cref="SaveStringLimit.MaxBytes"/>. When the ledger
         /// is too long, the towns visited longest ago are left out first, then the workshops evaluated longest ago.
-        /// The ledger in memory is not changed.
+        /// The ledger in memory is not changed. What was left out is reported to <paramref name="log"/> in one line.
         /// </summary>
-        public string Serialize()
+        public string Serialize(Action<string> log = null)
         {
             var workshops = new SortedDictionary<string, string>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, WorkshopState> entry in _workshops)
@@ -239,7 +239,16 @@ namespace AutoTrader.Trading
             {
                 result.Append(entry);
             }
-            return result.ToString();
+            string saved = result.ToString();
+            int droppedTowns = _towns.Count - towns.Count;
+            int droppedWorkshops = _workshops.Count - workshops.Count;
+            if (log != null && (droppedTowns > 0 || droppedWorkshops > 0))
+            {
+                log(string.Format(CultureInfo.InvariantCulture,
+                    "Workshop ledger: shortened to fit the save (dropped town visits={0}, workshops={1}; saved bytes={2})",
+                    droppedTowns, droppedWorkshops, SaveStringLimit.Bytes(saved)));
+            }
+            return saved;
         }
 
         // Removes the entries with the lowest day until the total fits; returns the new total.

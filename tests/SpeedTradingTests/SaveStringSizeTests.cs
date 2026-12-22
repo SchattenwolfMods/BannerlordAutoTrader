@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using AutoTrader.Report;
@@ -109,7 +110,7 @@ namespace SpeedTradingTests
             string data = History(report).Serialize();
 
             Assert.True(Bytes(data) <= Cap, "bytes: " + Bytes(data));
-            var messages = new System.Collections.Generic.List<string>();
+            var messages = new List<string>();
             Assert.Empty(TradeReportHistory.Deserialize(data, messages.Add).Reports);
             Assert.Empty(messages);
         }
@@ -135,6 +136,81 @@ namespace SpeedTradingTests
 
             Assert.Equal(5, loaded.Reports.Count);
             Assert.True(Bytes(loaded.Serialize()) <= Cap);
+        }
+
+        [Fact]
+        public void StoredHistoryBetweenTheCapAndTheGameLimit_LoadsCompletelyAndIsCappedOnTheNextSave()
+        {
+            // The upgrade case: written by 2.0.0, still loadable by the game, but over the new cap.
+            List<TradeRunReport> reports = Enumerable.Range(1, 5).Reverse().Select(day => Report(day, 10)).ToList();
+            string stored = TradeReportSerializer.Write(reports);
+            while (Bytes(stored) <= Cap)
+            {
+                reports[0].Lines.Add(Report(0, 1).Lines[0]);
+                stored = TradeReportSerializer.Write(reports);
+            }
+            Assert.InRange(Bytes(stored), 30001, 32763);
+            var messages = new List<string>();
+
+            TradeReportHistory loaded = TradeReportHistory.Deserialize(stored, messages.Add);
+
+            Assert.Empty(messages);
+            Assert.Equal(stored, TradeReportSerializer.Write(loaded.Reports));
+            string saved = loaded.Serialize(messages.Add);
+            Assert.True(Bytes(saved) <= Cap, "bytes: " + Bytes(saved));
+            Assert.Equal(TradeReportSerializer.Write(reports.Take(4).ToList()), saved);
+            Assert.Equal("Trade report history: shortened to fit the save (dropped reports=1, lines=0, nearby prices=0; saved bytes="
+                + Bytes(saved) + ")", Assert.Single(messages));
+        }
+
+        [Fact]
+        public void ShortenedNewestReport_LogsDroppedLinesAndNearbyPrices()
+        {
+            TradeReportHistory history = History(Report(1, 10), Report(2, 2000));
+            var messages = new List<string>();
+
+            string saved = history.Serialize(messages.Add);
+
+            int kept = TradeReportHistory.Deserialize(saved).Reports[0].Lines.Count;
+            Assert.Equal("Trade report history: shortened to fit the save (dropped reports=1, lines=" + (2000 - kept)
+                + ", nearby prices=6000; saved bytes=" + Bytes(saved) + ")", Assert.Single(messages));
+        }
+
+        [Fact]
+        public void HistoryThatCannotBeShrunk_LogsEverythingDropped()
+        {
+            TradeRunReport report = Report(1, 1);
+            report.Town = new string('x', 40000);
+            var messages = new List<string>();
+
+            string saved = History(report).Serialize(messages.Add);
+
+            Assert.Equal("Trade report history: shortened to fit the save (dropped reports=1, lines=0, nearby prices=0; saved bytes="
+                + Bytes(saved) + ")", Assert.Single(messages));
+        }
+
+        [Fact]
+        public void ShortenedLedger_LogsDroppedTownVisitsAndWorkshops()
+        {
+            var messages = new List<string>();
+
+            string saved = Ledger(100, 2000).Serialize(messages.Add);
+
+            int workshops = WorkshopLedger.Parse(saved).WorkshopCount;
+            Assert.Equal("Workshop ledger: shortened to fit the save (dropped town visits=100, workshops=" + (2000 - workshops)
+                + "; saved bytes=" + Bytes(saved) + ")", Assert.Single(messages));
+        }
+
+        [Fact]
+        public void NothingDropped_LogsNothing()
+        {
+            var messages = new List<string>();
+
+            History(Report(1, 8)).Serialize(messages.Add);
+            new TradeReportHistory().Serialize(messages.Add);
+            Ledger(60, 12).Serialize(messages.Add);
+
+            Assert.Empty(messages);
         }
 
         private static WorkshopLedger Ledger(int towns, int workshops)

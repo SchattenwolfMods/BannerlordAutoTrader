@@ -41,32 +41,60 @@ namespace AutoTrader.Report
         /// <summary>
         /// The string for the savegame, never longer than <see cref="SaveStringLimit.MaxBytes"/>. When the history
         /// is too long, the oldest reports are left out; a newest report that is too long on its own loses its
-        /// nearby prices and then lines from the end. The reports in memory are not changed.
+        /// nearby prices and then lines from the end. The reports in memory are not changed. What was left out is
+        /// reported to <paramref name="log"/> in one line.
         /// </summary>
-        public string Serialize()
+        public string Serialize(Action<string> log = null)
         {
             for (int count = _reports.Count; count > 0; count--)
             {
                 string data = TradeReportSerializer.Write(_reports.GetRange(0, count));
                 if (SaveStringLimit.Fits(data))
                 {
+                    if (count < _reports.Count)
+                    {
+                        NoteShortened(log, _reports.Count - count, 0, 0, data);
+                    }
                     return data;
                 }
             }
-            if (_reports.Count > 0)
+            if (_reports.Count == 0)
             {
-                string data = SerializeShortened(_reports[0]);
-                if (data != null)
-                {
-                    return data;
-                }
+                return TradeReportSerializer.Write(_reports);
             }
-            return TradeReportSerializer.Write(new TradeRunReport[0]);
+
+            TradeRunReport newest = _reports[0];
+            int keptLines;
+            string shortened = SerializeShortened(newest, out keptLines);
+            if (shortened == null)
+            {
+                string empty = TradeReportSerializer.Write(new TradeRunReport[0]);
+                NoteShortened(log, _reports.Count, 0, 0, empty);
+                return empty;
+            }
+            int nearby = 0;
+            foreach (ReportLine line in newest.Lines)
+            {
+                nearby += line.NearbyBest.Count;
+            }
+            NoteShortened(log, _reports.Count - 1, newest.Lines.Count - keptLines, nearby, shortened);
+            return shortened;
+        }
+
+        private static void NoteShortened(Action<string> log, int reports, int lines, int nearby, string saved)
+        {
+            if (log != null)
+            {
+                log(string.Format(CultureInfo.InvariantCulture,
+                    "Trade report history: shortened to fit the save (dropped reports={0}, lines={1}, nearby prices={2}; saved bytes={3})",
+                    reports, lines, nearby, SaveStringLimit.Bytes(saved)));
+            }
         }
 
         // The report without nearby prices and with as many of its first lines as fit; null when not even one fits.
-        private static string SerializeShortened(TradeRunReport report)
+        private static string SerializeShortened(TradeRunReport report, out int keptLines)
         {
+            keptLines = 0;
             var single = new[] { report };
             string best = null;
             int low = 1;
@@ -78,6 +106,7 @@ namespace AutoTrader.Report
                 if (SaveStringLimit.Fits(data))
                 {
                     best = data;
+                    keptLines = middle;
                     low = middle + 1;
                 }
                 else
