@@ -72,6 +72,15 @@ namespace AutoTrader.Report
         }
 
         /// <summary>
+        /// Whether the chat says that the player took the trade back: nothing was booked, no later run has started and
+        /// the run had sold, bought or stored something. A plain Done on a run that moved nothing stays silent.
+        /// </summary>
+        public static bool AnnouncesTakeBack(bool booked, bool currentRun, int soldUnits, int boughtUnits, int storedUnits)
+        {
+            return !booked && currentRun && (soldUnits > 0 || boughtUnits > 0 || storedUnits > 0);
+        }
+
+        /// <summary>
         /// What the report window lists: the history, with the run still staged in the open trade screen put in front
         /// (<paramref name="firstIsPending"/>). Left out when it has no lines or when the trade screen was reset since
         /// the run staged it: Done would discard it.

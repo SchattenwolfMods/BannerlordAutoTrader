@@ -294,6 +294,12 @@ namespace AutoTrader
             {
                 bool booked = PendingTradeReport.WasBooked(inventoryBooked, _logicConnector.GetDepositedUnits(), _logicConnector.WasTradeScreenReset());
                 ProofRunClosed(thisRunId, booked);
+                if (PendingTradeReport.AnnouncesTakeBack(booked, thisRunId == _runId, _unitsSold, _unitsBought, _storedUnits))
+                {
+                    string takenBack = new TextObject("{=AutoTrader_Msg_TakenBack}AutoTrader's trade was taken back.").ToString();
+                    AutoTraderHelpers.Proof("chat", ProofLines.Flatten(takenBack));
+                    AutoTraderHelpers.PrintMessage(takenBack, coveredByProofLog: true);
+                }
                 onTradeClosed?.Invoke(booked);
             };
 

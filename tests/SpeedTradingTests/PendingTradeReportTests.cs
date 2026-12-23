@@ -171,5 +171,34 @@ namespace SpeedTradingTests
             Assert.False(pending.Finish(token, true));
             Assert.Empty(history.Reports);
         }
+
+        [Theory]
+        [InlineData(false, true, 3, 0, 0, true)]
+        [InlineData(false, true, 0, 2, 0, true)]
+        [InlineData(false, true, 0, 0, 1, true)]
+        [InlineData(false, true, 0, 0, 0, false)]
+        [InlineData(true, true, 3, 2, 1, false)]
+        [InlineData(false, false, 3, 2, 1, false)]
+        public void TakenBackTrade_IsSaidOnlyForTheCurrentRunThatMovedGoods(bool booked, bool currentRun,
+            int sold, int bought, int stored, bool expected)
+        {
+            Assert.Equal(expected, PendingTradeReport.AnnouncesTakeBack(booked, currentRun, sold, bought, stored));
+        }
+
+        [Fact]
+        public void TradeScreenClose_SaysTheTradeWasTakenBack()
+        {
+            string dir = System.AppContext.BaseDirectory;
+            while (!System.IO.File.Exists(System.IO.Path.Combine(dir, "AutoTrader", "src", "AutoTraderLogic.cs")))
+            {
+                dir = System.IO.Path.GetDirectoryName(dir);
+            }
+            string source = System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "AutoTrader", "src", "AutoTraderLogic.cs"));
+            int start = source.IndexOf("Action<bool> tradeClosed", System.StringComparison.Ordinal);
+            string callback = source.Substring(start, source.IndexOf("// Set trading state", start, System.StringComparison.Ordinal) - start);
+
+            Assert.Contains("PendingTradeReport.AnnouncesTakeBack(booked, thisRunId == _runId, _unitsSold, _unitsBought, _storedUnits)", callback);
+            Assert.Contains("{=AutoTrader_Msg_TakenBack}AutoTrader's trade was taken back.", callback);
+        }
     }
 }

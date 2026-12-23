@@ -11,6 +11,7 @@
     <string id="AutoTrader_Msg_SoldToCoverWages" text="{WHAT} verkauft, um die Löhne zu decken (-{LOSS} Verlust)." />
     <string id="AutoTrader_Msg_SoldToCoverWagesNoLoss" text="{WHAT} verkauft, um die Löhne zu decken." />
     <string id="AutoTrader_Msg_RunFailed" text="Mylord! Unseren Händlern ist etwas Schreckliches zugestoßen: {ERROR} (Einzelheiten in AutoTrader.log)" />
+    <string id="AutoTrader_Msg_TakenBack" text="Der Handel des AutoTraders wurde zurückgenommen." />
     <string id="AutoTrader_Msg_NoFleet" text="Mylord! Eure Händler sind ratlos: Ihr habt verlangt, die Waren auf unsere Schiffe zu laden, aber wir haben keine Flotte! Ich habe angewiesen, sie auf unsere Karren zu laden, doch vielleicht solltet Ihr Eure Anweisungen überdenken." />
     <string id="AutoTrader_Msg_GrainReserve" text="Getreidevorrat: {UNITS} Getreide gekauft (jetzt {DAYS} Tage)." />
     <string id="AutoTrader_Msg_FoodStopgap" text="Hier gibt es kein Getreide: {WHAT} als Notbehelf gekauft (Getreidevorrat {DAYS} von {TARGET} Tagen)." />
