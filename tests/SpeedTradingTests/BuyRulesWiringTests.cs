@@ -71,6 +71,16 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void RefinableMaterials_LeaveOutTheLastIngot()
+        {
+            // IronIngot6 is no input of any refining formula, so it burns no charcoal.
+            string body = Between(Source("AutoTraderLogicConnector.Party.cs"), "int GetRefinableMaterialCount()", "GetPlayerItemRosterKeys()");
+
+            Assert.Contains("DefaultItems.IronIngot5", body);
+            Assert.DoesNotContain("DefaultItems.IronIngot6", body);
+        }
+
+        [Fact]
         public void UpgradeReserve_CoversOrdinaryHorses()
         {
             Assert.Contains("CountUpgradeDemand(DefaultItemCategories.Horse)", Source("AutoTraderLogicConnector.Party.cs"));

@@ -413,7 +413,7 @@ namespace AutoTrader
                 if (item == DefaultItems.IronOre
                     || item == DefaultItems.IronIngot1 || item == DefaultItems.IronIngot2
                     || item == DefaultItems.IronIngot3 || item == DefaultItems.IronIngot4
-                    || item == DefaultItems.IronIngot5 || item == DefaultItems.IronIngot6)
+                    || item == DefaultItems.IronIngot5)
                 {
                     count += e.Amount;
                 }

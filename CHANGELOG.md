@@ -10,6 +10,7 @@
 - Fixed: mounts kept back for troop upgrades now follow the troop you upgrade to, as the game does. Before, war mounts could be sold although an upgrade needed them, and kept although none did.
 - Fixed: ordinary horses that pending troop upgrades need are no longer sold as spare mounts, as far as the herd has room for them.
 - Fixed: charcoal you carry counts towards the hardwood target, so no extra wood is bought for it.
+- Fixed: the finest ingot, which is never refined further, no longer raises the hardwood target.
 - Fixed: the carrying capacity of pack animals includes your perks, so fewer pack animals are kept or bought for the same cargo.
 - Fixed: the automatic food restock leaves locked items on the market.
 - Locked food stacks are not counted as food on sale. If you lock grain only to protect it from being sold, no grain is restocked either, and stand-in food is bought instead.
