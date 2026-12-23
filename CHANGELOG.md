@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 - Storing goods in the warehouse no longer leaves the party with less food than the food days target.
+- Fixed: weapons and armour are no longer bought for resale when selling them is switched off, or above the tier the trader may sell. Such gear only piled up.
+- Fixed: mounts kept back for troop upgrades now follow the troop you upgrade to, as the game does. Before, war mounts could be sold although an upgrade needed them, and kept although none did.
+- Fixed: the carrying capacity of pack animals includes your perks, so fewer pack animals are kept or bought for the same cargo.
+- Fixed: the automatic food restock leaves locked items on the market.
+- Fixed: the "Minimalist (sell loot only)" preset no longer buys hardwood.
 - Food while waiting in a town: with "Restock food automatically" on, the party is checked every game hour and food is bought when it runs low (below 7 days with the default settings). Only the food reserve is bought, nothing is sold. If the market cannot supply you, one message says so.
 - New setting "Only prices you know" (on by default): other towns count only with the prices your party has heard as trade rumours, and the report shows how long each stays valid. Without a known price the item value applies and the report says so. Livestock never appears in rumours, so it is judged by its item value: none is bought for resale, and the herd is only filled when cheap. Switch it off for the previous behaviour.
 - Buttons keep their native proportions: the inventory report button is 64 high, the run arrows are larger and the three tabs have the left, centre and right shapes.
