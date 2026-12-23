@@ -373,8 +373,9 @@ namespace AutoTrader
                 AutoTraderHelpers.LogError("AutoTraderLogic.PerformAutoTrade", e);
                 // Without a screen nobody can Cancel a half-done run: take it back here (no-op once booked).
                 RunReverted = headless && _logicConnector.RevertHeadlessTrade();
-                string failure = new TextObject("{=AutoTrader_Msg_RunFailed}My Lord! Something terrible happened to our autotraders! The last we heard of them is:").ToString()
-                    + "\n" + e.ToString();
+                AutoTraderHelpers.LogErrorText(e.ToString());
+                string failure = new TextObject("{=AutoTrader_Msg_RunFailed}My Lord! Something terrible happened to our autotraders: {ERROR} (details in AutoTrader.log)")
+                    .SetTextVariable("ERROR", AutoTraderHelpers.TextSafe(RunChatLine.FailureDetail(e))).ToString();
                 AutoTraderHelpers.PrintMessage(RunChatLine.Aborted(failure, _fleetWarning, _logicConnector.QuestReadFailure));
             } finally
             {

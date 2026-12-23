@@ -1,3 +1,4 @@
+using System;
 using AutoTrader.Report;
 using Xunit;
 
@@ -6,6 +7,27 @@ namespace SpeedTradingTests
     /// <summary>T-0631: one run gives at most one chat line.</summary>
     public class RunChatLineTests
     {
+        [Fact]
+        public void FailureDetail_IsOneLineWithTypeAndMessageAndNoStackTrace()
+        {
+            Exception thrown;
+            try
+            {
+                throw new InvalidOperationException("first\r\nsecond");
+            }
+            catch (InvalidOperationException e)
+            {
+                thrown = e;
+            }
+
+            string detail = RunChatLine.FailureDetail(thrown);
+
+            Assert.StartsWith("InvalidOperationException: first", detail);
+            Assert.EndsWith("second", detail);
+            Assert.DoesNotContain("\n", detail);
+            Assert.DoesNotContain("\r", detail);
+        }
+
         private static RunChatParts Parts()
         {
             var parts = new RunChatParts

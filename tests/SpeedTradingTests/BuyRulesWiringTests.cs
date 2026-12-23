@@ -81,6 +81,16 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void FailedRun_PutsOneLineInChatAndTheStackTraceInTheLog()
+        {
+            string body = Between(Source("AutoTraderLogic.cs"), "catch ( Exception e)", "private TradeRunReport CloseReport(");
+
+            Assert.Contains("AutoTraderHelpers.LogErrorText(e.ToString())", body);
+            Assert.Contains("RunChatLine.FailureDetail(e)", body);
+            Assert.DoesNotContain("+ e.ToString()", body);
+        }
+
+        [Fact]
         public void UpgradeReserve_CoversOrdinaryHorses()
         {
             Assert.Contains("CountUpgradeDemand(DefaultItemCategories.Horse)", Source("AutoTraderLogicConnector.Party.cs"));
