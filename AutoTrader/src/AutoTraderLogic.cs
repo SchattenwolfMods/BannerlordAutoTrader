@@ -949,6 +949,7 @@ namespace AutoTrader
             _sellLivestockBudget = 0;
             _buyLivestockBudget = 0;
 
+            int regularReserve = AutoTraderConfig.ReserveUpgradeMountsValue ? _logicConnector.GetRegularMountUpgradeReserve() : 0;
             int warReserve = AutoTraderConfig.ReserveUpgradeMountsValue ? _logicConnector.GetWarMountUpgradeReserve() : 0;
             int nobleReserve = AutoTraderConfig.ReserveUpgradeMountsValue ? _logicConnector.GetNobleMountUpgradeReserve() : 0;
 
@@ -964,12 +965,13 @@ namespace AutoTrader
                 nobleReserve,
                 _logicConnector.GetCurrentWeight(),
                 _logicConnector.GetInventoryCapacity(),
-                _logicConnector.GetPackAnimalCapacity());
+                _logicConnector.GetPackAnimalCapacity(),
+                regularReserve);
 
             AutoTraderHelpers.PrintDebugMessage(" - [mount] snapshot members=" + snapshot.MemberCount + " foot=" + snapshot.FootTroopCount
                 + " reg=" + snapshot.RegularMounts + " war=" + snapshot.WarMounts + " noble=" + snapshot.NobleMounts
                 + " pack=" + snapshot.PackAnimals + " livestock=" + snapshot.Livestock
-                + " reserves w/n=" + warReserve + "/" + nobleReserve);
+                + " reserves r/w/n=" + regularReserve + "/" + warReserve + "/" + nobleReserve);
 
             // "Sell all (junk)" sells every livestock animal in the same run's sell pass (SellGate), so
             // buying any would only pay the spread twice.

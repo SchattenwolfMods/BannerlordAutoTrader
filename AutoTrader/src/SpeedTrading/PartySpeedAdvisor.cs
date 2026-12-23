@@ -107,13 +107,15 @@ namespace AutoTrader.SpeedTrading
             int buyPack = PackAnimalsToBuy(in p);
             int herdRoom = Math.Max(0, p.MemberCount - p.PackAnimals - buyPack - p.Livestock);
             int keepSpare = Math.Min(TradeBuffer.Band(target, _bufferPercent), herdRoom);
-            int surplus = Math.Max(0, ridable - target - keepSpare);
-            int keptSpare = Math.Min(keepSpare, Math.Max(0, ridable - target));
+            // Ordinary horses pending upgrades consume are held on top of that band, only as far as the herd
+            // room reaches. They come off the surplus itself, so war and noble mounts are not sold in their place.
+            int held = Math.Min(Math.Min(p.RegularUpgradeReserve, p.RegularMounts), herdRoom - keepSpare);
+            int surplus = Math.Max(0, ridable - target - keepSpare - held);
 
             // Only the spare mounts beyond the herd room push the herd over the party size and cost speed; the rest of
             // the surplus is a band beyond the buffer that may wait for a better price (T-0696, MountPricing).
             int sellForced = Math.Min(surplus, Math.Max(0, ridable - target - herdRoom));
-            int sellRegular = Math.Min(p.RegularMounts, surplus);
+            int sellRegular = Math.Min(p.RegularMounts - held, surplus);
             int rest = surplus - sellRegular;
 
             int sellWar = Math.Min(Math.Max(0, p.WarMounts - p.WarUpgradeReserve), rest);
@@ -125,6 +127,12 @@ namespace AutoTrader.SpeedTrading
                 sellNoble = Math.Min(Math.Max(0, p.NobleMounts - p.NobleUpgradeReserve), rest);
                 rest -= sellNoble;
             }
+
+            // Mounts that stay (war or noble reserve, noble mounts) may fill the herd room by themselves;
+            // then held horses go after all, so holding them never slows the party.
+            int released = Math.Min(held, Math.Max(0, ridable - target - herdRoom - sellRegular - sellWar - sellNoble));
+            sellRegular += released;
+            int keptSpare = Math.Min(keepSpare + held - released, Math.Max(0, ridable - target));
 
             // Pack animals and livestock both add to the herd penalty, which starts once the herd
             // exceeds the party size. Shed the excess, livestock first: livestock provides no cargo

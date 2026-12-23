@@ -291,7 +291,7 @@ namespace AutoTrader
         public Dropdown<string> MountManagement { get; set; } = Choice(MountModes, 1);
 
         [SettingPropertyBool("{=AutoTrader_Mcm_ReserveUpgradeMounts_Name}Reserve mounts for troop upgrades", Order = 1, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_ReserveUpgradeMounts_Hint}Keep war/noble mounts that pending troop upgrades need.")]
+            HintText = "{=AutoTrader_Mcm_ReserveUpgradeMounts_Hint}Keep the horses, war horses and noble horses that pending troop upgrades need.")]
         [SettingPropertyGroup(AnimalsGroup, GroupOrder = 4)]
         public bool ReserveUpgradeMounts { get; set; } = true;
 

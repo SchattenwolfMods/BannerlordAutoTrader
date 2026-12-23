@@ -129,7 +129,7 @@
     <string id="AutoTrader_Mcm_MountManagement_Name" text="Reittierverwaltung" />
     <string id="AutoTrader_Mcm_MountManagement_Hint" text="Behält ein Ersatz-Reittier pro Fußsoldat (der Geschwindigkeitsbonus für berittene Fußtruppen an Land) und verkauft den Rest. Beachtet keine Schiffe: Auf See sind Reittiere nur Ladegewicht. Aus: kein Handel mit Reittieren für die Geschwindigkeit (der Verkauf folgt dann „Pferde verkaufen“); Packtiere und Vieh behalten ihre eigenen Einstellungen weiter unten." />
     <string id="AutoTrader_Mcm_ReserveUpgradeMounts_Name" text="Reittiere für Truppenaufstiege reservieren" />
-    <string id="AutoTrader_Mcm_ReserveUpgradeMounts_Hint" text="Schlacht- und Edelrösser behalten, die anstehende Truppenaufstiege benötigen." />
+    <string id="AutoTrader_Mcm_ReserveUpgradeMounts_Hint" text="Pferde, Schlacht- und Edelrösser behalten, die anstehende Truppenaufstiege benötigen." />
     <string id="AutoTrader_Mcm_KeepMountsAboveValue_Name" text="Reittiere behalten ab Wert" />
     <string id="AutoTrader_Mcm_KeepMountsAboveValue_Hint" text="Reittiere ab diesem Preis werden nie verkauft - schützt einzigartige und benannte Tiere. 0 schaltet es aus." />
     <string id="AutoTrader_Mcm_SellNobleMounts_Name" text="Überzählige Edelrösser verkaufen" />

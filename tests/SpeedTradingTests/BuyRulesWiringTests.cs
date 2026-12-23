@@ -61,6 +61,13 @@ namespace SpeedTradingTests
             Assert.Contains("target.UpgradeRequiresItemFromCategory == category", body);
         }
 
+        [Fact]
+        public void UpgradeReserve_CoversOrdinaryHorses()
+        {
+            Assert.Contains("CountUpgradeDemand(DefaultItemCategories.Horse)", Source("AutoTraderLogicConnector.Party.cs"));
+            Assert.Contains("_logicConnector.GetRegularMountUpgradeReserve()", Source("AutoTraderLogic.cs"));
+        }
+
         [Theory]
         [InlineData("DefaultPerks.Scouting.BeastWhisperer")]
         [InlineData("DefaultPerks.Riding.DeeperSacks")]

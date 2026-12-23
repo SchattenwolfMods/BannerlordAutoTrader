@@ -28,6 +28,9 @@ namespace AutoTrader.SpeedTrading
         /// <summary>Livestock (cattle/sheep): not ridable, count toward the herd penalty.</summary>
         public readonly int Livestock;
 
+        /// <summary>Ordinary riding horses to keep aside for pending troop upgrades.</summary>
+        public readonly int RegularUpgradeReserve;
+
         /// <summary>War mounts to keep aside for pending troop upgrades.</summary>
         public readonly int WarUpgradeReserve;
 
@@ -53,7 +56,8 @@ namespace AutoTrader.SpeedTrading
             int regularMounts, int warMounts, int nobleMounts, int packAnimals, int livestock,
             int warUpgradeReserve, int nobleUpgradeReserve,
             float inventoryWeight, float inventoryCapacity,
-            float capacityPerPackAnimal = BasePackAnimalCapacity)
+            float capacityPerPackAnimal = BasePackAnimalCapacity,
+            int regularUpgradeReserve = 0)
         {
             CapacityPerPackAnimal = capacityPerPackAnimal > 0f ? capacityPerPackAnimal : BasePackAnimalCapacity;
             MemberCount = memberCount;
@@ -63,6 +67,7 @@ namespace AutoTrader.SpeedTrading
             NobleMounts = nobleMounts;
             PackAnimals = packAnimals;
             Livestock = livestock;
+            RegularUpgradeReserve = regularUpgradeReserve;
             WarUpgradeReserve = warUpgradeReserve;
             NobleUpgradeReserve = nobleUpgradeReserve;
             InventoryWeight = inventoryWeight;

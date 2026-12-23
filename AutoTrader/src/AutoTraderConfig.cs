@@ -80,7 +80,7 @@
 
         // Speed-aware mount trading: trade mounts so party speed stays optimal.
         public static bool SpeedAwareMountsValue { get; set; } = true;
-        // Keep war/noble mounts needed for pending troop upgrades instead of selling them.
+        // Keep the riding, war and noble horses needed for pending troop upgrades instead of selling them.
         public static bool ReserveUpgradeMountsValue { get; set; } = true;
         // Allow selling surplus noble mounts (off by default: noble mounts are the most valuable).
         public static bool SellNobleMountsValue { get; set; } = false;

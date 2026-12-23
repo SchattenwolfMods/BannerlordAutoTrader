@@ -269,6 +269,11 @@ namespace AutoTrader
             return CountUpgradeDemand(DefaultItemCategories.NobleHorse);
         }
 
+        public int GetRegularMountUpgradeReserve()
+        {
+            return CountUpgradeDemand(DefaultItemCategories.Horse);
+        }
+
         /// <summary>
         /// The best weapon or armour tier the player and their companions are actually wearing.
         /// Used to decide what counts as loot: gear below this is surplus, gear at or above it

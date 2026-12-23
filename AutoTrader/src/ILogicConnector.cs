@@ -45,6 +45,7 @@ namespace AutoTrader
         int GetNumWarMounts();
         int GetNumNobleMounts();
         int GetNumPackAnimals();
+        int GetRegularMountUpgradeReserve();
         int GetWarMountUpgradeReserve();
         int GetNobleMountUpgradeReserve();
         bool IsWarMount();

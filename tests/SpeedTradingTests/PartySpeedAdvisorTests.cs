@@ -10,10 +10,60 @@ namespace SpeedTradingTests
             int members, int foot,
             int regular = 0, int war = 0, int noble = 0, int pack = 0, int livestock = 0,
             int warReserve = 0, int nobleReserve = 0,
-            float weight = 0f, float capacity = 100000f)
+            float weight = 0f, float capacity = 100000f, int horseReserve = 0)
         {
             return new PartySnapshot(members, foot, regular, war, noble, pack, livestock,
-                warReserve, nobleReserve, weight, capacity);
+                warReserve, nobleReserve, weight, capacity, regularUpgradeReserve: horseReserve);
+        }
+
+        [Fact]
+        public void UpgradeHorses_AreKeptOnTopOfTheSpeedTarget()
+        {
+            var plan = new PartySpeedAdvisor().Recommend(Snapshot(members: 100, foot: 50, regular: 80,
+                horseReserve: 10));
+
+            Assert.Equal(20, plan.SellRegular);
+        }
+
+        [Fact]
+        public void UpgradeHorses_DoNotPushTheSaleIntoWarMounts()
+        {
+            var plan = new PartySpeedAdvisor().Recommend(Snapshot(members: 100, foot: 10, regular: 5, war: 40,
+                horseReserve: 5));
+
+            Assert.Equal(0, plan.SellRegular);
+            Assert.Equal(30, plan.SellWar);
+        }
+
+        [Fact]
+        public void UpgradeHorses_AreHeldOnlyAsFarAsTheHerdRoomReaches()
+        {
+            // 95 pack animals leave room for five spare horses; holding more would slow the party.
+            var plan = new PartySpeedAdvisor().Recommend(Snapshot(members: 100, foot: 10, regular: 30, pack: 95,
+                horseReserve: 10));
+
+            Assert.Equal(15, plan.SellRegular);
+            Assert.Equal(15, plan.SellForced);
+        }
+
+        [Fact]
+        public void UpgradeHorses_GoWhenMountsThatStayAlreadyFillTheHerdRoom()
+        {
+            // Noble mounts are not sold here, so five of the held horses would put the herd over the party size.
+            var plan = new PartySpeedAdvisor().Recommend(Snapshot(members: 20, foot: 0, regular: 10, noble: 15,
+                horseReserve: 10));
+
+            Assert.Equal(5, plan.SellRegular);
+        }
+
+        [Fact]
+        public void UpgradeHorses_CountAsHerdForTheLivestockPurchase()
+        {
+            var advisor = new PartySpeedAdvisor(buyLivestock: true);
+            var without = advisor.Recommend(Snapshot(members: 100, foot: 50, regular: 80));
+            var with = advisor.Recommend(Snapshot(members: 100, foot: 50, regular: 80, horseReserve: 10));
+
+            Assert.Equal(without.BuyLivestock - 10, with.BuyLivestock);
         }
 
         [Fact]
