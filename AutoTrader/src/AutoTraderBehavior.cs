@@ -436,6 +436,7 @@ namespace AutoTrader
         public void AddMenuOptions(CampaignGameStarter campaignGameStarter)
         {
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Town, this.AutoTradeGoodsCondition);
+            AddReportOption(campaignGameStarter, MenuOptionAnchors.TownReport);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Village, this.AutoTradeGoodsVillageCondition);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.NavalVirtualPort, this.AutoTradePortCondition);
             AddMenuOption(campaignGameStarter, MenuOptionAnchors.Port, this.AutoTradePortCondition);
@@ -456,6 +457,35 @@ namespace AutoTrader
             campaignGameStarter.AddGameMenuOption(anchor.MenuId, anchor.OptionId, new TextObject("{=AutoTrader_Menu_TradeOption}Automatically trade wares", null).ToString(),
                 condition, new GameMenuOption.OnConsequenceDelegate(this.AutoTradeGoodsConsequence), false, index, false);
             LogMenuOption(menu, anchor);
+        }
+
+        // Runs without a trade screen (town entry, waiting restocks) leave no trade screen button to open their report with.
+        private void AddReportOption(CampaignGameStarter campaignGameStarter, MenuOptionAnchor anchor)
+        {
+            GameMenu menu = Campaign.Current.GameMenuManager.GetGameMenu(anchor.MenuId);
+            if (menu == null || !menu.IsReady)
+            {
+                return;
+            }
+
+            int index = MenuPlacement.IndexAfter(menu.MenuOptions.Select(option => option.IdString), anchor.AnchorOptionId, anchor.FallbackBeforeOptionId);
+            campaignGameStarter.AddGameMenuOption(anchor.MenuId, anchor.OptionId, new TextObject(ReportTexts.OpenButton, null).ToString(),
+                new GameMenuOption.OnConditionDelegate(this.TradeReportCondition),
+                new GameMenuOption.OnConsequenceDelegate(this.TradeReportConsequence), false, index, false);
+        }
+
+        private bool TradeReportCondition(MenuCallbackArgs args)
+        {
+            args.optionLeaveType = GameMenuOption.LeaveType.Manage;
+            return _reportHistory.Reports.Count > 0;
+        }
+
+        private void TradeReportConsequence(MenuCallbackArgs args)
+        {
+            AutoTraderHelpers.Proof("ui", "click menu option trade report");
+            bool firstIsPending;
+            IReadOnlyList<TradeRunReport> shown = ReportsForDisplay(out firstIsPending);
+            AutoTrader.UI.TradeReportScreen.Open(shown, firstIsPending);
         }
 
         private static void LogMenuOption(GameMenu menu, MenuOptionAnchor anchor)

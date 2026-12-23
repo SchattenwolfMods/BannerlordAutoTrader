@@ -31,5 +31,14 @@ namespace SpeedTradingTests
                 new[] { MenuOptionAnchors.Town, MenuOptionAnchors.Village, MenuOptionAnchors.NavalVirtualPort, MenuOptionAnchors.Port },
                 MenuOptionAnchors.All);
         }
+
+        [Fact]
+        public void TownReport_SitsBehindTheTownTradeOption_AndIsNoTradeOption()
+        {
+            Assert.Equal(MenuOptionAnchors.Town.MenuId, MenuOptionAnchors.TownReport.MenuId);
+            Assert.Equal(MenuOptionAnchors.Town.OptionId, MenuOptionAnchors.TownReport.AnchorOptionId);
+            Assert.Equal("autotrader_town_report", MenuOptionAnchors.TownReport.OptionId);
+            Assert.DoesNotContain(MenuOptionAnchors.TownReport, MenuOptionAnchors.All);
+        }
     }
 }

@@ -66,7 +66,8 @@ Each item links to its spec, which has the details and the acceptance results.
 - **Trade report on demand**: after "Automatically trade wares" at most one chat line sums up the run (net trade result without animal
   purchases, gold invested in animals shown separately in the line and in the report summary); the full report
   (bought, sold, kept, with reasons) opens with the "Trade report" button of the trade screen, in any town or
-  village trade screen, so the town menu keeps one entry. While the run's own trade screen is still open, the
+  village trade screen, and with the "Trade report" entry of the town menu once there is a report (runs on town
+  entry or while waiting open no trade screen). While the run's own trade screen is still open, the
   report already lists that run with a note that it is applied with Done (Cancel discards it). MCM group "Trade report" can open it after each run
   (off by default). [SPEC-REPORT-ON-DEMAND](docs/SPEC-REPORT-ON-DEMAND.md), [SPEC-TRADE-REPORT-UI](docs/SPEC-TRADE-REPORT-UI.md).
 - **Cash floor first**: each run works out a cash floor C = wages for the "Keep wages" days plus the cost of the

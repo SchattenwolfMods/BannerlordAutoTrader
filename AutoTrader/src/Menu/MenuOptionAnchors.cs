@@ -31,6 +31,9 @@ namespace AutoTrader.Menu
         public static MenuOptionAnchor NavalVirtualPort { get; } = new MenuOptionAnchor("naval_storyline_virtualport", "autotrade_naval_campaign", "trade", "port_leave");
         public static MenuOptionAnchor Port { get; } = new MenuOptionAnchor("port_menu", "autotrade_port", "trade", "sail_option");
 
+        /// <summary>The town menu entry that opens the trade report; no trade option, so not part of <see cref="All"/>.</summary>
+        public static MenuOptionAnchor TownReport { get; } = new MenuOptionAnchor("town", "autotrader_town_report", "autotrader_town", "town_leave");
+
         public static IReadOnlyList<MenuOptionAnchor> All { get; } = new[] { Town, Village, NavalVirtualPort, Port };
     }
 }

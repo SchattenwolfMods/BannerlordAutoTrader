@@ -313,7 +313,7 @@ namespace AutoTrader
                     aborted = true;
                     if (!_restockOnly)
                     {
-                        PrintRunLine(0, null);
+                        PrintRunLine(0, null, null);
                     }
                     return CloseReport(initialGold, startAvailableGold, aborted);
                 }
@@ -371,7 +371,7 @@ namespace AutoTrader
                 // A waiting run that bought nothing stays quiet: TradeBehavior reports a shortage once per visit.
                 if (!_restockOnly || _unitsBought > 0)
                 {
-                    PrintRunLine(_availablePlayerGold - startAvailableGold, new[] { _releaseNote, foodNote, heldNote, questNote });
+                    PrintRunLine(_availablePlayerGold - startAvailableGold, new[] { _releaseNote, foodNote, heldNote, questNote }, questNote);
                 }
             } catch ( Exception e)
             {
@@ -1493,7 +1493,7 @@ namespace AutoTrader
 
         // The run's one chat line (RunChatLine): the trade result without animal purchases, the investment, and only
         // where the trade report cannot show them, the notes of the run.
-        private void PrintRunLine(int netGold, string[] notes)
+        private void PrintRunLine(int netGold, string[] notes, string questNote)
         {
             System.Globalization.CultureInfo culture = GameCulture();
             long invested = _runBreakdown.Invested;
@@ -1527,6 +1527,14 @@ namespace AutoTrader
             if (notes != null)
             {
                 parts.Details.AddRange(notes);
+            }
+            // No trade screen means nothing led the player to the report: what costs or withholds goods is said here,
+            // and the hint points to the town menu (runs without a screen happen only in towns).
+            if (!TradeScreenOpened)
+            {
+                parts.KeptInChat.Add(_releaseNote);
+                parts.KeptInChat.Add(questNote);
+                parts.Hint = new TextObject(ReportTexts.ChatSuffixTown).ToString();
             }
             parts.Warnings.Add(_fleetWarning);
             parts.Warnings.Add(_logicConnector.QuestReadFailure);

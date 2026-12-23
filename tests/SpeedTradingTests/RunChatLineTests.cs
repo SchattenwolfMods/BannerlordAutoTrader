@@ -28,6 +28,36 @@ namespace SpeedTradingTests
             Assert.DoesNotContain("\r", detail);
         }
 
+        [Fact]
+        public void KeptInChat_IsSaidBesideTheHint_AndNeverTwice()
+        {
+            var parts = Parts();
+            parts.KeptInChat.Add("QUEST");
+
+            Assert.Equal("SUMMARY INVESTED STORED QUEST HINT", RunChatLine.Compose(true, true, parts));
+            Assert.Equal("SUMMARY INVESTED STORED HELD QUEST", RunChatLine.Compose(true, false, parts));
+            Assert.Equal("NOTHING STORED HELD QUEST", RunChatLine.Compose(false, true, parts));
+        }
+
+        [Fact]
+        public void RunWithoutTradeScreen_KeepsReleaseAndQuestNotes_AndPointsToTheTownMenu()
+        {
+            string dir = System.AppContext.BaseDirectory;
+            while (!System.IO.File.Exists(System.IO.Path.Combine(dir, "AutoTrader", "src", "AutoTraderLogic.cs")))
+            {
+                dir = System.IO.Path.GetDirectoryName(dir);
+            }
+            string source = System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "AutoTrader", "src", "AutoTraderLogic.cs"));
+            string behavior = System.IO.File.ReadAllText(System.IO.Path.Combine(dir, "AutoTrader", "src", "AutoTraderBehavior.cs"));
+
+            Assert.Contains("if (!TradeScreenOpened)", source);
+            Assert.Contains("parts.KeptInChat.Add(_releaseNote);", source);
+            Assert.Contains("parts.KeptInChat.Add(questNote);", source);
+            Assert.Contains("parts.Hint = new TextObject(ReportTexts.ChatSuffixTown).ToString();", source);
+            Assert.Contains("MenuOptionAnchors.TownReport", behavior);
+            Assert.Contains("_reportHistory.Reports.Count > 0", behavior);
+        }
+
         private static RunChatParts Parts()
         {
             var parts = new RunChatParts

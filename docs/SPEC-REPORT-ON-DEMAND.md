@@ -13,6 +13,8 @@ needs: one entry per menu is enough, the report is a look-up, not a notification
 
 1. **Menus**: town, village, port and naval story port menus get only "Automatically trade wares". The option
    `<id>_report` and its condition and consequence are gone.
+   Changed for the town menu (2026-12-23): runs without a trade screen (town entry, waiting restocks) left no way to
+   the report, so the town menu has "Trade report" again (`autotrader_town_report`), shown only once there is a report.
 2. **No auto-open by default**: the MCM switch stays ("Show the trade report after each run", group "Trade report")
    but defaults to off.
 3. **Migration of saved MCM values** (adopted per standing approval): the property `ShowTradeReport` was renamed to
@@ -68,6 +70,8 @@ needs: one entry per menu is enough, the report is a look-up, not a notification
    (`WasTradeScreenReset`, the same state that makes Done discard it) is left out of the list (`PendingTradeReport.Display`).
 6. **Chat line** after a run ends with "Details: Trade report button in the trade screen." (`AutoTrader_Report_ChatSuffix`, same key, new
    wording, DE changed too); the old text pointed to the removed menu option.
+   A run without a trade screen says "Details: 'Trade report' in the town menu." (`AutoTrader_Report_ChatSuffixTown`)
+   instead and keeps the forced-sale and quest-keep notes in the line.
 7. **Welcome line removed** (V3): `AutoTrader_Msg_Welcome` and its DE string are gone; the version mismatch, debug and error
    lines stay.
 8. When the auto-trade runs does not change.
@@ -80,7 +84,7 @@ Caravan dialog runs never opened the window and still do not. The button exists 
 
 | AC | Criterion | Evidence |
 |---|---|---|
-| AC1 | The four menus hold only the trade option | code: `AutoTraderBehavior.AddMenuOption`; rig `menu.report-option-absent`, `menu.one-option-<menu id>` (exactly one `autotrader` option per built menu), screenshot `town-menu-after` (taken 180 ticks after entering, past the fade-in) `[RIG]` |
+| AC1 | The four menus hold only the trade option (town: plus the report entry, decision 1) | code: `AutoTraderBehavior.AddMenuOption`; rig `menu.report-option-present`, `menu.one-option-<menu id>` (exactly one `autotrader` option per built menu), screenshot `town-menu-after` (taken 180 ticks after entering, past the fade-in) `[RIG]` |
 | AC2 | Default of the switch is off, saved `ShowTradeReport: true` is ignored, other values stay | decompile evidence above; rig `setup.default-off` checks the default only. Feeding MCM's converter a JSON with the old key was not done: its format classes need MCM's service container and file system provider, and the only other route reads the player's `Configs` folder, which is off limits |
 | AC3 | The button exists in the trade screen, overlaps nothing, opens the report on top | rig in a plain trade screen with a mount and an overweight party: `button.widget-present` (widget in the inventory layer's tree, visible), `button.trade-mode`, `button.text`, `button.neighbours-visible` (swap button and a capacity warning shown), `button.no-overlap`, `button.widget-click` (`ButtonWidget.HandleClick` of the real widget), `empty.opened`, `button.double-open`; screenshot `trade-screen-button` `[RIG]` |
 | AC4 | X/Done and Esc close it and the trade screen works again | rig `empty.closed`, `empty.time-restored`, `empty.trade-screen-active` (Esc is not simulated: a human check) `[RIG]` |

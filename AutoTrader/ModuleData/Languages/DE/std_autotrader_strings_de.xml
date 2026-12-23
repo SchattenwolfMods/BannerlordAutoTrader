@@ -209,7 +209,8 @@
     <string id="AutoTrader_Mcm_OnlyKnownPrices_Hint" text="Preise nur nach den Handelsgerüchten des Spiels und dem Markt beurteilen, auf dem Ihr steht; sonst zählt der Warenwert. Vieh kommt in Gerüchten nie vor und zählt daher nach Warenwert: Es wird nicht zum Weiterverkauf gekauft, und die Herde nur günstig aufgefüllt. Aus: Der Händler liest die aktuellen Preise aller Städte." />
     <string id="AutoTrader_Report_OpenButton" text="Handelsbericht" />
     <string id="AutoTrader_Mcm_ShowTradeReport_Name" text="Handelsbericht nach jedem Durchlauf zeigen" />
-    <string id="AutoTrader_Mcm_ShowTradeReport_Hint" text="Öffnet den Handelsbericht, wenn „Waren automatisch handeln“ fertig ist. Aus: nur die Chatzeile; den Bericht öffnet Ihr mit der Schaltfläche „Handelsbericht“ im Handelsfenster." />
+    <string id="AutoTrader_Report_ChatSuffixTown" text="Details: „Handelsbericht“ im Stadtmenü." />
+    <string id="AutoTrader_Mcm_ShowTradeReport_Hint" text="Öffnet den Handelsbericht, wenn „Waren automatisch handeln“ fertig ist. Aus: nur die Chatzeile; den Bericht öffnet Ihr mit der Schaltfläche „Handelsbericht“ im Handelsfenster oder über „Handelsbericht“ im Stadtmenü." />
     <string id="AutoTrader_Report_ChatSuffix" text="Details: Schaltfläche „Handelsbericht“ im Handelsfenster." />
     <string id="AutoTrader_Report_Pending" text="Wird übernommen, wenn Ihr im Handelsfenster auf „Fertig“ drückt. „Abbrechen“ dort verwirft ihn." />
     <string id="AutoTrader_Msg_ReportFailed" text="Der Handelsbericht konnte nicht geöffnet werden." />

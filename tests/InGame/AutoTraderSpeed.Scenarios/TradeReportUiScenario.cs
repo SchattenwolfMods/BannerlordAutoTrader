@@ -48,7 +48,7 @@ namespace AutoTraderSpeed.Scenarios
     public sealed partial class TradeReportUiScenario : IScenario
     {
         private const string TownOptionId = "autotrader_town";
-        private const string ReportOptionId = "autotrader_town_report"; // the menu option of earlier versions, now gone
+        private const string ReportOptionId = "autotrader_town_report"; // shown once there is a report
         private const string ButtonCommand = "ExecuteAtOpenTradeReport";
         private const string ButtonTextProperty = "AtReportButtonText";
         private const string InventoryLayerName = "InventoryScreen";
@@ -223,10 +223,10 @@ namespace AutoTraderSpeed.Scenarios
                 GameMenuOption tradeOption = FindOption(TownOptionId, out menu);
                 ctx.Check("menu.option-present", tradeOption != null, TownOptionId + " in menu '" + CurrentMenuId() + "'",
                     tradeOption != null ? "ok" : "missing");
-                // ---- 1. the town menu holds only the trade option ----
+                // ---- 1. the town menu holds the trade option and the report entry ----
                 GameMenuOption reportOption = FindOption(ReportOptionId, out menu);
-                ctx.Check("menu.report-option-absent", reportOption == null, ReportOptionId + " not in menu '" + CurrentMenuId() + "'",
-                    reportOption == null ? "absent" : "present");
+                ctx.Check("menu.report-option-present", reportOption != null, ReportOptionId + " in menu '" + CurrentMenuId() + "'",
+                    reportOption != null ? "present" : "missing");
                 CheckOneAutoTraderOptionPerMenu(ctx);
                 // The menu fades in; a shot right after entering was cut off mid-animation (rig job 20261215-131031-a6d2).
                 yield return ScenarioStep.Ticks(MenuFadeTicks);
@@ -1470,9 +1470,10 @@ namespace AutoTraderSpeed.Scenarios
 
                 // The mod's option ids start with "autotrade" (autotrader_town, autotrade_port, ...).
                 List<string> own = gameMenu.MenuOptions.Select(o => o.IdString)
-                    .Where(id => id != null && id.StartsWith("autotrade", StringComparison.OrdinalIgnoreCase)).ToList();
+                    .Where(id => id != null && id.StartsWith("autotrade", StringComparison.OrdinalIgnoreCase)
+                        && id != MenuOptionAnchors.TownReport.OptionId).ToList();
                 ctx.Check("menu.one-option-" + anchor.MenuId, own.Count == 1 && own[0] == anchor.OptionId,
-                    "menu '" + anchor.MenuId + "' holds exactly one 'autotrade*' option, " + anchor.OptionId,
+                    "menu '" + anchor.MenuId + "' holds exactly one 'autotrade*' trade option, " + anchor.OptionId,
                     own.Count + ": " + string.Join(", ", own));
             }
         }

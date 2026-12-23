@@ -28,6 +28,9 @@ namespace AutoTrader.Report
         /// <summary>What the trade report window shows (released, food, held, quest goods).</summary>
         public List<string> Details { get; } = new List<string>();
 
+        /// <summary>Details that stay in the line although the window holds them: nothing led the player to the window.</summary>
+        public List<string> KeptInChat { get; } = new List<string>();
+
         /// <summary>What the window does not show (no fleet, quests unreadable).</summary>
         public List<string> Warnings { get; } = new List<string>();
     }
@@ -50,6 +53,10 @@ namespace AutoTrader.Report
                 if (!windowHasDetails)
                 {
                     parts.Details.ForEach(d => Add(line, d));
+                }
+                if (windowHasDetails)
+                {
+                    parts.KeptInChat.ForEach(d => Add(line, d));
                 }
                 parts.Warnings.ForEach(w => Add(line, w));
                 if (windowHasDetails)
