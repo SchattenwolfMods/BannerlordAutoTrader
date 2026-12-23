@@ -171,6 +171,8 @@ namespace AutoTrader
         // (fail-closed). A real use of 0 is not a failure.
         private bool _foodUseUnknown;
         private bool _grainOnSale;
+        // Waiting run, after its grain pass: grain still short cannot be bought, so it counts as not on sale.
+        private bool _grainPassDone;
         private FoodRunLog _foodLog = new FoodRunLog();
 
         // Proof log (docs/SPEC-GRAIN-RESERVE.md, "Proof log"): consecutive units of one item become one [buy]/[sell] line.
@@ -250,6 +252,7 @@ namespace AutoTrader
             _dailyFoodUse = 0.0;
             _foodUseUnknown = false;
             _grainOnSale = false;
+            _grainPassDone = false;
             _foodLog = new FoodRunLog();
             _runInitialGold = initialGold;
             _runStartAvailable = _availablePlayerGold;
@@ -331,6 +334,13 @@ namespace AutoTrader
                     _foodOnly = CashFloor.FoodOnly(CurrentGold(), 0, _foodNeed, AutoTraderConfig.ResupplyValue);
                 }
                 BuyProcess(RestockFilter);
+                if (_restockOnly)
+                {
+                    // Sold out or unaffordable grain: take the stand-in food now, the next try is a day away. The buy
+                    // gate keeps its targets and limits, so nothing is bought when the grain was enough.
+                    _grainPassDone = true;
+                    BuyProcess(RestockFilter);
+                }
                 if (!_restockOnly)
                 {
                     BuyProcess(BuyFilter);
@@ -541,7 +551,7 @@ namespace AutoTrader
         // Whether the merchant has grain on sale right now (read per buy pass and after each grain stack).
         private void RefreshGrainOnSale()
         {
-            _grainOnSale = _logicConnector.GetGrainPrice() > 0;
+            _grainOnSale = !_grainPassDone && _logicConnector.GetGrainPrice() > 0;
         }
 
         // C = W + F once the trade screen is open (F needs the merchant's food prices) and again right before the
@@ -1685,7 +1695,7 @@ namespace AutoTrader
                 }
                 if (_foodLog.StopgapUnits > 0)
                 {
-                    note = new TextObject("{=AutoTrader_Msg_FoodStopgap}No grain on sale here: bought {WHAT} as a stopgap (grain reserve {DAYS} of {TARGET} days).")
+                    note = new TextObject("{=AutoTrader_Msg_FoodStopgap}No grain to be had here: bought {WHAT} as a stopgap (grain reserve {DAYS} of {TARGET} days).")
                         .SetTextVariable("WHAT", AutoTraderHelpers.TextSafe(_foodLog.DescribeStopgap()))
                         .SetTextVariable("DAYS", grainDays.ToString())
                         .SetTextVariable("TARGET", keepDays.ToString()).ToString();
