@@ -7,6 +7,15 @@ namespace SpeedTradingTests
     {
         private const int NoCeiling = 0;
 
+        [Theory]
+        [InlineData(10, false, 20)]
+        [InlineData(10, true, 6)]
+        [InlineData(0, true, 0)]
+        public void HeldCharcoalCountsAsTheWoodItWouldCost(int charcoal, bool hasCharcoalMaker, int wood)
+        {
+            Assert.Equal(wood, HardwoodTarget.CharcoalAsWood(charcoal, hasCharcoalMaker));
+        }
+
         [Fact]
         public void WithoutMaterials_TheConfiguredMinimumApplies()
         {

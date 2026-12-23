@@ -101,6 +101,8 @@ namespace AutoTrader
         /// <summary>True when the current trade screen was reset (Reset button or Cancel) after the run staged its trades.</summary>
         bool WasTradeScreenReset();
         int GetHardwoodCount();
+        /// <summary>Hardwood the held charcoal stands for, with the party's best refining perk.</summary>
+        int GetCharcoalAsWood();
         int GetHardwoodUnitValue();
         int GetRefinableMaterialCount();
         int GetCurrentItemHardwoodSmeltYield();

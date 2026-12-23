@@ -11,12 +11,12 @@ namespace SpeedTradingTests
             int carriedYield = 0, int hardwoodTarget = 0, int hardwoodUnitValue = 10, bool restockFood = true,
             int foodDays = 30, int grainDays = 30, int keepGrainDays = 5, int keepFoodDays = 14, bool comfortable = false,
             double dailyUse = 1.0, bool grainOnSale = true, int keepGrainsMax = 100, int keepConsumablesMax = 20,
-            int sellUpToTier = 6)
+            int sellUpToTier = 6, int charcoalAsWood = 0)
         {
             return new BuySettings(buyPack, speedAware, fleet, buyWeapons, collectFodder, buyHardwood,
                 hardwoodCount, carriedYield, hardwoodTarget, hardwoodUnitValue, restockFood,
                 foodDays, grainDays, keepGrainDays, keepFoodDays, comfortable, dailyUse, grainOnSale,
-                keepGrainsMax, keepConsumablesMax, sellUpToTier);
+                keepGrainsMax, keepConsumablesMax, sellUpToTier, charcoalAsWood);
         }
 
         private static ItemView Gear(bool armor, int tier)
@@ -229,6 +229,14 @@ namespace SpeedTradingTests
                 BuyGate.Evaluate(Weapon(price: 15, smeltYield: 2), s, new BuyBudgets(0, 0), 0).Verdict);
             Assert.NotEqual(BuyVerdict.Buy,
                 BuyGate.Evaluate(Hardwood(), s, new BuyBudgets(0, 0), 0).Verdict);
+        }
+
+        [Fact]
+        public void HeldCharcoalThatCoversTheGapStopsHardwood()
+        {
+            var s = Settings(buyHardwood: true, hardwoodCount: 10, charcoalAsWood: 40, hardwoodTarget: 50);
+
+            Assert.NotEqual(BuyVerdict.Buy, BuyGate.Evaluate(Hardwood(), s, new BuyBudgets(0, 0), 0).Verdict);
         }
 
         [Fact]

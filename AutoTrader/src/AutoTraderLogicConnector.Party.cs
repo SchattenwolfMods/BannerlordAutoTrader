@@ -365,6 +365,14 @@ namespace AutoTrader
             return PartyBase.MainParty.ItemRoster.GetItemNumber(DefaultItems.HardWood);
         }
 
+        public int GetCharcoalAsWood()
+        {
+            bool charcoalMaker = PartyBase.MainParty.MemberRoster.GetTroopRoster().Any(member =>
+                member.Character.IsHero && member.Character.HeroObject.GetPerkValue(DefaultPerks.Crafting.CharcoalMaker));
+            return Smithing.HardwoodTarget.CharcoalAsWood(
+                PartyBase.MainParty.ItemRoster.GetItemNumber(DefaultItems.Charcoal), charcoalMaker);
+        }
+
         /// <summary>
         /// Hardwood the weapons the party carries would smelt into - loot, fodder from earlier towns,
         /// kept weapons. Weapons the player smithed are left out: nobody melts their own work.

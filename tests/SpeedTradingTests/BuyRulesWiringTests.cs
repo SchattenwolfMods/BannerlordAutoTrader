@@ -62,6 +62,15 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void HeldCharcoal_ReachesTheBuyRankingAndTheBuyGate()
+        {
+            string logic = Source("AutoTraderLogic.cs");
+
+            Assert.Contains("hardwoodCount, _carriedHardwoodYield + _charcoalAsWood, hardwoodTarget", logic);
+            Assert.Matches(@"EffectiveSellUpToTier\(\),\s*_charcoalAsWood\);", logic);
+        }
+
+        [Fact]
         public void UpgradeReserve_CoversOrdinaryHorses()
         {
             Assert.Contains("CountUpgradeDemand(DefaultItemCategories.Horse)", Source("AutoTraderLogicConnector.Party.cs"));

@@ -13,6 +13,15 @@ namespace AutoTrader.Smithing
     /// </summary>
     public static class HardwoodTarget
     {
+        /// <summary>
+        /// Hardwood that held charcoal stands for: what refining it would have cost (2 wood give 1 charcoal,
+        /// 3 with the CharcoalMaker perk, DefaultSmithingModel.GetRefiningFormulas).
+        /// </summary>
+        public static int CharcoalAsWood(int charcoal, bool hasCharcoalMaker)
+        {
+            return hasCharcoalMaker ? charcoal * 2 / 3 : charcoal * 2;
+        }
+
         /// <param name="configuredMinimum">The floor from the settings.</param>
         /// <param name="refinableMaterials">Ore and ingots held - the things that consume charcoal.</param>
         /// <param name="percentPerMaterial">Hardwood to keep per 100 units of those materials.</param>

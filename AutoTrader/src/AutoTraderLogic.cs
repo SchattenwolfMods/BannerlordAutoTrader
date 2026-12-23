@@ -88,6 +88,9 @@ namespace AutoTrader
         // Hardwood the carried weapons would smelt into: read once per buy pass, then raised by
         // every fodder unit the pass buys, because buying a weapon does not change the stock.
         private int _carriedHardwoodYield;
+        // Hardwood the held charcoal stands for, read once per buy pass. Buy side only: the sell keep
+        // still counts logs.
+        private int _charcoalAsWood;
         // Verdict of the latest BuyGate evaluation in CanBuy; BuyProcess reads it after the first call per candidate.
         private BuyVerdict _lastBuyVerdict = BuyVerdict.CheckPrice;
         private SellBudget _pendingSellBudget;
@@ -1178,6 +1181,7 @@ namespace AutoTrader
             int hardwoodCount = _logicConnector.GetHardwoodCount();
             int hardwoodTarget = AutoTraderSpecialRules.EffectiveHardwoodTarget(_logicConnector);
             _carriedHardwoodYield = _logicConnector.GetCarriedSmeltHardwoodYield();
+            _charcoalAsWood = _logicConnector.GetCharcoalAsWood();
             int foodDays = _logicConnector.GetFoodDaysRemaining();
             int grainDays = GrainDaysNow();
             bool foodFirst = FoodFirstNow(foodDays, grainDays);
@@ -1192,7 +1196,7 @@ namespace AutoTrader
             AutoTraderHelpers.PrintDebugMessage(" - [food] foodDays=" + foodDays + " grainDays=" + grainDays + " target=" + grainTarget
                 + " grainOnSale=" + _grainOnSale + " topUp=" + topUp);
             AutoTraderHelpers.PrintDebugMessage(" - [hardwood] stock=" + hardwoodCount + " carried yield=" + _carriedHardwoodYield
-                + " target=" + hardwoodTarget);
+                + " charcoal as wood=" + _charcoalAsWood + " target=" + hardwoodTarget);
 
             // Loop through all items of merchant
             for (int itemId = 0; itemId < _logicConnector.GetMerchantItemRosterSize(); itemId++)
@@ -1219,7 +1223,7 @@ namespace AutoTrader
                 BuyPurpose purpose = BuyRanking.PurposeFor(isHorse, isHorse && _logicConnector.IsPackAnimal(),
                     !isHorse && _logicConnector.IsWeapon(), !isHorse && _logicConnector.IsItemHardwood(),
                     AutoTraderConfig.BuySmeltablesForHardwoodValue, AutoTraderConfig.ResupplyHardwoodValue,
-                    hardwoodCount, _carriedHardwoodYield, hardwoodTarget,
+                    hardwoodCount, _carriedHardwoodYield + _charcoalAsWood, hardwoodTarget,
                     FoodReserve.InFoodTier(_logicConnector.IsConsumable(), _logicConnector.IsItemGrain(), foodFirst, grainWanted, topUp,
                         stopgapWanted, _grainOnSale));
 
@@ -1760,7 +1764,7 @@ namespace AutoTrader
                 || (item.IsHardwood && settings.BuyHardwoodDirectly);
             AutoTraderHelpers.PrintDebugMessage(" - [buy] " + decision.Verdict + ": " + decision.Reason
                 + (hardwoodRelevant
-                    ? " (hardwood stock=" + settings.HardwoodCount + " carried yield=" + settings.CarriedHardwoodYield
+                    ? " (hardwood stock=" + settings.HardwoodCount + " carried yield=" + settings.CarriedHardwoodYield + " charcoal as wood=" + settings.CharcoalAsWood
                         + " target=" + settings.HardwoodTarget + ")"
                     : ""));
 
@@ -2113,7 +2117,8 @@ namespace AutoTrader
                 _grainOnSale,
                 AutoTraderConfig.KeepGrainsMaxValue,
                 AutoTraderConfig.KeepConsumablesMaxValue,
-                EffectiveSellUpToTier());
+                EffectiveSellUpToTier(),
+                _charcoalAsWood);
         }
 
         private void ConsumeBuyBudget(BuyBudget budget)

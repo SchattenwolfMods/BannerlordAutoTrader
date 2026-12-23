@@ -68,6 +68,8 @@ namespace AutoTrader.Trading
         /// </summary>
         public readonly int CarriedHardwoodYield;
         public readonly int HardwoodTarget;
+        /// <summary>Hardwood the held charcoal stands for (HardwoodTarget.CharcoalAsWood).</summary>
+        public readonly int CharcoalAsWood;
         public readonly int HardwoodUnitValue;
         public readonly bool RestockFood;
 
@@ -102,7 +104,7 @@ namespace AutoTrader.Trading
             bool buyWeapons, bool collectSmeltFodder, bool buyHardwoodDirectly, int hardwoodCount,
             int carriedHardwoodYield, int hardwoodTarget, int hardwoodUnitValue, bool restockFood,
             int foodDaysRemaining, int grainDays, int keepGrainDays, int keepFoodDays, bool comfortable, double dailyFoodUse,
-            bool grainOnSale, int keepGrainsMax, int keepConsumablesMax, int sellUpToTier)
+            bool grainOnSale, int keepGrainsMax, int keepConsumablesMax, int sellUpToTier, int charcoalAsWood = 0)
         {
             SellUpToTier = sellUpToTier;
             BuyPackAnimals = buyPackAnimals;
@@ -113,6 +115,7 @@ namespace AutoTrader.Trading
             BuyHardwoodDirectly = buyHardwoodDirectly;
             HardwoodCount = hardwoodCount;
             CarriedHardwoodYield = carriedHardwoodYield;
+            CharcoalAsWood = charcoalAsWood;
             HardwoodTarget = hardwoodTarget;
             HardwoodUnitValue = hardwoodUnitValue;
             RestockFood = restockFood;
@@ -128,13 +131,13 @@ namespace AutoTrader.Trading
         }
 
         /// <summary>
-        /// What the hardwood target is compared with: the stock plus what the carried weapons would
-        /// smelt into. Buying a weapon does not change the stock - only smelting does - so comparing
+        /// What the hardwood target is compared with: the stock, the wood the held charcoal stands for,
+        /// plus what the carried weapons would smelt into. Buying a weapon does not change the stock - only smelting does - so comparing
         /// the stock alone would buy fodder until gold or cargo runs out.
         /// </summary>
         public int HardwoodPending
         {
-            get { return HardwoodCount + CarriedHardwoodYield; }
+            get { return HardwoodCount + CharcoalAsWood + CarriedHardwoodYield; }
         }
     }
 
