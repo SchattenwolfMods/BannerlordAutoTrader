@@ -78,8 +78,9 @@ namespace AutoTrader
         /// 0 when the merchant sells no food. Valid once the trade screen is open.
         /// </summary>
         int GetCheapestFoodPrice();
-        /// <summary>Units of grain in the main party's inventory (all stacks).</summary>
+        /// <summary>Food eaten while the party had none and still owed, in units (0 when nothing is owed).</summary>
         double GetFoodDebtUnits();
+        /// <summary>Units of grain in the main party's inventory (all stacks).</summary>
         int GetGrainCount();
         /// <summary>Weight of one unit of grain.</summary>
         float GetGrainUnitWeight();
