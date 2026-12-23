@@ -22,9 +22,9 @@ namespace AutoTrader.Trading
         }
 
         /// <summary>
-        /// The most grain worth holding: the anti-hoarding cap, but never fewer units than the reserve target
-        /// needs (<c>ceil(target x dailyUse)</c>), so the reserve is always reachable. The raise exists for the
-        /// food restock only: with it off (<paramref name="restockOn"/>) the cap is <paramref name="keepGrainsMax"/> as on main.
+        /// The most grain worth holding: the anti-hoarding cap, but never fewer units than <paramref name="targetDays"/>
+        /// (the larger of the grain reserve and the food target) needs (<c>ceil(target x dailyUse)</c>), so both are
+        /// always reachable. The raise exists for the food restock only: with it off (<paramref name="restockOn"/>) the cap is <paramref name="keepGrainsMax"/> as on main.
         /// </summary>
         public static int GrainCap(int keepGrainsMax, int targetDays, double dailyFoodUse, bool restockOn = true)
         {

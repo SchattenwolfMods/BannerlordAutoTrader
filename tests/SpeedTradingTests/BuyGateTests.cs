@@ -331,9 +331,20 @@ namespace SpeedTradingTests
         public void GrainCapNeverBlocksTheReserve()
         {
             // 100 grain held, cap 100 - but a party eating 30 a day needs 5 x 30 = 150 for the reserve.
-            var s = Settings(grainDays: 3, dailyUse: 30.0, keepGrainsMax: 100);
+            var s = Settings(grainDays: 3, dailyUse: 30.0, keepGrainsMax: 100, keepFoodDays: 0);
             Assert.Equal(BuyVerdict.Buy, BuyGate.Evaluate(Food(grain: true), s, new BuyBudgets(0, 0), 100).Verdict);
             Assert.Equal(BuyVerdict.Skip, BuyGate.Evaluate(Food(grain: true), s, new BuyBudgets(0, 0), 150).Verdict);
+        }
+
+        [Theory]
+        [InlineData(14, 419, BuyVerdict.Buy)]   // 14 days x 30 = 420 units: the top-up reaches its target
+        [InlineData(14, 420, BuyVerdict.Skip)]
+        [InlineData(0, 150, BuyVerdict.Skip)]   // no food target: the reserve alone sets the cap
+        public void GrainCapNeverBlocksTheFoodTarget(int keepFoodDays, int ownGrain, BuyVerdict expected)
+        {
+            var s = Settings(foodDays: ownGrain / 30, grainDays: ownGrain / 30, dailyUse: 30.0, keepGrainsMax: 100,
+                keepFoodDays: keepFoodDays, comfortable: true);
+            Assert.Equal(expected, BuyGate.Evaluate(Food(grain: true), s, new BuyBudgets(0, 0), ownGrain).Verdict);
         }
 
         [Fact]

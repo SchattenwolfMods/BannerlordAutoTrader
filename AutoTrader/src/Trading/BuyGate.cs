@@ -286,7 +286,8 @@ namespace AutoTrader.Trading
                 bool topUp = FoodReserve.TopUpWanted(s.RestockFood, s.Comfortable, s.FoodDaysRemaining, s.KeepFoodDays);
                 if (item.IsGrain)
                 {
-                    if (ownAmount >= FoodReserve.GrainCap(s.KeepGrainsMax, s.KeepGrainDays, s.DailyFoodUse, s.RestockFood))
+                    // Same grain cap as in SellGate, so what is bought here is no surplus there.
+                    if (ownAmount >= FoodReserve.GrainCap(s.KeepGrainsMax, Math.Max(s.KeepGrainDays, s.KeepFoodDays), s.DailyFoodUse, s.RestockFood))
                     {
                         return new BuyDecision(BuyVerdict.Skip, "already holding enough grain");
                     }

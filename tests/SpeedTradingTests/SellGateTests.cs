@@ -185,6 +185,18 @@ namespace SpeedTradingTests
             Assert.Equal(SellVerdict.CheckPrice, d.Verdict);
         }
 
+        [Theory]
+        [InlineData(true, 14, 420, SellVerdict.CheckPrice)]  // what the buy gate may collect (14 days x 30) is no surplus
+        [InlineData(true, 14, 421, SellVerdict.Sell)]
+        [InlineData(true, 0, 151, SellVerdict.Sell)]         // no food target: the reserve alone sets the cap
+        [InlineData(false, 14, 420, SellVerdict.Sell)]       // restock off: the cap is not raised
+        public void GrainCapCoversTheFoodTarget_AsOnTheBuySide(bool restock, int keepFoodDays, int grain, SellVerdict expected)
+        {
+            var s = Settings(grainUnits: grain, grainTarget: 5, dailyUse: 30.0, keepGrainsMax: 100, foodUnits: grain,
+                restockFood: restock, keepFoodDays: keepFoodDays, comfortable: true);
+            Assert.Equal(expected, SellGate.Evaluate(Food(amount: grain, grain: true), s, Budgets()).Verdict);
+        }
+
         [Fact]
         public void RestockOff_KeepsAllFoodWhileItLastsNoMoreThanKeepFoodDays_AsOnMain()
         {

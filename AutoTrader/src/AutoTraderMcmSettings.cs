@@ -246,7 +246,7 @@ namespace AutoTrader
         public int KeepFoodDays { get; set; } = 14;
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepGrainsMax_Name}Max grain per stack", 0, 500, "0", Order = 4, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_KeepGrainsMax_Hint}Anti-hoarding cap for grain. With 'Restock food automatically' on it is raised to what the grain reserve needs, so it never blocks the reserve. Grain above the cap may be sold.")]
+            HintText = "{=AutoTrader_Mcm_KeepGrainsMax_Hint}Anti-hoarding cap for grain. With 'Restock food automatically' on it is raised to what the grain reserve and the food days need, so it never blocks them. Grain above the cap may be sold.")]
         [SettingPropertyGroup(SuppliesGroup, GroupOrder = 3)]
         public int KeepGrainsMax { get; set; } = 100;
 

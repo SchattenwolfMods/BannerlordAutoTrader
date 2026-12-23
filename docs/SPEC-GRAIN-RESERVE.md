@@ -36,8 +36,10 @@ expensive trade foods must not be used up as food. Before this slice (verified i
    without grain on sale, allows it; all other food, and grain above the wanted amount, keep the normal ranking. Inside the tier:
    grain first, then unit price ascending (`BuyRanking`). The band rule (`Short`/`Recovering`) uses `grainDays < R`
    (`CashFloor.FoodFirst`).
-5. **Grain cap** = `max(KeepGrainsMax, ceil(R x u))` (`FoodReserve.GrainCap`), raised **only while Resupply is on**; with it off the
-   cap is `KeepGrainsMax` as on main (buy and sell side). `KeepConsumablesMax` is the anti-hoarding cap of non-grain food.
+5. **Grain cap** = `max(KeepGrainsMax, ceil(max(R, KeepFoodDays) x u))` (`FoodReserve.GrainCap`), raised **only while Resupply is on**;
+   with it off the cap is `KeepGrainsMax` as on main. Buy and sell side use the same cap, otherwise grain would be bought and sold in
+   turn. With `R` alone the top-up of a party eating more than `KeepGrainsMax / KeepFoodDays` a day stopped short of its target.
+   `KeepConsumablesMax` is the anti-hoarding cap of non-grain food.
 6. **Sell side** (`FoodReserve.MayLeave`, per unit, figures live, unit-exact: the unit is measured after it is gone). Grain is a
    floor: a grain unit may leave only if `grainUnits - 1 >= ceil(R x u)` (reason `FoodReserve` otherwise). Grain above `R` is an
    ordinary trade good: normal price logic, the per-stack cap sells what exceeds it. Other food is ordinary resale too, but a unit

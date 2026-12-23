@@ -113,7 +113,7 @@
     <string id="AutoTrader_Mcm_KeepFoodDays_Name" text="Nahrungstage (Auffüllen)" />
     <string id="AutoTrader_Mcm_KeepFoodDays_Hint" text="Auffüllziel für die gesamte Nahrung. Nur solange Euer Gold komfortabel ist (mindestens das Doppelte der Bargeldgrenze) und „Nahrung automatisch auffüllen“ an ist: Die günstigste Nahrung, Getreide zuerst, wird gekauft, bis die Nahrung so viele Tage reicht, und andere Nahrung als Getreide wird nicht darunter verkauft. Bei weniger Gold gilt nur der Getreidevorrat." />
     <string id="AutoTrader_Mcm_KeepGrainsMax_Name" text="Max. Getreide je Stapel" />
-    <string id="AutoTrader_Mcm_KeepGrainsMax_Hint" text="Obergrenze gegen Hamstern für Getreide. Bei eingeschaltetem „Nahrung automatisch auffüllen“ wird sie auf das angehoben, was der Getreidevorrat braucht, und blockiert ihn so nie. Getreide darüber kann verkauft werden." />
+    <string id="AutoTrader_Mcm_KeepGrainsMax_Hint" text="Obergrenze gegen Hamstern für Getreide. Bei eingeschaltetem „Nahrung automatisch auffüllen“ wird sie auf das angehoben, was der Getreidevorrat und die Nahrungstage brauchen, und blockiert sie so nie. Getreide darüber kann verkauft werden." />
     <string id="AutoTrader_Mcm_KeepConsumablesMax_Name" text="Max. andere Nahrung je Stapel" />
     <string id="AutoTrader_Mcm_KeepConsumablesMax_Hint" text="Obergrenze gegen Hamstern je anderer Nahrungsware (nicht Getreide). Andere Nahrung ist normaler Weiterverkauf und nicht Teil des Getreidevorrats; mehr als das wird verkauft, nicht gekauft." />
     <string id="AutoTrader_Mcm_HardwoodSupply_Name" text="Hartholzversorgung" />

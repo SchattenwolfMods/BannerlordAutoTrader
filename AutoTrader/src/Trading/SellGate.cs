@@ -296,7 +296,10 @@ namespace AutoTrader.Trading
                     return new SellDecision(SellVerdict.Keep, "food reserve not covered", code: ReportReason.FoodReserve);
                 }
 
-                int max = item.IsGrain ? FoodReserve.GrainCap(s.KeepGrainsMax, s.GrainTarget, s.DailyFoodUse, s.RestockFood) : s.KeepConsumablesMax;
+                // Same grain cap as in BuyGate: a lower one here would sell what the top-up just bought.
+                int max = item.IsGrain
+                    ? FoodReserve.GrainCap(s.KeepGrainsMax, System.Math.Max(s.GrainTarget, s.KeepFoodDays), s.DailyFoodUse, s.RestockFood)
+                    : s.KeepConsumablesMax;
                 if (item.Amount > max)
                 {
                     return new SellDecision(SellVerdict.Sell, "more food of this kind than we keep", code: ReportReason.FoodAboveStackLimit);

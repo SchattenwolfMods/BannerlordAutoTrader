@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Fixed: while your gold is comfortable, food other than grain is no longer sold below the food days target. Before, it was sold and then bought back, often dearer, in the same town.
+- Fixed: large parties can now reach the food days target. The grain limit was raised only to what the grain reserve needs, so the top-up stopped early.
 - Storing goods in the warehouse no longer leaves the party with less food than the food days target.
 - Fixed: weapons and armour are no longer bought for resale when selling them is switched off, or above the tier the trader may sell. Such gear only piled up.
 - Fixed: mounts kept back for troop upgrades now follow the troop you upgrade to, as the game does. Before, war mounts could be sold although an upgrade needed them, and kept although none did.
