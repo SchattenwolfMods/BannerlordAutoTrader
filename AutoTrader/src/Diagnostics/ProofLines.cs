@@ -115,6 +115,12 @@ namespace AutoTrader.Diagnostics
             return Tagged("auto", "town=" + town + (skipReason == null ? " ran" : " skipped reason=" + skipReason));
         }
 
+        /// <summary>"[wait] town=Sargot food=6d now=14d threshold=7d": a restock while waiting in town.</summary>
+        public static string WaitRestock(string town, int foodDaysBefore, int foodDaysAfter, int threshold)
+        {
+            return Tagged("wait", "town=" + town + " food=" + foodDaysBefore + "d now=" + foodDaysAfter + "d threshold=" + threshold + "d");
+        }
+
         /// <summary>"[run] reverted net=+180 not booked (trade screen reset or cancelled)"; a note when its [day] line was already written.</summary>
         public static string RunReverted(long net, bool removedFromDay)
         {

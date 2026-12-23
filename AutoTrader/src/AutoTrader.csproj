@@ -206,6 +206,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AutoTraderBehavior.cs" />
+    <Compile Include="Trading\WaitRestockGate.cs" />
     <Compile Include="AutoTraderConfig.cs" />
     <Compile Include="AutoTraderHelpers.cs" />
     <Compile Include="AutoTraderLogic.cs" />

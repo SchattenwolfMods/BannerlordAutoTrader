@@ -148,6 +148,8 @@ namespace AutoTrader
         private bool _workshopDailyFailureLogged;
         // Gold below the food need with nothing left to release: only food is bought, from all the gold there is.
         private bool _foodOnly;
+        // The run of a party waiting in town: buys food for the reserve and nothing else.
+        private bool _restockOnly;
         private ReleaseTally _releaseTally = new ReleaseTally();
         // Band at the start of the run (after C was first computed). The discretionary gate, the food-first rank
         // and the settings override read it, so the run's own spending cannot flip them; Short rules after a release.
@@ -204,8 +206,12 @@ namespace AutoTrader
         /// <param name="headless">No trade screen: the run is booked before this returns (town entry).</param>
         /// <param name="onTradeClosed">Runs when the player closes the trade screen of this run: true = Done, false = Cancel.</param>
         /// <returns>The report of this run (also for a failed run, flagged as aborted).</returns>
-        public TradeRunReport PerformAutoTrade(bool isCaravan = false, Action<bool> onTradeClosed = null, bool headless = false)
+        /// <param name="restockOnly">Waiting in town: only the food reserve is bought, nothing is sold or stored.
+        /// Needs <paramref name="headless"/>.</param>
+        public TradeRunReport PerformAutoTrade(bool isCaravan = false, Action<bool> onTradeClosed = null, bool headless = false,
+            bool restockOnly = false)
         {
+            _restockOnly = restockOnly;
             TradeRunReport report = RunAutoTrade(isCaravan, onTradeClosed, headless);
             ProofRunEnd(report);
             if (headless)
@@ -296,7 +302,10 @@ namespace AutoTrader
                 {
                     AutoTraderHelpers.PrintDebugMessage("Failed to initialize the inventory!");
                     aborted = true;
-                    PrintRunLine(0, null);
+                    if (!_restockOnly)
+                    {
+                        PrintRunLine(0, null);
+                    }
                     return CloseReport(initialGold, startAvailableGold, aborted);
                 }
 
@@ -308,13 +317,21 @@ namespace AutoTrader
                     ReserveGrainWeight());
                 ProofRunStart();
                 AutoTraderHelpers.PrintDebugMessage("##### Restocking #####");
+                if (_restockOnly)
+                {
+                    // Nothing is sold first here, so the "never starve" rule applies right away.
+                    _foodOnly = CashFloor.FoodOnly(CurrentGold(), 0, _foodNeed, AutoTraderConfig.ResupplyValue);
+                }
                 BuyProcess(RestockFilter);
-                BuyProcess(BuyFilter);
-                Sell();
-                ReleaseHeldGoods();
-                BuyProcess(BuyFilter);
-                DepositUnsoldGoods();
-                _workshops.RecordVisit();
+                if (!_restockOnly)
+                {
+                    BuyProcess(BuyFilter);
+                    Sell();
+                    ReleaseHeldGoods();
+                    BuyProcess(BuyFilter);
+                    DepositUnsoldGoods();
+                    _workshops.RecordVisit();
+                }
                 _proofTrades.Flush();
                 if (_storedUnits > 0)
                 {
@@ -337,12 +354,16 @@ namespace AutoTrader
                 {
                     AutoTraderHelpers.LogMessage(heldNote);
                 }
-                string questNote = _logicConnector.GetQuestKeptNote();
+                string questNote = _restockOnly ? null : _logicConnector.GetQuestKeptNote();
                 if (questNote != null)
                 {
                     AutoTraderHelpers.LogMessage(questNote);
                 }
-                PrintRunLine(_availablePlayerGold - startAvailableGold, new[] { _releaseNote, foodNote, heldNote, questNote });
+                // A waiting run that bought nothing stays quiet: TradeBehavior reports a shortage once per visit.
+                if (!_restockOnly || _unitsBought > 0)
+                {
+                    PrintRunLine(_availablePlayerGold - startAvailableGold, new[] { _releaseNote, foodNote, heldNote, questNote });
+                }
             } catch ( Exception e)
             {
                 aborted = true;
@@ -1709,6 +1730,12 @@ namespace AutoTrader
             BuyDecision decision = BuyGate.Evaluate(item, settings,
                 new BuyBudgets(_buyRegularBudget, _buyPackBudget), ownAmount);
             _lastBuyVerdict = decision.Verdict;
+            if (_restockOnly && !(decision.Verdict == BuyVerdict.Buy && CashFloor.IsFoodReserveBuy(decision.Code)))
+            {
+                AutoTraderHelpers.PrintDebugMessage(" - [buy] Skip: waiting in town, only the food reserve is bought");
+                _lastBuyVerdict = BuyVerdict.Skip;
+                return false;
+            }
             if (decision.Verdict == BuyVerdict.Buy && CashFloor.IsDiscretionary(decision.Code)
                 && CashFloor.SkipsDiscretionary(RunBand()))
             {

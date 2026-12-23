@@ -104,6 +104,17 @@ including reserve grain; this is intentional, since more capacity helps.
   filtered on the sell side before the gates (never sold, never released) and the buy side is not filtered; the quest need is
   not deducted from the reserve, so quest grain counts as food like it does for vanilla. Unchanged by this slice.
 
+## While waiting in a town
+- Every game hour spent in a town (time passes there only while waiting or resting), with restock on, trade access and no
+  siege: a restock is due when the total food days are below `max(R, KeepFoodDays / 2 rounded up)` (7 with the defaults).
+- The run is headless and buys food reserve units only (`GrainReserve`, `FoodStopgap`, `FoodReserveRestock`), with the rules
+  above: nothing is sold, stored or bought for resale. Food-only mode applies at once, so below the food need the wage
+  reserve may be spent on grain.
+- A try that leaves the food below the trigger is repeated after 24 game hours, not sooner. If fewer than `max(R, 1)` days
+  are left, one chat message per visit says so. Leaving the town resets both.
+- Log: `[wait] town=<name> food=<before>d now=<after>d threshold=<t>d` per try, besides the usual `[run]`/`[buy]` lines.
+  Nothing is saved (`Trading/WaitRestockGate.cs`).
+
 ## Implementation notes (as built)
 - New engine-free `Trading/FoodReserve.cs` (figures) and `Trading/FoodRunLog.cs` (log and chat tallies); both are linked into
   `tests/SpeedTradingTests`. `CashFloor.MinFoodDays` is gone: `FoodNeed`, `FoodFirst`, `FoodKeepDays`, `AllowedAfterRelease`,

@@ -107,7 +107,7 @@
     <string id="AutoTrader_Mcm_SellConsumables_Name" text="Überschüssige Nahrung verkaufen" />
     <string id="AutoTrader_Mcm_SellConsumables_Hint" text="Nahrung oberhalb der unten genannten Höchstmengen je Stapel verkaufen. Der Getreidevorrat wird nie verkauft." />
     <string id="AutoTrader_Mcm_Resupply_Name" text="Nahrung automatisch auffüllen" />
-    <string id="AutoTrader_Mcm_Resupply_Hint" text="Kauft Getreide bis zum Getreidevorrat und füllt die Nahrung, solange Euer Gold komfortabel ist, bis zu den Nahrungstagen unten auf. Aus: Es wird keine Nahrung für den Vorrat gekauft." />
+    <string id="AutoTrader_Mcm_Resupply_Hint" text="Kauft Getreide bis zum Getreidevorrat und füllt die Nahrung, solange Euer Gold komfortabel ist, bis zu den Nahrungstagen unten auf. Wird auch stündlich geprüft, während Ihr in einer Stadt wartet. Aus: Es wird keine Nahrung für den Vorrat gekauft." />
     <string id="AutoTrader_Mcm_KeepGrainDays_Name" text="Getreidevorrat (Tage)" />
     <string id="AutoTrader_Mcm_KeepGrainDays_Hint" text="Tage an Getreide, die die Gruppe immer behält: eine Untergrenze, die nie verkauft, eingelagert oder zur Lohndeckung abgegeben wird. Bei eingeschaltetem „Nahrung automatisch auffüllen“ wird bei jedem Goldstand Getreide bis hierhin gekauft, und die Bargeldgrenze hält das Gold dafür zurück. Getreide darüber ist eine normale Handelsware. Gibt es in der Stadt kein Getreide, wird andere Nahrung nur als Notbehelf gekauft. 0 = aus." />
     <string id="AutoTrader_Mcm_KeepFoodDays_Name" text="Nahrungstage (Auffüllen)" />
@@ -252,5 +252,6 @@
     <string id="AutoTrader_Mcm_Group_Automation" text="9. Automatik" />
     <string id="AutoTrader_Mcm_TradeOnTownEntry_Name" text="Beim Betreten einer Stadt automatisch handeln" />
     <string id="AutoTrader_Mcm_TradeOnTownEntry_Hint" text="Handelt bei jedem Betreten einer Stadt einmal automatisch, ohne ein Fenster zu öffnen. Solange das an ist, verschwindet „Waren automatisch handeln“ aus dem Stadtmenü. In Dörfern bleibt der Menüpunkt." />
+    <string id="AutoTrader_Msg_WaitFoodShort" text="AutoTrader: Beim Warten ließ sich nicht genug Nahrung kaufen (noch {DAYS} Tage Vorrat). Der Markt hat zu wenig, oder Euer Gold reicht nicht." />
   </strings>
 </base>

@@ -50,6 +50,9 @@ namespace AutoTrader
         // Once-per-visit state of the automatic run on town entry. Not saved, see OnGameLoaded.
         private readonly TownEntryGate _townEntry = new TownEntryGate();
 
+        // Food restock while waiting in a town. Not saved: a loaded game simply checks again.
+        private readonly WaitRestockGate _waitRestock = new WaitRestockGate();
+
         public TradeBehavior(AutoTraderLogic autoTraderLogic)
         {
             _autoTraderLogic = autoTraderLogic;
@@ -63,6 +66,7 @@ namespace AutoTrader
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, new Action<CampaignGameStarter>(this.OnGameLoaded));
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, new Action(this.OnDailyTick));
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, new Action(this.OnHourlyTick));
             CampaignEvents.AfterSettlementEntered.AddNonSerializedListener(this, new Action<MobileParty, Settlement, Hero>(this.OnSettlementEntered));
             CampaignEvents.OnSettlementLeftEvent.AddNonSerializedListener(this, new Action<MobileParty, Settlement>(this.OnSettlementLeft));
             CampaignEvents.GameMenuOpened.AddNonSerializedListener(this, new Action<MenuCallbackArgs>(this.OnGameMenuOpened));
@@ -118,6 +122,58 @@ namespace AutoTrader
             }
         }
 
+        // Time only passes inside a town while the party waits or rests there.
+        private void OnHourlyTick()
+        {
+            try
+            {
+                RestockWhileWaiting();
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.LogError("TradeBehavior.OnHourlyTick", e);
+            }
+        }
+
+        private void RestockWhileWaiting()
+        {
+            MobileParty party = MobileParty.MainParty;
+            Settlement settlement = Settlement.CurrentSettlement;
+            if (party == null || settlement == null || !settlement.IsTown || party.CurrentSettlement != settlement
+                || settlement.IsUnderSiege || _autoTraderLogic.IsTradingActive)
+            {
+                return;
+            }
+            AutoTraderMcmSettings.Apply();
+            int threshold = WaitRestockGate.Threshold(AutoTraderConfig.KeepGrainDaysValue, AutoTraderConfig.KeepFoodDaysValue);
+            int foodDays = party.GetNumDaysForFoodToLast();
+            double hour = CampaignTime.Now.ToHours;
+            if (!_waitRestock.Due(settlement.StringId, AutoTraderConfig.ResupplyValue, foodDays, threshold, hour))
+            {
+                return;
+            }
+            bool shouldBeDisabled;
+            TextObject disabledText;
+            if (!Campaign.Current.Models.SettlementAccessModel.CanMainHeroDoSettlementAction(settlement,
+                SettlementAccessModel.SettlementAction.Trade, out shouldBeDisabled, out disabledText))
+            {
+                return;
+            }
+
+            _waitRestock.Attempted(hour);
+            RunAndReport(false, true, true);
+
+            int after = party.GetNumDaysForFoodToLast();
+            AutoTraderHelpers.ProofLine(ProofLines.WaitRestock(settlement.Name?.ToString() ?? "?", foodDays, after, threshold));
+            if (_waitRestock.Finished(after, threshold, WaitRestockGate.WarningFloor(AutoTraderConfig.KeepGrainDaysValue)))
+            {
+                string message = new TextObject("{=AutoTrader_Msg_WaitFoodShort}AutoTrader: could not buy enough food while waiting ({DAYS} days left). This market has too little, or your gold is not enough.")
+                    .SetTextVariable("DAYS", after.ToString()).ToString();
+                AutoTraderHelpers.Proof("chat", ProofLines.Flatten(message));
+                AutoTraderHelpers.PrintMessage(message, coveredByProofLog: true);
+            }
+        }
+
         public void AutoTradeGoodsConsequence(MenuCallbackArgs args)
         {
             AutoTraderHelpers.Proof("ui", "click menu option autotrade (" + (args?.MenuContext?.GameMenu?.StringId ?? "?") + ")");
@@ -130,7 +186,7 @@ namespace AutoTrader
         // after the trade screen is gone (TradeReportScreen.Tick).
         // The automatic run on town entry (headless) stages nothing for the player: it is booked or reverted before
         // PerformAutoTrade returns, and never opens the report window.
-        private void RunAndReport(bool isCaravan, bool headless = false)
+        private void RunAndReport(bool isCaravan, bool headless = false, bool restockOnly = false)
         {
             int token = _pendingReport.Begin();
             AutoTrader.UI.TradeReportScreen.CancelRequest();
@@ -140,7 +196,7 @@ namespace AutoTrader
                 {
                     RequestAutoOpen(isCaravan);
                 }
-            }, headless);
+            }, headless, restockOnly);
             _pendingReport.Hold(token, report);
             if (!_autoTraderLogic.TradeScreenOpened && _pendingReport.Finish(token, !_autoTraderLogic.RunReverted) && !headless)
             {
@@ -188,6 +244,7 @@ namespace AutoTrader
                 if (party != null && party == MobileParty.MainParty)
                 {
                     LogTownEntry(settlement, _townEntry.Left());
+                    _waitRestock.Left();
                 }
             }
             catch (Exception e)

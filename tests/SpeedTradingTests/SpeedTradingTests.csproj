@@ -74,6 +74,7 @@
     <Compile Include="..\..\AutoTrader\src\Report\RunChatLine.cs" Link="Report\RunChatLine.cs" />
     <Compile Include="..\..\AutoTrader\src\Report\ReportCulture.cs" Link="Report\ReportCulture.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\TownEntryGate.cs" Link="Trading\TownEntryGate.cs" />
+    <Compile Include="..\..\AutoTrader\src\Trading\WaitRestockGate.cs" Link="Trading\WaitRestockGate.cs" />
     <Compile Include="..\..\AutoTrader\src\Report\TradeReportGuard.cs" Link="Report\TradeReportGuard.cs" />
   </ItemGroup>
 

@@ -229,7 +229,7 @@ namespace AutoTrader
         public bool SellConsumables { get; set; } = true;
 
         [SettingPropertyBool("{=AutoTrader_Mcm_Resupply_Name}Restock food automatically", Order = 2, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_Resupply_Hint}Buys grain up to the grain reserve and, while your gold is comfortable, tops food up to the food days below. Off: no food is bought for the reserve.")]
+            HintText = "{=AutoTrader_Mcm_Resupply_Hint}Buys grain up to the grain reserve and, while your gold is comfortable, tops food up to the food days below. Also checked every hour while you wait in a town. Off: no food is bought for the reserve.")]
         [SettingPropertyGroup(SuppliesGroup, GroupOrder = 3)]
         public bool Resupply { get; set; } = true;
 
