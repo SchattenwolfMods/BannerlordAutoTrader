@@ -235,7 +235,7 @@ namespace AutoTrader
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepGrainDays_Name}Grain reserve (days)", 0, 30, "0", Order = 3, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_KeepGrainDays_Hint}Days of grain the party always keeps: a floor that is never sold, stored or sold to cover wages. With 'Restock food automatically' on, grain is bought up to this at any gold, " +
-                "and the cash floor holds back the gold for it. Grain above it is an ordinary trade good. If the town has no grain, other food is bought only as a stopgap. 0 = off.")]
+                "and the cash floor holds back the gold for it. Grain above it is an ordinary trade good. If no grain can be had, other food is bought only as a stopgap. 0 = off.")]
         [SettingPropertyGroup(SuppliesGroup, GroupOrder = 3)]
         public int KeepGrainDays { get; set; } = 5;
 
@@ -291,7 +291,7 @@ namespace AutoTrader
         public Dropdown<string> MountManagement { get; set; } = Choice(MountModes, 1);
 
         [SettingPropertyBool("{=AutoTrader_Mcm_ReserveUpgradeMounts_Name}Reserve mounts for troop upgrades", Order = 1, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_ReserveUpgradeMounts_Hint}Keep the horses, war horses and noble horses that pending troop upgrades need.")]
+            HintText = "{=AutoTrader_Mcm_ReserveUpgradeMounts_Hint}Keep the horses, war horses and noble horses that pending troop upgrades need. Ordinary horses are kept only while your gold is comfortable.")]
         [SettingPropertyGroup(AnimalsGroup, GroupOrder = 4)]
         public bool ReserveUpgradeMounts { get; set; } = true;
 
