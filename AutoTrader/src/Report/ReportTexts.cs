@@ -91,7 +91,7 @@ namespace AutoTrader.Report
                 case ReportReason.BetterMarketNearby: return "{=AutoTrader_Report_Reason_BetterMarketNearby}Better market nearby";
                 case ReportReason.BelowPurchasePrice: return "{=AutoTrader_Report_Reason_BelowPurchasePrice}Below purchase price";
                 case ReportReason.QuestGoods: return "{=AutoTrader_Report_Reason_QuestGoods}Quest goods";
-                case ReportReason.FoodReserve: return "{=AutoTrader_Report_Reason_FoodReserve}Needed for grain reserve";
+                case ReportReason.FoodReserve: return "{=AutoTrader_Report_Reason_FoodReserve}Needed as food supply";
                 case ReportReason.NeededForUpgradesOrSpeed: return "{=AutoTrader_Report_Reason_NeededForUpgradesOrSpeed}Needed for upgrades or speed";
                 case ReportReason.NeededForCargo: return "{=AutoTrader_Report_Reason_NeededForCargo}Needed for cargo";
                 case ReportReason.NeededForHerd: return "{=AutoTrader_Report_Reason_NeededForHerd}Needed for the herd";

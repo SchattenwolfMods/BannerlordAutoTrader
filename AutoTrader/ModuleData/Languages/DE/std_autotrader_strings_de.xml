@@ -111,7 +111,7 @@
     <string id="AutoTrader_Mcm_KeepGrainDays_Name" text="Getreidevorrat (Tage)" />
     <string id="AutoTrader_Mcm_KeepGrainDays_Hint" text="Tage an Getreide, die die Gruppe immer behält: eine Untergrenze, die nie verkauft, eingelagert oder zur Lohndeckung abgegeben wird. Bei eingeschaltetem „Nahrung automatisch auffüllen“ wird bei jedem Goldstand Getreide bis hierhin gekauft, und die Bargeldgrenze hält das Gold dafür zurück. Getreide darüber ist eine normale Handelsware. Gibt es in der Stadt kein Getreide, wird andere Nahrung nur als Notbehelf gekauft. 0 = aus." />
     <string id="AutoTrader_Mcm_KeepFoodDays_Name" text="Nahrungstage (Auffüllen)" />
-    <string id="AutoTrader_Mcm_KeepFoodDays_Hint" text="Auffüllziel für die gesamte Nahrung. Nur solange Euer Gold komfortabel ist (mindestens das Doppelte der Bargeldgrenze) und „Nahrung automatisch auffüllen“ an ist: Die günstigste Nahrung, Getreide zuerst, wird gekauft, bis die Nahrung so viele Tage reicht. Bei weniger Gold gilt nur der Getreidevorrat." />
+    <string id="AutoTrader_Mcm_KeepFoodDays_Hint" text="Auffüllziel für die gesamte Nahrung. Nur solange Euer Gold komfortabel ist (mindestens das Doppelte der Bargeldgrenze) und „Nahrung automatisch auffüllen“ an ist: Die günstigste Nahrung, Getreide zuerst, wird gekauft, bis die Nahrung so viele Tage reicht, und andere Nahrung als Getreide wird nicht darunter verkauft. Bei weniger Gold gilt nur der Getreidevorrat." />
     <string id="AutoTrader_Mcm_KeepGrainsMax_Name" text="Max. Getreide je Stapel" />
     <string id="AutoTrader_Mcm_KeepGrainsMax_Hint" text="Obergrenze gegen Hamstern für Getreide. Bei eingeschaltetem „Nahrung automatisch auffüllen“ wird sie auf das angehoben, was der Getreidevorrat braucht, und blockiert ihn so nie. Getreide darüber kann verkauft werden." />
     <string id="AutoTrader_Mcm_KeepConsumablesMax_Name" text="Max. andere Nahrung je Stapel" />
@@ -233,7 +233,7 @@
     <string id="AutoTrader_Report_Reason_BetterMarketNearby" text="Besserer Markt in der Nähe" />
     <string id="AutoTrader_Report_Reason_BelowPurchasePrice" text="Unter dem Einkaufspreis" />
     <string id="AutoTrader_Report_Reason_QuestGoods" text="Questwaren" />
-    <string id="AutoTrader_Report_Reason_FoodReserve" text="Für den Getreidevorrat gebraucht" />
+    <string id="AutoTrader_Report_Reason_FoodReserve" text="Als Nahrungsvorrat gebraucht" />
     <string id="AutoTrader_Report_Reason_NeededForUpgradesOrSpeed" text="Für Aufwertungen oder Tempo gebraucht" />
     <string id="AutoTrader_Report_Reason_NeededForCargo" text="Für den Laderaum gebraucht" />
     <string id="AutoTrader_Report_Reason_NeededForHerd" text="Für die Herde gebraucht" />

@@ -241,7 +241,7 @@ namespace AutoTrader
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepFoodDays_Name}Food days (top-up)", 0, 60, "0", Order = 6, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_KeepFoodDays_Hint}Top-up target for all food together. Only while your gold is comfortable (at least twice the cash floor) and 'Restock food automatically' is on: " +
-                "the cheapest food, grain first, is bought until the food lasts this many days. With less gold only the grain reserve applies.")]
+                "the cheapest food, grain first, is bought until the food lasts this many days, and food other than grain is not sold below it. With less gold only the grain reserve applies.")]
         [SettingPropertyGroup(SuppliesGroup, GroupOrder = 3)]
         public int KeepFoodDays { get; set; } = 14;
 

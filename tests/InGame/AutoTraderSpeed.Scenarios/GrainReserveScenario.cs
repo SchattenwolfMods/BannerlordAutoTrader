@@ -27,7 +27,7 @@ namespace AutoTraderSpeed.Scenarios
     /// grain reserve figures. G2 no-grain town (grain removed from the market, only fish, beer and cheese on sale; party without
     /// food): the stopgap buys the cheapest food only (reason FoodStopgap), no more than the shortfall, one FoodStopgap chat
     /// line. G3 trade food is not hoarded (party holds KeepGrainDays of grain plus 20 beer, the market has no beer): beer is
-    /// not kept with reason FoodReserve and the grain stays at or above the reserve.
+    /// kept with reason FoodReserve only within KeepFoodDays and the grain stays at or above the reserve.
     /// Checks read the newest trade report (reasons, lines, grain figures) and the party roster; the two chat lines are counted in
     /// the run's mod log (PrintMessage writes every chat line there), which is the only log-based part. Gold, party items, troops,
     /// MCM values, purchase records and the town's gold, market and stash are restored in the finally block; the campaign is never saved.
@@ -305,8 +305,10 @@ namespace AutoTraderSpeed.Scenarios
                 case "g3":
                 {
                     List<ReportLine> beerFoodReserve = report.Lines.Where(l => IsItem(l, foods.Beer) && l.Reason == ReportReason.FoodReserve).ToList();
-                    ctx.Check("g3.beer-not-reserve", beerFoodReserve.Count == 0 && grainDaysAfter >= keepGrainDays,
-                        "no beer line with reason FoodReserve (sold, or held for price reasons), and grain days after >= KeepGrainDays (" + keepGrainDays + ")",
+                    int foodTargetUnits = (int)Math.Ceiling(settings.KeepFoodDays * use);
+                    ctx.Check("g3.beer-not-reserve", (beerFoodReserve.Count == 0 || beerAfter <= foodTargetUnits) && grainDaysAfter >= keepGrainDays,
+                        "no beer line with reason FoodReserve above the food target of " + foodTargetUnits
+                        + " units (sold, or held for price reasons), and grain days after >= KeepGrainDays (" + keepGrainDays + ")",
                         "beer " + beerBefore + " -> " + beerAfter + ", beer lines: " + Describe(report.Lines.Where(l => IsItem(l, foods.Beer)))
                         + "; grain " + grainBefore + " -> " + grainAfter + " (" + grainDaysAfter + " days)");
                     break;

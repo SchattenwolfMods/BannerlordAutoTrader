@@ -13,12 +13,12 @@ namespace SpeedTradingTests
             bool junkCattle = false, bool hardwoodActive = false, int bufferPercent = 0,
             bool buyLivestock = false, bool keepLivestock = false, int foodUnits = int.MaxValue, bool restockFood = true,
             int foodDaysRemaining = int.MaxValue, int keepFoodDays = 0, bool foodUseUnknown = false,
-            bool tradeLivestock = false, int livestockUnits = 0, int livestockKeep = 0)
+            bool tradeLivestock = false, int livestockUnits = 0, int livestockKeep = 0, bool comfortable = false)
         {
             return new SellSettings(sellUpToTier, keepCrafted, collectFodder, hardwoodCount, hardwoodTarget,
                 hardwoodUnitValue, speedAware, protectPack, keepMountsAbove, grainUnits, grainTarget,
                 dailyUse, keepGrainsMax, keepConsumablesMax, junkCattle, hardwoodActive, bufferPercent, buyLivestock, keepLivestock,
-                foodUnits, restockFood, foodDaysRemaining, keepFoodDays, foodUseUnknown, tradeLivestock, livestockUnits, livestockKeep);
+                foodUnits, restockFood, foodDaysRemaining, keepFoodDays, foodUseUnknown, tradeLivestock, livestockUnits, livestockKeep, comfortable);
         }
 
         private static ItemView Hardwood()
@@ -140,6 +140,32 @@ namespace SpeedTradingTests
         {
             var d = SellGate.Evaluate(Food(amount: 500), Settings(grainUnits: 0, grainTarget: 5, keepConsumablesMax: 20), Budgets());
             Assert.Equal(SellVerdict.Sell, d.Verdict);
+        }
+
+        // The top-up buys food to KeepFoodDays while the gold is Comfortable, so selling it below that would only be
+        // bought back dearer (u = 10, target 14 days = 140 units).
+        [Theory]
+        [InlineData(true, true, 14, 60, 140, SellVerdict.Keep)]        // the unit would leave 139
+        [InlineData(true, true, 14, 60, 141, SellVerdict.CheckPrice)]  // surplus above the target still sells
+        [InlineData(true, true, 14, 140, 150, SellVerdict.CheckPrice)] // the grain alone covers the target
+        [InlineData(false, true, 14, 60, 140, SellVerdict.CheckPrice)] // not Comfortable (and the release pass): no top-up
+        [InlineData(true, false, 14, 60, 140, SellVerdict.CheckPrice)] // restock off: no top-up
+        [InlineData(true, true, 0, 60, 70, SellVerdict.CheckPrice)]    // no target: only the grain reserve rule
+        public void OtherFoodTheTopUpWouldBuyBackIsKept(bool comfortable, bool restock, int keepFoodDays, int grainUnits,
+            int foodUnits, SellVerdict expected)
+        {
+            var s = Settings(grainUnits: grainUnits, grainTarget: 5, dailyUse: 10.0, foodUnits: foodUnits, restockFood: restock,
+                keepFoodDays: keepFoodDays, comfortable: comfortable);
+            SellDecision d = SellGate.Evaluate(Food(amount: 10), s, Budgets());
+            Assert.Equal(expected, d.Verdict);
+            Assert.Equal(expected == SellVerdict.Keep ? ReportReason.FoodReserve : ReportReason.None, d.Code);
+        }
+
+        [Fact]
+        public void TheFoodTargetDoesNotHoldBackGrain()
+        {
+            var s = Settings(grainUnits: 60, grainTarget: 5, dailyUse: 10.0, foodUnits: 60, keepFoodDays: 14, comfortable: true);
+            Assert.Equal(SellVerdict.CheckPrice, SellGate.Evaluate(Food(amount: 60, grain: true), s, Budgets()).Verdict);
         }
 
         [Fact]

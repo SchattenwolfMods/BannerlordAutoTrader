@@ -30,6 +30,15 @@ namespace SpeedTradingTests
             Assert.Contains(lockCheck, body);
         }
 
+        // The sell gate must judge "Comfortable" by the band the buy gate tops food up with.
+        [Theory]
+        [InlineData("private BuySettings BuildBuySettings()", "private void ConsumeBuyBudget(", "RunBand() == CashBand.Comfortable")]
+        [InlineData("private SellSettings BuildSellSettings()", "private int EffectiveSellUpToTier()", "comfortable: RunBand() == CashBand.Comfortable")]
+        public void BothGates_ReadTheRunBand(string from, string to, string wiring)
+        {
+            Assert.Contains(wiring, Between(Source("AutoTraderLogic.cs"), from, to));
+        }
+
         [Fact]
         public void UpgradeReserve_ReadsTheRequirementOfTheUpgradeTargets()
         {

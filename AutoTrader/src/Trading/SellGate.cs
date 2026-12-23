@@ -127,7 +127,10 @@ namespace AutoTrader.Trading
         /// <summary>Days all food together lasts (the game's figure); read only with the food restock off.</summary>
         public readonly int FoodDaysRemaining;
 
-        /// <summary>KeepFoodDays: with the restock off, all food is kept while it lasts no more than this (as on main).</summary>
+        /// <summary>
+        /// KeepFoodDays: with the restock off, all food is kept while it lasts no more than this (as on main); with it on
+        /// and Comfortable gold, other food is not sold below this many days.
+        /// </summary>
         public readonly int KeepFoodDays;
 
         /// <summary>Reading the daily food use failed this run: all food stays (fail-closed).</summary>
@@ -157,14 +160,19 @@ namespace AutoTrader.Trading
         /// <summary>The animals trade never sells for price, see <see cref="LivestockTrade.KeepFloor"/>.</summary>
         public readonly int LivestockKeep;
 
+        /// <summary>The run's band is Comfortable, so the buy side tops food up to KeepFoodDays; false in the release pass.</summary>
+        public readonly bool Comfortable;
+
         public SellSettings(int sellUpToTier, bool keepPlayerCraftedWeapons, bool collectSmeltFodder,
             int hardwoodCount, int hardwoodTarget, int hardwoodUnitValue, bool speedAwareMounts,
             bool protectPackAnimals, int keepMountsAboveValue, int grainUnits, int grainTarget,
             double dailyFoodUse, int keepGrainsMax, int keepConsumablesMax, bool junkCattle, bool hardwoodTargetActive = false,
             int bufferPercent = 0, bool buyLivestock = false, bool keepLivestock = false,
             int foodUnits = int.MaxValue, bool restockFood = true, int foodDaysRemaining = int.MaxValue, int keepFoodDays = 0,
-            bool foodUseUnknown = false, bool tradeLivestock = false, int livestockUnits = 0, int livestockKeep = 0)
+            bool foodUseUnknown = false, bool tradeLivestock = false, int livestockUnits = 0, int livestockKeep = 0,
+            bool comfortable = false)
         {
+            Comfortable = comfortable;
             TradeLivestock = tradeLivestock;
             LivestockUnits = livestockUnits;
             LivestockKeep = livestockKeep;
@@ -278,8 +286,11 @@ namespace AutoTrader.Trading
                 // enough afterwards (FoodReserve.MayLeave). What may leave is ordinary resale (price logic, caps).
                 // Without the food restock the main rule holds in addition: all food stays while it lasts no more than
                 // KeepFoodDays. An unreadable daily food use keeps all food (fail-closed).
+                // With the restock on and Comfortable gold, other food within KeepFoodDays stays: the top-up would buy it back.
                 if (item.Amount > 0 && (s.FoodUseUnknown
                     || (!s.RestockFood && s.FoodDaysRemaining <= s.KeepFoodDays)
+                    || (!item.IsGrain && s.RestockFood && s.Comfortable
+                        && !FoodReserve.MayLeave(false, s.GrainUnits, s.FoodUnits, s.KeepFoodDays, s.DailyFoodUse))
                     || !FoodReserve.MayLeave(item.IsGrain, s.GrainUnits, s.FoodUnits, s.GrainTarget, s.DailyFoodUse)))
                 {
                     return new SellDecision(SellVerdict.Keep, "food reserve not covered", code: ReportReason.FoodReserve);

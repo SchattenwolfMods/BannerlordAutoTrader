@@ -46,6 +46,10 @@ expensive trade foods must not be used up as food. Before this slice (verified i
    With no daily use (`u = 0`) nothing is eaten and food is ordinary resale. With Resupply off the main rule holds in addition: all
    food is kept while `foodDays <= KeepFoodDays`. If reading `u` failed this run (exception, not a real 0) all food is kept on the
    sell side, in the release and in the warehouse deposit (fail-closed).
+   **Food target.** With Resupply on and the run's band Comfortable, a non-grain unit may also leave only while the grain alone, or
+   all food after the unit is gone, covers `ceil(KeepFoodDays x u)` (`SellSettings.Comfortable`, reason `FoodReserve`). Otherwise the
+   top-up of rule 2 would buy the same days back, often dearer, in the same town. Food above the target still sells; grain keeps its
+   own floor `R`. Below Comfortable, in the release pass and with `KeepFoodDays = 0` this adds nothing.
 7. **Release pass** (`CashFloor.IsReleasable`): food counts as a trade good; the sell gate verdict and a per-unit check of the
    release loop (`MayLeave`, `ReleaseMarket.SellUnit`) keep the grain floor and the other-food rule of rule 6. The warehouse deposit
    obeys the same rule for a whole stack (`FoodReserve.LeavableUnits`, Review decision Re-review K-1).
@@ -109,7 +113,8 @@ including reserve grain; this is intentional, since more capacity helps.
 The warehouse deposit keeps the grain reserve and, on top, enough food of any kind for `KeepFoodDays` days
 (`FoodReserve.DepositableUnits`). Food the party still owes from starving (`PartyBase.RemainingFoodPercentage`) is kept
 as well, because the game counts it against the food days. A party already below the target stores no food.
-Selling and the release loop are unchanged: they still go down to the grain reserve.
+Selling keeps the target for non-grain food only while the gold is Comfortable (rule 6); the release loop still goes down to
+the grain reserve.
 
 ## While waiting in a town
 - Every game hour spent in a town (time passes there only while waiting or resting), with restock on, trade access and no

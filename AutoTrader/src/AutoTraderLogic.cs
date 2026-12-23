@@ -2172,7 +2172,8 @@ namespace AutoTrader
                 _foodUseUnknown,
                 tradeLivestock: _tradeLivestockRun,
                 livestockUnits: _herdLedger.Livestock,
-                livestockKeep: _livestockKeep);
+                livestockKeep: _livestockKeep,
+                comfortable: RunBand() == CashBand.Comfortable);
         }
 
         /// <summary>
