@@ -244,21 +244,19 @@ namespace AutoTrader
         // Mounts of the given category that pending troop upgrades would consume.
         private static int CountUpgradeDemand(ItemCategory category)
         {
-            int count = 0;
+            var troops = new List<(CharacterObject Troop, int Number)>();
             TroopRoster roster = PartyBase.MainParty.MemberRoster;
             for (int i = 0; i < roster.Count; i++)
             {
                 CharacterObject c = roster.GetCharacterAtIndex(i);
-                if (c == null || c.IsHero)
+                if (c != null && !c.IsHero)
                 {
-                    continue;
-                }
-                if (c.UpgradeRequiresItemFromCategory == category)
-                {
-                    count += roster.GetElementNumber(i);
+                    troops.Add((c, roster.GetElementNumber(i)));
                 }
             }
-            return count;
+            return UpgradeMountDemand.Count(troops,
+                troop => troop.UpgradeTargets ?? Array.Empty<CharacterObject>(),
+                target => target != null && target.UpgradeRequiresItemFromCategory == category);
         }
 
         public int GetWarMountUpgradeReserve()

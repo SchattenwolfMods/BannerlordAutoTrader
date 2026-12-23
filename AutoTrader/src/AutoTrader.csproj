@@ -279,6 +279,7 @@
     <Compile Include="SpeedTrading\PartySnapshot.cs" />
     <Compile Include="SpeedTrading\MountRecommendation.cs" />
     <Compile Include="SpeedTrading\PartySpeedAdvisor.cs" />
+    <Compile Include="SpeedTrading\UpgradeMountDemand.cs" />
     <Compile Include="Warsails\WarsailsDetector.cs" />
     <Compile Include="Warsails\WarsailsHelper.cs" />
   </ItemGroup>

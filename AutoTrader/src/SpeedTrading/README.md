@@ -69,7 +69,7 @@ not look at ships; the setting does not change its behaviour at sea.
 | Pack animals | only when the cargo does not fit, capped by herd headroom | herd surplus, but never into overburden |
 | Livestock | with "Buy livestock": up to `members - buffer band - pack - kept spare mounts` | herd surplus first (carries nothing), keeping a food reserve |
 
-Upgrade demand comes from `CharacterObject.UpgradeRequiresItemFromCategory`; categories
+Upgrade demand comes from `UpgradeRequiresItemFromCategory` of the troop's upgrade targets (`UpgradeMountDemand`); categories
 from `DefaultItemCategories` (`horse`, `war_horse`, `noble_horse`, `sumpter_horse`) plus
 `HorseComponent.IsPackAnimal`, which covers mules and sumpters alike. Mounts priced at or
 above "Keep mounts worth at least" are never sold, which protects unique and named mounts
