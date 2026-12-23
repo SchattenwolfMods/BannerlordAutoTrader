@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Fixed: while your gold is comfortable, food other than grain is no longer sold below the food days target. Before, it was sold and then bought back, often dearer, in the same town.
+- Fixed: while your gold is comfortable, food is no longer sold below the food days target. Before, it was sold and then bought back, often dearer, in the same town.
 - Fixed: large parties can now reach the food days target. The grain limit was raised only to what the grain reserve needs, so the top-up stopped early.
 - Fixed: a party with less than three days of food now buys food for the reserve from the gold kept for wages. Before, it bought nothing when its gold covered the food but not the wages.
 - Storing goods in the warehouse no longer leaves the party with less food than the food days target.

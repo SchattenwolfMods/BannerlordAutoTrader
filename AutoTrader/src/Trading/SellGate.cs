@@ -286,11 +286,13 @@ namespace AutoTrader.Trading
                 // enough afterwards (FoodReserve.MayLeave). What may leave is ordinary resale (price logic, caps).
                 // Without the food restock the main rule holds in addition: all food stays while it lasts no more than
                 // KeepFoodDays. An unreadable daily food use keeps all food (fail-closed).
-                // With the restock on and Comfortable gold, other food within KeepFoodDays stays: the top-up would buy it back.
+                // With the restock on and Comfortable gold, food within KeepFoodDays stays: the top-up would buy it back.
+                // Grain counts no grain reserve here, or selling it would be allowed by the very grain that leaves.
                 if (item.Amount > 0 && (s.FoodUseUnknown
                     || (!s.RestockFood && s.FoodDaysRemaining <= s.KeepFoodDays)
-                    || (!item.IsGrain && s.RestockFood && s.Comfortable
-                        && !FoodReserve.MayLeave(false, s.GrainUnits, s.FoodUnits, s.KeepFoodDays, s.DailyFoodUse))
+                    || (s.RestockFood && s.Comfortable
+                        && !FoodReserve.MayLeave(false, item.IsGrain ? 0 : s.GrainUnits, s.FoodUnits, s.KeepFoodDays,
+                            s.DailyFoodUse))
                     || !FoodReserve.MayLeave(item.IsGrain, s.GrainUnits, s.FoodUnits, s.GrainTarget, s.DailyFoodUse)))
                 {
                     return new SellDecision(SellVerdict.Keep, "food reserve not covered", code: ReportReason.FoodReserve);

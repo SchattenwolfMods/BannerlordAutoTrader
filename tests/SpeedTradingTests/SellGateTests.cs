@@ -161,11 +161,18 @@ namespace SpeedTradingTests
             Assert.Equal(expected == SellVerdict.Keep ? ReportReason.FoodReserve : ReportReason.None, d.Code);
         }
 
-        [Fact]
-        public void TheFoodTargetDoesNotHoldBackGrain()
+        // The top-up restocks grain first, so grain above the reserve sold below the food target comes back too.
+        [Theory]
+        [InlineData(true, true, 60, SellVerdict.Keep)]
+        [InlineData(true, true, 140, SellVerdict.Keep)]        // the unit would leave 139
+        [InlineData(true, true, 141, SellVerdict.CheckPrice)]  // surplus above the target still sells
+        [InlineData(false, true, 60, SellVerdict.CheckPrice)]  // not Comfortable: no top-up
+        [InlineData(true, false, 60, SellVerdict.CheckPrice)]  // restock off: no top-up
+        public void GrainTheTopUpWouldBuyBackIsKept(bool comfortable, bool restock, int units, SellVerdict expected)
         {
-            var s = Settings(grainUnits: 60, grainTarget: 5, dailyUse: 10.0, foodUnits: 60, keepFoodDays: 14, comfortable: true);
-            Assert.Equal(SellVerdict.CheckPrice, SellGate.Evaluate(Food(amount: 60, grain: true), s, Budgets()).Verdict);
+            var s = Settings(grainUnits: units, grainTarget: 5, dailyUse: 10.0, foodUnits: units, restockFood: restock,
+                keepFoodDays: 14, comfortable: comfortable);
+            Assert.Equal(expected, SellGate.Evaluate(Food(amount: 10, grain: true), s, Budgets()).Verdict);
         }
 
         [Fact]
@@ -193,7 +200,7 @@ namespace SpeedTradingTests
         public void GrainCapCoversTheFoodTarget_AsOnTheBuySide(bool restock, int keepFoodDays, int grain, SellVerdict expected)
         {
             var s = Settings(grainUnits: grain, grainTarget: 5, dailyUse: 30.0, keepGrainsMax: 100, foodUnits: grain,
-                restockFood: restock, keepFoodDays: keepFoodDays, comfortable: true);
+                restockFood: restock, keepFoodDays: keepFoodDays); // not Comfortable: the cap alone decides
             Assert.Equal(expected, SellGate.Evaluate(Food(amount: grain, grain: true), s, Budgets()).Verdict);
         }
 
