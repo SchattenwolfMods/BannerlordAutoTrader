@@ -74,10 +74,12 @@ namespace AutoTrader
                 ? MobileParty.ConversationParty.ItemRoster
                 : Settlement.CurrentSettlement.ItemRoster;
             int cheapest = 0;
+            List<string> locks = GetLocks();
             foreach (ItemRosterElement element in merchant)
             {
                 ItemObject item = element.EquipmentElement.Item;
-                if (item == null || element.Amount <= 0 || !AutoTraderHelpers.IsConsumable(item))
+                if (item == null || element.Amount <= 0 || !AutoTraderHelpers.IsConsumable(item)
+                    || IsLocked(element.EquipmentElement, locks))
                 {
                     continue;
                 }
@@ -97,9 +99,11 @@ namespace AutoTrader
                 ? MobileParty.ConversationParty.ItemRoster
                 : Settlement.CurrentSettlement.ItemRoster;
             int price = 0;
+            List<string> locks = GetLocks();
             foreach (ItemRosterElement element in merchant)
             {
-                if (element.EquipmentElement.Item == DefaultItems.Grain && element.Amount > 0)
+                if (element.EquipmentElement.Item == DefaultItems.Grain && element.Amount > 0
+                    && !IsLocked(element.EquipmentElement, locks))
                 {
                     price = _inventoryLogic.GetItemPrice(element.EquipmentElement, true);
                     break;

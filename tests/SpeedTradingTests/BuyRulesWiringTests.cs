@@ -19,6 +19,38 @@ namespace SpeedTradingTests
             Assert.Contains("_logicConnector.IsItemLocked()", body);
         }
 
+        // A locked stack cannot be bought, so it must not block the stand-in food or price the reserve.
+        [Theory]
+        [InlineData("public int GetCheapestFoodPrice()", "public int GetGrainPrice()", "|| IsLocked(element.EquipmentElement, locks))")]
+        [InlineData("public int GetGrainPrice()", "public int GetAveragePurchasePrice()", "&& !IsLocked(element.EquipmentElement, locks))")]
+        public void FoodPrices_CountOnlyStacksThatAreNotLocked(string from, string to, string lockCheck)
+        {
+            string body = Between(Source("AutoTraderLogicConnector.Market.cs"), from, to);
+
+            Assert.Contains(lockCheck, body);
+        }
+
+        [Fact]
+        public void UpgradeReserve_ReadsTheRequirementOfTheUpgradeTargets()
+        {
+            string body = Between(Source("AutoTraderLogicConnector.Party.cs"), "int CountUpgradeDemand(", "public int GetWarMountUpgradeReserve()");
+
+            Assert.Contains("troop => troop.UpgradeTargets", body);
+            Assert.Contains("target.UpgradeRequiresItemFromCategory == category", body);
+        }
+
+        [Theory]
+        [InlineData("DefaultPerks.Scouting.BeastWhisperer")]
+        [InlineData("DefaultPerks.Riding.DeeperSacks")]
+        [InlineData("DefaultPerks.Steward.ArenicosMules")]
+        [InlineData("DefaultPerks.Trade.CaravanMaster")]
+        public void PackAnimalCapacity_CountsThePerk(string perk)
+        {
+            string body = Between(Source("AutoTraderLogicConnector.Party.cs"), "public float GetPackAnimalCapacity()", "public float GetInventoryCapacity()");
+
+            Assert.Contains(perk, body);
+        }
+
         [Fact]
         public void MinimalistPreset_BuysNoHardwoodAndNoSmeltFodder()
         {
