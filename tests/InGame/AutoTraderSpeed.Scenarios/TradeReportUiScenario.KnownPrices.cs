@@ -53,6 +53,7 @@ namespace AutoTraderSpeed.Scenarios
 
                 // ---- A. before the visit: only towns with a rumour, else the note ----
                 Dictionary<string, TradeRumor> before = RumorsByTownName(surplus, town);
+                int townStock = town.ItemRoster.GetItemNumber(surplus);
                 KnownRun first = new KnownRun();
                 foreach (ScenarioStep step in EntryRun(settings, town, surplus, history, first))
                 {
@@ -140,6 +141,8 @@ namespace AutoTraderSpeed.Scenarios
                 // ---- C. switch off: live prices, no validity ----
                 settings.OnlyKnownPrices = false;
                 AutoTraderMcmSettings.Apply();
+                // The two sales above flooded the town: take them out again, or the price is too low to sell.
+                town.ItemRoster.AddToCounts(surplus, townStock - town.ItemRoster.GetItemNumber(surplus));
                 KnownRun off = new KnownRun();
                 foreach (ScenarioStep step in EntryRun(settings, town, surplus, history, off))
                 {
@@ -149,7 +152,7 @@ namespace AutoTraderSpeed.Scenarios
                     && off.Sold.NearbyBest.All(n => Settlement.All.Any(s => s.IsTown && s.Name.ToString() == n.TownName));
                 ctx.Check("known.off-live", live && !off.Log.Contains("rumours read="),
                     "switch off: plain town names, no rumour list read",
-                    off.Sold == null ? "no sold line" : string.Join(", ", off.Sold.NearbyBest.Select(n => n.TownName)));
+                    off.Sold == null ? "no sold line, stock " + town.ItemRoster.GetItemNumber(surplus) + "/" + townStock + ", runs " + history.Count : string.Join(", ", off.Sold.NearbyBest.Select(n => n.TownName)));
             }
             finally
             {

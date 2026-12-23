@@ -98,6 +98,7 @@ namespace AutoTraderSpeed.Scenarios
             int originalRadius = settings.SearchRadius;
             int originalCapacity = settings.MaxTotalCapacity;
             bool originalDebug = settings.DebugMode;
+            bool originalKnownPrices = settings.OnlyKnownPrices;
             bool originalBuyGoods = settings.BuyGoods;
             bool originalSellGoods = settings.SellGoods;
             bool originalNoLoss = settings.NoLossSales;
@@ -122,6 +123,8 @@ namespace AutoTraderSpeed.Scenarios
                 settings.SearchRadius = Radius;
                 ctx.Log("purchase records set aside for the scenario: " + record.IsolateFromEarlierPurchases());
                 settings.DebugMode = true;
+                // The price gap comes from a live nearby scan, not from rumours.
+                settings.OnlyKnownPrices = false;
                 settings.SellGoods = true;
                 // No trade-good purchases: X is a trade good, so buying could change its count and record.
                 settings.BuyGoods = false;
@@ -272,6 +275,7 @@ namespace AutoTraderSpeed.Scenarios
                 settings.SearchRadius = originalRadius;
                 settings.MaxTotalCapacity = originalCapacity;
                 settings.DebugMode = originalDebug;
+                settings.OnlyKnownPrices = originalKnownPrices;
                 settings.BuyGoods = originalBuyGoods;
                 settings.SellGoods = originalSellGoods;
                 settings.NoLossSales = originalNoLoss;
