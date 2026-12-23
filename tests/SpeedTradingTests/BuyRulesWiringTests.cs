@@ -61,6 +61,17 @@ namespace SpeedTradingTests
             Assert.Contains("target.UpgradeRequiresItemFromCategory == category", body);
         }
 
+        // A broke party needs the gold for food. The run's band is known only after the cash floor, so the mount
+        // plan is figured again then.
+        [Fact]
+        public void UpgradeHorses_AreHeldOnlyWhileTheGoldIsComfortable()
+        {
+            string logic = Source("AutoTraderLogic.cs");
+
+            Assert.Contains("ReserveUpgradeMountsValue && _startBand == CashBand.Comfortable", logic);
+            Assert.Matches(@"ComputeCashFloor\(\);\s*(//[^\n]*\s*)*if \(_startBand != CashBand\.Comfortable\)\s*\{\s*ComputeMountBudgets\(\);", logic);
+        }
+
         [Fact]
         public void HeldCharcoal_ReachesTheBuyRankingAndTheBuyGate()
         {

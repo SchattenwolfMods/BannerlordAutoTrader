@@ -314,6 +314,11 @@ namespace AutoTrader
 
                 TradeScreenOpened = !headless;
                 ComputeCashFloor();
+                // The mount plan of the run start assumed Comfortable gold.
+                if (_startBand != CashBand.Comfortable)
+                {
+                    ComputeMountBudgets();
+                }
                 // The reserve grain is only known once the daily food use is read above; without a buy before the
                 // first sale the flag would still be the one from the run start, judged without the reserve.
                 _overCargoQuota = BuyGate.OverCargoQuota(_lastCapacity, _lastWeight, AutoTraderConfig.UseInventorySpaceValue,
@@ -953,7 +958,9 @@ namespace AutoTrader
             _sellLivestockBudget = 0;
             _buyLivestockBudget = 0;
 
-            int regularReserve = AutoTraderConfig.ReserveUpgradeMountsValue ? _logicConnector.GetRegularMountUpgradeReserve() : 0;
+            // Ordinary horses are held only while the gold is Comfortable: a party short of gold needs it for food.
+            int regularReserve = AutoTraderConfig.ReserveUpgradeMountsValue && _startBand == CashBand.Comfortable
+                ? _logicConnector.GetRegularMountUpgradeReserve() : 0;
             int warReserve = AutoTraderConfig.ReserveUpgradeMountsValue ? _logicConnector.GetWarMountUpgradeReserve() : 0;
             int nobleReserve = AutoTraderConfig.ReserveUpgradeMountsValue ? _logicConnector.GetNobleMountUpgradeReserve() : 0;
 
