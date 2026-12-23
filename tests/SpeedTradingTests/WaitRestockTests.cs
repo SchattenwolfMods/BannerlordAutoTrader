@@ -136,6 +136,18 @@ namespace SpeedTradingTests
             Assert.Contains("_restockOnly && !(decision.Verdict == BuyVerdict.Buy && CashFloor.IsFoodReserveBuy(decision.Code))", source);
         }
 
+        // Grain that runs out or gets too dear mid-pass must not leave the stand-in food to the try a day later:
+        // a second restock pass counts grain as not on sale.
+        [Fact]
+        public void GrainThatCannotBeBought_LeavesTheStandInToTheSameWaitingRun()
+        {
+            string source = Source("AutoTraderLogic.cs");
+
+            Assert.Matches(@"BuyProcess\(RestockFilter\);\s*if \(_restockOnly\)\s*\{\s*(//[^\n]*\s*)*_grainPassDone = true;\s*BuyProcess\(RestockFilter\);", source);
+            Assert.Contains("_grainOnSale = !_grainPassDone && _logicConnector.GetGrainPrice() > 0;", source);
+            Assert.Contains("_grainPassDone = false;", source);
+        }
+
         private static string Source(string file)
         {
             string dir = AppContext.BaseDirectory;

@@ -2,13 +2,14 @@
 
 ## [Unreleased]
 
+- Fixed: while waiting in a town, other food is now bought at once when the grain sells out or gets too dear. Before, this waited for the next try a day later.
 - Fixed: while your gold is comfortable, food is no longer sold below the food days target. Before, it was sold and then bought back, often dearer, in the same town.
 - Fixed: large parties can now reach the food days target. The grain limit was raised only to what the grain reserve needs, so the top-up stopped early.
 - Fixed: a party with less than three days of food now buys food for the reserve from the gold kept for wages. Before, it bought nothing when its gold covered the food but not the wages.
 - Storing goods in the warehouse no longer leaves the party with less food than the food days target.
 - Fixed: weapons and armour are no longer bought for resale when selling them is switched off, or above the tier the trader may sell. Such gear only piled up.
 - Fixed: mounts kept back for troop upgrades now follow the troop you upgrade to, as the game does. Before, war mounts could be sold although an upgrade needed them, and kept although none did.
-- Fixed: ordinary horses that pending troop upgrades need are no longer sold as spare mounts, as far as the herd has room for them.
+- Fixed: ordinary horses that pending troop upgrades need are no longer sold as spare mounts, as far as the herd has room for them. While your gold is not comfortable they are sold as before, so the gold is there for food.
 - Fixed: charcoal you carry counts towards the hardwood target, so no extra wood is bought for it.
 - Fixed: the finest ingot, which is never refined further, no longer raises the hardwood target.
 - A failed run puts one line in the chat instead of the full stack trace, which is now written to AutoTrader.log.

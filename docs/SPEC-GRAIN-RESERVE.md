@@ -91,7 +91,7 @@ including reserve grain; this is intentional, since more capacity helps.
   `TradeReportVM`, `TradeReportPresenter`). History format `ATR3` adds two tokens per report; `ATR1` and `ATR2` are still read.
   Downgrading to an earlier mod version empties the history (like the cash floor change).
 - Chat, at most one line per run, only when the reserve was bought or a stopgap happened (stopgap wins if both):
-  `Grain reserve: bought 15 grain (6 days now).` / `No grain on sale here: bought 8 Fish as a stopgap (grain reserve 2 of 5 days).`
+  `Grain reserve: bought 15 grain (6 days now).` / `No grain to be had here: bought 8 Fish as a stopgap (grain reserve 2 of 5 days).`
   (the "of N" is `KeepGrainDays`). DE texts in `std_autotrader_strings_de.xml`.
 - Log: no food line of its own. Every food unit is in the `[buy]`/`[sell]` lines with its reason (`GrainReserve`, `FoodStopgap`,
   `FoodReserveRestock`, `FoodReserve` in `[held]`), and `[run] start`/`[run] end` carry `grain=<grainDays>/<R>d food=<foodDays>d`
@@ -123,6 +123,8 @@ the grain reserve.
 - The run is headless and buys food reserve units only (`GrainReserve`, `FoodStopgap`, `FoodReserveRestock`), with the rules
   above: nothing is sold, stored or bought for resale. Food-only mode applies at once, so below the food need the wage
   reserve may be spent on grain.
+- Grain that sells out or cannot be paid for: a second restock pass of the same run counts grain as not on sale, so the
+  stopgap (or the top-up with other food) applies at once, with the same targets and gold, cargo and stock limits.
 - A try that leaves the food below the trigger is repeated after 24 game hours, not sooner. If fewer than `max(R, 1)` days
   are left, one chat message per visit says so. Leaving the town resets both.
 - Log: `[wait] town=<name> food=<before>d now=<after>d threshold=<t>d` per try, besides the usual `[run]`/`[buy]` lines.
