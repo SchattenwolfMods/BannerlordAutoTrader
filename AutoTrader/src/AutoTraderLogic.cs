@@ -1332,6 +1332,11 @@ namespace AutoTrader
                 AutoTraderHelpers.PrintDebugMessage(" - skipping because it is not a consumable");
                 return true;
             }
+            if (_logicConnector.IsItemLocked())
+            {
+                AutoTraderHelpers.PrintDebugMessage(" - skipping restock: locked in the inventory");
+                return true;
+            }
             // Only grain restocks the reserve; other food only as a stopgap while the market has no grain.
             if (_logicConnector.IsItemGrain())
             {

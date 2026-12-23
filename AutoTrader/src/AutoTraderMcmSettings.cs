@@ -602,6 +602,7 @@ namespace AutoTrader
                 BuyGoods = false,
                 BuyConsumables = false,
                 Resupply = false,
+                HardwoodSupply = Choice(HardwoodSupplies, 0),
                 BuyPackAnimals = false
             });
         }
