@@ -145,7 +145,7 @@ namespace AutoTrader
         // --- 2. Budget & Capacity -------------------------------------------
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepWages_Name}Keep wages (days)", 0, 30, "0", Order = 0, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_KeepWages_Hint}Gold kept back for this many days of troop wages (part of the cash floor).")]
+            HintText = "{=AutoTrader_Mcm_KeepWages_Hint}Gold kept back for this many days of troop wages (part of the cash floor). Only the food restock may use it, when the party is about to run out of food.")]
         [SettingPropertyGroup(BudgetGroup, GroupOrder = 1)]
         public int KeepWages { get; set; } = 3;
 

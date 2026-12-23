@@ -476,16 +476,19 @@ namespace AutoTrader
             return (long)_availablePlayerGold + _wageNeed;
         }
 
-        // Gold the buy side may spend: the wage reserve is off limits, except for food when nothing else is left.
+        // Gold the buy side may spend: the wage reserve is off limits, except for reserve food in food-only mode or
+        // while the food is urgent (CashFloor.WageReserveSpendable).
         private int BuyGold()
         {
             return _useWageReserve ? _availablePlayerGold + _wageNeed : _availablePlayerGold;
         }
 
-        // The gold the ranking sees: the whole gold in food-only mode, as the food restock may spend it.
-        private int RankGold()
+        // The gold the ranking sees: the whole gold when the food restock may spend it (food-only mode or urgent food).
+        private int RankGold(int foodDays, int grainDays)
         {
-            return _foodOnly ? _availablePlayerGold + _wageNeed : _availablePlayerGold;
+            bool urgent = AutoTraderConfig.ResupplyValue
+                && CashFloor.FoodIsUrgent(foodDays, grainDays, AutoTraderConfig.KeepGrainDaysValue);
+            return _foodOnly || urgent ? _availablePlayerGold + _wageNeed : _availablePlayerGold;
         }
 
         // After a release every buy except food up to MinFoodDays may spend only gold above 2C (CashFloor.AllowedAfterRelease).
@@ -1229,7 +1232,7 @@ namespace AutoTrader
 
             // Rank by purpose tier, then by profit per share of the remaining gold and cargo space.
             // The budgets are a snapshot: the order is fixed before the first purchase.
-            float rankGold = RankGold();
+            float rankGold = RankGold(foodDays, grainDays);
             float rankCapacity = _availableInventoryCapacity;
             List<BuyCandidate> ordered = BuyRanking.Order(candidates, rankGold, rankCapacity);
             foreach (BuyCandidate c in ordered)
@@ -1765,7 +1768,8 @@ namespace AutoTrader
             }
             if (decision.Verdict == BuyVerdict.Buy)
             {
-                _useWageReserve = CashFloor.WageReserveSpendable(_foodOnly, decision.Code, GrainDaysNow(), AutoTraderConfig.KeepGrainDaysValue);
+                _useWageReserve = CashFloor.WageReserveSpendable(_foodOnly, decision.Code, settings.GrainDays, settings.KeepGrainDays,
+                    settings.FoodDaysRemaining);
                 if (!CheckBasicBuyRequirements(amount, buyoutPrice, decision.Code))
                 {
                     return false;

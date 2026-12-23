@@ -408,8 +408,8 @@ namespace SpeedTradingTests
             {
                 Assert.True(CashFloor.AllowedAfterRelease(reason, 4, 5, 900, 1117, 321));
                 Assert.False(CashFloor.AllowedAfterRelease(reason, 5, 5, 900, 1117, 321));
-                Assert.True(CashFloor.WageReserveSpendable(true, reason, 4, 5));
-                Assert.False(CashFloor.WageReserveSpendable(true, reason, 5, 5));
+                Assert.True(CashFloor.WageReserveSpendable(true, reason, 4, 5, 10));
+                Assert.False(CashFloor.WageReserveSpendable(true, reason, 5, 5, 10));
             }
         }
 

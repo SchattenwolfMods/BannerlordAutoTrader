@@ -479,7 +479,46 @@ namespace SpeedTradingTests
         [InlineData(false, ReportReason.FoodReserveRestock, 2, false)]  // not food-only: never
         public void WageReserve_OnlyForTheFoodRestockInFoodOnlyMode(bool foodOnly, ReportReason reason, int foodDays, bool expected)
         {
-            Assert.Equal(expected, CashFloor.WageReserveSpendable(foodOnly, reason, foodDays, 5));
+            Assert.Equal(expected, CashFloor.WageReserveSpendable(foodOnly, reason, foodDays, 5, 10));
+        }
+
+        [Theory]
+        [InlineData(ReportReason.GrainReserve, 0, 0, true)]
+        [InlineData(ReportReason.FoodStopgap, 0, 2, true)]
+        [InlineData(ReportReason.GrainReserve, 0, 3, false)]        // three days of any food: no longer urgent
+        [InlineData(ReportReason.GrainReserve, 5, 2, false)]        // the grain reserve is covered
+        [InlineData(ReportReason.ResaleProfit, 0, 0, false)]        // food for resale stays on the normal gold
+        [InlineData(ReportReason.PackAnimalForCargo, 0, 0, false)]
+        [InlineData(ReportReason.LivestockForTrade, 0, 0, false)]
+        public void WageReserve_IsOpenForReserveFoodWhileFoodIsUrgent(ReportReason reason, int grainDays, int foodDays, bool expected)
+        {
+            Assert.Equal(expected, CashFloor.WageReserveSpendable(false, reason, grainDays, 5, foodDays));
+        }
+
+        [Fact]
+        public void GoldBetweenTheFoodNeedAndTheWages_BuysFoodUpToThreeDays()
+        {
+            // W = 900, u = 10, R = 5, grain at 10: F = 500 and gold 600 is not food-only, yet the gold after wages is negative.
+            const int wages = 900;
+            const double use = 10.0;
+            long gold = 600;
+            int grain = 0;
+            Assert.False(CashFloor.FoodOnly(gold, 0, CashFloor.FoodNeed(5, 0, use, 10), true));
+
+            while (true)
+            {
+                int days = FoodReserve.GrainDays(grain, use);
+                bool wagesOpen = CashFloor.WageReserveSpendable(false, ReportReason.GrainReserve, days, 5, days);
+                if (10 >= (wagesOpen ? gold : gold - wages))
+                {
+                    break;
+                }
+                grain++;
+                gold -= 10;
+            }
+
+            Assert.Equal(30, grain);
+            Assert.Equal(300, gold);
         }
 
         // --- food first -------------------------------------------------------
@@ -666,7 +705,7 @@ namespace SpeedTradingTests
         [InlineData(true, 5, 5)]
         public void LivestockForTrade_NeverUsesTheWageReserve(bool foodOnly, int grainDays, int keepGrainDays)
         {
-            Assert.False(CashFloor.WageReserveSpendable(foodOnly, ReportReason.LivestockForTrade, grainDays, keepGrainDays));
+            Assert.False(CashFloor.WageReserveSpendable(foodOnly, ReportReason.LivestockForTrade, grainDays, keepGrainDays, 0));
         }
 
         [Theory]

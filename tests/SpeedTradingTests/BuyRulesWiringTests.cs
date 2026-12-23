@@ -39,6 +39,19 @@ namespace SpeedTradingTests
             Assert.Contains(wiring, Between(Source("AutoTraderLogic.cs"), from, to));
         }
 
+        // The urgent-food exception needs the food days of the unit being bought, and the ranking the same gold.
+        [Theory]
+        [InlineData("private bool CanBuy(", "private bool CanBuyTradeLivestock(",
+            "CashFloor.WageReserveSpendable(_foodOnly, decision.Code, settings.GrainDays, settings.KeepGrainDays,")]
+        [InlineData("private bool CanBuy(", "private bool CanBuyTradeLivestock(", "settings.FoodDaysRemaining)")]
+        [InlineData("private void BuyProcess(", "private bool RestockFilter()", "RankGold(foodDays, grainDays)")]
+        [InlineData("private int RankGold(", "private bool SkipByReleaseBudget(",
+            "CashFloor.FoodIsUrgent(foodDays, grainDays, AutoTraderConfig.KeepGrainDaysValue)")]
+        public void UrgentFood_IsPaidFromTheWholeGold(string from, string to, string wiring)
+        {
+            Assert.Contains(wiring, Between(Source("AutoTraderLogic.cs"), from, to));
+        }
+
         [Fact]
         public void UpgradeReserve_ReadsTheRequirementOfTheUpgradeTargets()
         {

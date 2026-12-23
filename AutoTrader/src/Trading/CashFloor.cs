@@ -118,7 +118,10 @@ namespace AutoTrader.Trading
     /// </summary>
     public static class CashFloor
     {
-        /// <summary>Below this many food days food restock outranks every other purpose, whatever the gold.</summary>
+        /// <summary>
+        /// Below this many food days food restock outranks every other purpose, whatever the gold, and may spend the
+        /// wage reserve (<see cref="FoodIsUrgent"/>).
+        /// </summary>
         public const int UrgentFoodDays = 3;
 
         /// <summary>
@@ -317,13 +320,26 @@ namespace AutoTrader.Trading
         }
 
         /// <summary>
-        /// In food-only mode the wage reserve may be spent only on the food reserve buy while the grain lasts less than
-        /// <paramref name="keepGrainDays"/> days; every other buy (also food found through the resale price path) is
-        /// limited to the normal gold. Outside food-only mode the reserve is never spendable.
+        /// The party is about to starve: all food together lasts less than <see cref="UrgentFoodDays"/> days and the grain
+        /// is below the reserve. Without this a party with gold between F and W bought nothing, while a poorer one
+        /// (<see cref="FoodOnly"/>) was fed.
         /// </summary>
-        public static bool WageReserveSpendable(bool foodOnly, ReportReason buyReason, int grainDays, int keepGrainDays)
+        public static bool FoodIsUrgent(int totalFoodDays, int grainDays, int keepGrainDays)
         {
-            return foodOnly && IsFoodReserveBuy(buyReason) && grainDays < keepGrainDays;
+            return totalFoodDays < UrgentFoodDays && grainDays < keepGrainDays;
+        }
+
+        /// <summary>
+        /// The wage reserve may be spent only on the food reserve buy while the grain lasts less than
+        /// <paramref name="keepGrainDays"/> days, and only in food-only mode or while the food is urgent
+        /// (<see cref="FoodIsUrgent"/>). Every other buy (also food found through the resale price path) is limited to
+        /// the normal gold.
+        /// </summary>
+        public static bool WageReserveSpendable(bool foodOnly, ReportReason buyReason, int grainDays, int keepGrainDays,
+            int totalFoodDays)
+        {
+            return IsFoodReserveBuy(buyReason) && grainDays < keepGrainDays
+                && (foodOnly || FoodIsUrgent(totalFoodDays, grainDays, keepGrainDays));
         }
 
         public enum ReleaseStop

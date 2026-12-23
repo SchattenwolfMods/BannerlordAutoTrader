@@ -73,7 +73,7 @@ Each item links to its spec, which has the details and the acceptance results.
   grain missing for the grain reserve (shown in the trade report summary). If your gold is still below C after the normal
   sales, goods you hold (price too low, held for a better market) are sold, smallest relative loss first, until you
   have twice C; the report ("Sold to cover wages") says what went and what it cost. With "Restock food
-  automatically" on, food ranks first below three days of food (with it off, no food is bought for the cash
+  automatically" on, food ranks first below three days of food and may then use the gold kept for wages (with it off, no food is bought for the cash
   floor and food buying is as before); below twice C hardwood, smelt fodder and riding mounts wait. Switch
   the selling off with "Sell held goods when cash is short" (Pricing, on by default); the food rules follow "Restock food automatically".
   Other mods can read the figure through `AutoTrader.CashFloorApi.CurrentCashFloorGold`.

@@ -80,7 +80,7 @@
     <string id="AutoTrader_Mcm_TransportPercentPer100Distance_Name" text="Transportkosten (% pro 100 Entfernung)" />
     <string id="AutoTrader_Mcm_TransportPercentPer100Distance_Hint" text="Nur mit „Nie unter Einkaufspreis verkaufen“: Der Preis einer fernen Stadt wird pro 100 Kartenentfernung um so viele Prozent gekürzt, wenn entschieden wird, ob sich das Warten lohnt." />
     <string id="AutoTrader_Mcm_KeepWages_Name" text="Sold zurücklegen (Tage)" />
-    <string id="AutoTrader_Mcm_KeepWages_Hint" text="Gold, das für so viele Tage Truppensold zurückgelegt wird (Teil der Bargeldgrenze)." />
+    <string id="AutoTrader_Mcm_KeepWages_Hint" text="Gold, das für so viele Tage Truppensold zurückgelegt wird (Teil der Bargeldgrenze). Nur das Auffüllen der Nahrung darf es verwenden, wenn der Gruppe die Nahrung auszugehen droht." />
     <string id="AutoTrader_Mcm_MaxTotalCapacity_Name" text="Max. genutzte Gesamtkapazität (%)" />
     <string id="AutoTrader_Mcm_MaxTotalCapacity_Hint" text="Wie viel der Ladekapazität der Händler insgesamt füllen darf. Der Getreidevorrat darf den Rest nutzen." />
     <string id="AutoTrader_Mcm_MaxSharePerGood_Name" text="Max. Anteil je Ware (%)" />
