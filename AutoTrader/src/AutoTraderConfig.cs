@@ -34,9 +34,7 @@
         public static int KeepFoodDaysValue { get; set; } = 14;
         // Days of grain the party always keeps (Trading.FoodReserve, SPEC-GRAIN-RESERVE.md): the cash floor pays for it.
         public static int KeepGrainDaysValue { get; set; } = 5;
-        public static int KeepGrainsMinValue { get; set; } = 10;
         public static int KeepGrainsMaxValue { get; set; } = 100;
-        public static int KeepConsumablesMinValue { get; set; } = 4;
         public static int KeepConsumablesMaxValue { get; set; } = 20;
         public static int UseInventorySpaceValue { get; set; } = 90;
         public static bool UseMaxFleetCapacityValue { get; set; } = false;
