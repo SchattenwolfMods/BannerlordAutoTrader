@@ -31,7 +31,7 @@ namespace AutoTrader.Report
 
             bool anyProfit = report.Lines.Any(l => l.Action == ReportAction.Sold && l.Profit.HasValue);
             float capacity = report.Capacity;
-            float ratio = capacity > 0f ? report.WeightAfter / capacity : 0f;
+            bool overCapacity = report.WeightAfter > capacity;
 
             var view = new TradeReportView
             {
@@ -45,15 +45,12 @@ namespace AutoTrader.Report
                 CargoBeforeText = Whole(report.WeightBefore, culture),
                 CargoAfterText = Whole(report.WeightAfter, culture),
                 CapacityText = Whole(capacity, culture),
-                CargoText = Whole(report.WeightBefore, culture) + " / " + Whole(capacity, culture) + " -> "
-                    + Whole(report.WeightAfter, culture) + " / " + Whole(capacity, culture),
                 InvestedText = report.InvestedGold.ToString("N0", culture),
-                CargoFillRatio = ratio,
-                CargoBarFill = Math.Max(0f, Math.Min(1f, ratio)),
-                CargoOverCapacity = report.WeightAfter > capacity,
+                CargoOverCapacity = overCapacity,
+                CargoStatus = overCapacity ? ReportStatus.Negative : ReportStatus.Neutral,
                 CashFloorText = report.CashFloor.HasValue ? ((long)report.CashFloor.Value).ToString("N0", culture) : Dash,
-                GrainReserveText = report.GrainDays.HasValue && report.GrainTarget.HasValue
-                    ? report.GrainDays.Value.ToString("N0", culture) + " / " + report.GrainTarget.Value.ToString("N0", culture) : Dash,
+                GrainDaysText = report.GrainDays.HasValue ? report.GrainDays.Value.ToString("N0", culture) : Dash,
+                GrainTargetText = report.GrainTarget.HasValue ? report.GrainTarget.Value.ToString("N0", culture) : Dash,
                 SpeedBeforeText = report.SpeedBefore.ToString("N1", culture),
                 SpeedAfterText = report.SpeedAfter.ToString("N1", culture),
                 SpeedStatus = SpeedStatusOf(report.SpeedBefore, report.SpeedAfter),

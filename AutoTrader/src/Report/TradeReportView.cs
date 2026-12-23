@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace AutoTrader.Report
@@ -64,27 +65,26 @@ namespace AutoTrader.Report
         /// <summary>Gold spent on animals (<see cref="TradeRunReport.InvestedGold"/>), grouped.</summary>
         public string InvestedText { get; internal set; }
 
-        /// <summary>"310 / 600 -> 20 / 600": weight and capacity before and after.</summary>
-        public string CargoText { get; internal set; }
-
         public string CargoBeforeText { get; internal set; }
         public string CargoAfterText { get; internal set; }
         public string CapacityText { get; internal set; }
 
-        /// <summary>After / capacity, 0 without capacity; can exceed 1.</summary>
-        public float CargoFillRatio { get; internal set; }
+        /// <summary>Negative (warning colour) for a cargo over the capacity after the run.</summary>
+        public ReportStatus CargoStatus { get; internal set; }
 
-        /// <summary>Fill ratio limited to 0..1 for the bar widget.</summary>
-        public float CargoBarFill { get; internal set; }
+        /// <summary>Days the grain lasts after the run; "-" when not recorded. Not measured before the run.</summary>
+        public string GrainDaysText { get; internal set; }
 
-        /// <summary>The cargo after the run is above the capacity (vanilla brush Inventory.Encumbered.Font).</summary>
+        /// <summary>The grain reserve in days; "-" when not recorded.</summary>
+        public string GrainTargetText { get; internal set; }
+
+
+        /// <summary>The cargo after the run is above the capacity: the weight icon shows at the after value.</summary>
         public bool CargoOverCapacity { get; internal set; }
 
         /// <summary>The cash floor C, grouped; "-" for a run stored before it was recorded.</summary>
         public string CashFloorText { get; internal set; }
 
-        /// <summary>"6 / 5": days the grain lasts after the run and the grain reserve; a dash when not recorded.</summary>
-        public string GrainReserveText { get; internal set; }
 
         public string SpeedBeforeText { get; internal set; }
         public string SpeedAfterText { get; internal set; }
@@ -97,5 +97,11 @@ namespace AutoTrader.Report
 
         /// <summary>Kept lines first, then the stored ones (A: Stored has no tab of its own).</summary>
         public IReadOnlyList<ReportRowView> Kept { get; internal set; } = new ReportRowView[0];
+
+        /// <summary>Rows of the fullest tab; the list and the popup are sized by it.</summary>
+        public int LongestList
+        {
+            get { return Math.Max(Bought.Count, Math.Max(Sold.Count, Kept.Count)); }
+        }
     }
 }

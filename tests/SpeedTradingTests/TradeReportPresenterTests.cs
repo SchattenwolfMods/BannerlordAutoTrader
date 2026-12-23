@@ -88,7 +88,6 @@ namespace SpeedTradingTests
             Assert.Equal("400", v.CargoBeforeText);
             Assert.Equal("538", v.CargoAfterText);
             Assert.Equal("600", v.CapacityText);
-            Assert.Equal(538.4f / 600f, v.CargoFillRatio, 3);
             Assert.False(v.CargoOverCapacity);
             Assert.Equal("5.6", v.SpeedBeforeText);
             Assert.Equal("5.3", v.SpeedAfterText);
@@ -121,25 +120,23 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Cargo_OverCapacityIsFlaggedAndTheBarStaysFull()
+        public void Cargo_OverCapacityIsFlagged()
         {
             var r = Begun();
             r.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.FoodReserveRestock);
             TradeReportView v = Present(r.Close(9982, 660f, 600f, 4.0f, false));
 
             Assert.True(v.CargoOverCapacity);
-            Assert.Equal(1.1f, v.CargoFillRatio, 3);
-            Assert.Equal(1f, v.CargoBarFill);
             Assert.Equal(ReportStatus.Negative, v.SpeedStatus);
         }
 
         [Fact]
-        public void Cargo_WithoutCapacityHasNoRatio()
+        public void Cargo_WithoutCapacityIsNotFlagged()
         {
             var r = Begun();
             r.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.FoodReserveRestock);
             TradeReportView v = Present(r.Close(9982, 0f, 0f, 5.6f, false));
-            Assert.Equal(0f, v.CargoFillRatio);
+            Assert.False(v.CargoOverCapacity);
             Assert.Equal(ReportStatus.Neutral, v.SpeedStatus);
         }
 

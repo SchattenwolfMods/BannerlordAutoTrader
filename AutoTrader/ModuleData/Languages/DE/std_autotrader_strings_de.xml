@@ -185,11 +185,13 @@
     <string id="AutoTrader_Report_ColReason" text="Grund" />
     <string id="AutoTrader_Report_NetGold" text="Netto-Gold" />
     <string id="AutoTrader_Report_RealisedProfit" text="Realisierter Gewinn" />
-    <string id="AutoTrader_Report_Cargo" text="Laderaum" />
-    <string id="AutoTrader_Report_CashFloor" text="Bargeldgrenze" />
-    <string id="AutoTrader_Report_GrainReserve" text="Getreidevorrat (Tage)" />
-    <string id="AutoTrader_Report_Speed" text="Tempo (Karteneinheiten/h)" />
+    <string id="AutoTrader_Report_Cargo" text="Laderaum (max. {N})" />
+    <string id="AutoTrader_Report_CashFloor" text="Goldreserve" />
+    <string id="AutoTrader_Report_GrainReserve" text="Getreidetage (Soll {N})" />
+    <string id="AutoTrader_Report_Speed" text="Tempo" />
     <string id="AutoTrader_Report_Invested" text="Investitionen" />
+    <string id="AutoTrader_Report_Before" text="Vorher" />
+    <string id="AutoTrader_Report_After" text="Nachher" />
     <string id="AutoTrader_Report_HintInvested" text="Gold, das dieser Lauf für Reittiere, Packtiere und Herdenvieh ausgegeben hat. Es steckt im Netto-Gold, ist aber kein Handelsverlust." />
     <string id="AutoTrader_Report_RunOf" text="Durchlauf {I} von {N}" />
     <string id="AutoTrader_Report_TownAndDay" text="{TOWN}, {DATE}" />
@@ -200,7 +202,7 @@
     <string id="AutoTrader_Report_Empty" text="Noch kein Handel. Nutzt „Waren automatisch handeln“ in einer Stadt oder einem Hafen." />
     <string id="AutoTrader_Report_Aborted" text="Durchlauf abgebrochen - nur der gebuchte Teil wird gezeigt." />
     <string id="AutoTrader_Report_HintCargo" text="Getragenes Gewicht vor und nach dem Durchlauf im Vergleich zur Kapazität. Auf See zählt die ganze Flotte." />
-    <string id="AutoTrader_Report_HintSpeed" text="Kartentempo Eurer Gruppe vor und nach dem Durchlauf." />
+    <string id="AutoTrader_Report_HintSpeed" text="Kartentempo Eurer Gruppe vor und nach dem Durchlauf, in Karteneinheiten/h. Änderung: {DELTA}." />
     <string id="AutoTrader_Report_HintNoProfit" text="Kein Kaufbeleg (vor diesem Spielstand gekauft, gefunden oder mit Qualitätsmodifikator)." />
     <string id="AutoTrader_Report_HintNearby" text="Beste Preise in der Nähe: {LIST}" />
     <string id="AutoTrader_Report_NoKnownPrice" text="Anderswo ist kein Preis bekannt, es zählt der Warenwert." />

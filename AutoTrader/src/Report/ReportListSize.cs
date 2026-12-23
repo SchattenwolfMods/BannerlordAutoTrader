@@ -1,7 +1,10 @@
+using System;
+
 namespace AutoTrader.Report
 {
     /// <summary>
-    /// Height of the trade report list: a whole number of rows, so a long list does not end in a cut row.
+    /// Height of the trade report list and its popup: whole rows, as many as the fullest of the three tabs needs, so a
+    /// long list does not end in a cut row, a short one leaves no empty table and switching tabs moves nothing.
     /// </summary>
     public static class ReportListSize
     {
@@ -17,15 +20,31 @@ namespace AutoTrader.Report
         /// </summary>
         public const int ScrollMargins = 40;
 
+        /// <summary>Height of the popup with the largest list; same value as the frame around PopupContainer.</summary>
+        public const int PopupFullHeight = 940;
+
         /// <summary>A note line (aborted, pending) takes room above the list, so one row less fits.</summary>
         public static int VisibleRows(bool aborted, bool pending)
         {
             return aborted || pending ? 3 : 4;
         }
 
-        public static int Height(bool aborted, bool pending)
+        /// <summary>Rows the list shows: those of the fullest tab, at least one (the "nothing in this list" text).</summary>
+        public static int Rows(int fullestTab, bool aborted, bool pending)
         {
-            return VisibleRows(aborted, pending) * (RowHeight + RowGap) + ScrollMargins;
+            return Math.Max(1, Math.Min(fullestTab, VisibleRows(aborted, pending)));
+        }
+
+        public static int Height(int fullestTab, bool aborted, bool pending)
+        {
+            return Rows(fullestTab, aborted, pending) * (RowHeight + RowGap) + ScrollMargins;
+        }
+
+        /// <summary>The popup is lower by the rows the list does not need; a note line has taken its row already.</summary>
+        public static int PopupHeight(int fullestTab, bool aborted, bool pending)
+        {
+            int missing = VisibleRows(aborted, pending) - Rows(fullestTab, aborted, pending);
+            return PopupFullHeight - missing * (RowHeight + RowGap);
         }
     }
 }

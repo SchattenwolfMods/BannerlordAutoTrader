@@ -9,15 +9,23 @@ namespace SpeedTradingTests
 {
     public class ReportListSizeTests
     {
+        // Rows of the fullest tab, at most 4 (3 with a note line), at least 1. The popup loses one row height for
+        // each row the list does not need.
         [Theory]
-        [InlineData(false, false, 4)]
-        [InlineData(true, false, 3)]
-        [InlineData(false, true, 3)]
-        [InlineData(true, true, 3)]
-        public void Height_ShowsWholeRowsOnly(bool aborted, bool pending, int rows)
+        [InlineData(0, false, false, 1, 751)]
+        [InlineData(1, false, false, 1, 751)]
+        [InlineData(2, false, false, 2, 814)]
+        [InlineData(4, false, false, 4, 940)]
+        [InlineData(9, false, false, 4, 940)]
+        [InlineData(1, true, false, 1, 814)]
+        [InlineData(5, false, true, 3, 940)]
+        [InlineData(3, true, true, 3, 940)]
+        public void Height_ShowsTheRowsOfTheFullestTab(int fullestTab, bool aborted, bool pending, int rows, int popup)
         {
-            Assert.Equal(rows, ReportListSize.VisibleRows(aborted, pending));
-            Assert.Equal(rows * (ReportListSize.RowHeight + ReportListSize.RowGap) + ReportListSize.ScrollMargins, ReportListSize.Height(aborted, pending));
+            Assert.Equal(rows, ReportListSize.Rows(fullestTab, aborted, pending));
+            Assert.Equal(rows * (ReportListSize.RowHeight + ReportListSize.RowGap) + ReportListSize.ScrollMargins,
+                ReportListSize.Height(fullestTab, aborted, pending));
+            Assert.Equal(popup, ReportListSize.PopupHeight(fullestTab, aborted, pending));
         }
 
         [Fact]
