@@ -28,6 +28,8 @@ namespace AutoTrader
         int GetTroopWage();
         float GetCurrentWeight();
         float GetInventoryCapacity();
+        /// <summary>Land cargo capacity one pack animal adds for this party, perks included.</summary>
+        float GetPackAnimalCapacity();
         /// <summary>
         /// True when weight and capacity really come from the fleet (fleet basis on, War Sails active,
         /// ships with capacity); false when they fall back to the land figures.

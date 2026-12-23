@@ -1,4 +1,5 @@
-﻿using AutoTrader.Trading;
+﻿using AutoTrader.SpeedTrading;
+using AutoTrader.Trading;
 using AutoTrader.Warsails;
 using Helpers;
 using System;
@@ -7,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Inventory;
 using TaleWorlds.CampaignSystem.Party;
@@ -136,6 +138,20 @@ namespace AutoTrader
         public int GetCampaignDay()
         {
             return (int)CampaignTime.Now.ToDays;
+        }
+
+        // Mirrors the pack-animal term of DefaultInventoryCapacityModel: the three pack perks scale
+        // the animals' own share and Caravan Master then scales the whole capacity.
+        public float GetPackAnimalCapacity()
+        {
+            MobileParty party = MobileParty.MainParty;
+            ExplainedNumber animal = new ExplainedNumber(PartySnapshot.BasePackAnimalCapacity);
+            PerkHelper.AddPerkBonusForParty(DefaultPerks.Scouting.BeastWhisperer, party, false, ref animal);
+            PerkHelper.AddPerkBonusForParty(DefaultPerks.Riding.DeeperSacks, party, true, ref animal);
+            PerkHelper.AddPerkBonusForParty(DefaultPerks.Steward.ArenicosMules, party, true, ref animal);
+            ExplainedNumber total = new ExplainedNumber(animal.ResultNumber);
+            PerkHelper.AddPerkBonusForParty(DefaultPerks.Trade.CaravanMaster, party, true, ref total);
+            return total.ResultNumber;
         }
 
         public float GetInventoryCapacity()

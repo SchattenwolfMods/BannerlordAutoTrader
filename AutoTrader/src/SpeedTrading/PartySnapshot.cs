@@ -40,11 +40,22 @@ namespace AutoTrader.SpeedTrading
         /// <summary>Party carry capacity.</summary>
         public readonly float InventoryCapacity;
 
+        /// <summary>
+        /// Cargo capacity one pack animal adds without perks: DefaultInventoryCapacityModel adds
+        /// PackAnimalsFactor (10) * _itemAverageWeight (10) per pack animal.
+        /// </summary>
+        public const float BasePackAnimalCapacity = 100f;
+
+        /// <summary>Cargo capacity one pack animal adds for this party, perks included.</summary>
+        public readonly float CapacityPerPackAnimal;
+
         public PartySnapshot(int memberCount, int footTroopCount,
             int regularMounts, int warMounts, int nobleMounts, int packAnimals, int livestock,
             int warUpgradeReserve, int nobleUpgradeReserve,
-            float inventoryWeight, float inventoryCapacity)
+            float inventoryWeight, float inventoryCapacity,
+            float capacityPerPackAnimal = BasePackAnimalCapacity)
         {
+            CapacityPerPackAnimal = capacityPerPackAnimal > 0f ? capacityPerPackAnimal : BasePackAnimalCapacity;
             MemberCount = memberCount;
             FootTroopCount = footTroopCount;
             RegularMounts = regularMounts;

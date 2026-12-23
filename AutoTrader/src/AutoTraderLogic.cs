@@ -960,7 +960,8 @@ namespace AutoTrader
                 warReserve,
                 nobleReserve,
                 _logicConnector.GetCurrentWeight(),
-                _logicConnector.GetInventoryCapacity());
+                _logicConnector.GetInventoryCapacity(),
+                _logicConnector.GetPackAnimalCapacity());
 
             AutoTraderHelpers.PrintDebugMessage(" - [mount] snapshot members=" + snapshot.MemberCount + " foot=" + snapshot.FootTroopCount
                 + " reg=" + snapshot.RegularMounts + " war=" + snapshot.WarMounts + " noble=" + snapshot.NobleMounts

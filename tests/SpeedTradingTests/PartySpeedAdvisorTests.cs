@@ -1,4 +1,4 @@
-using AutoTrader.SpeedTrading;
+﻿using AutoTrader.SpeedTrading;
 using Xunit;
 
 namespace SpeedTradingTests
@@ -14,6 +14,29 @@ namespace SpeedTradingTests
         {
             return new PartySnapshot(members, foot, regular, war, noble, pack, livestock,
                 warReserve, nobleReserve, weight, capacity);
+        }
+
+        [Fact]
+        public void PackAnimalPerks_RaiseTheCargoOneAnimalCovers()
+        {
+            var advisor = new PartySpeedAdvisor(cargoUtilizationPercent: 100);
+            // 300 over capacity: three plain pack animals, but only two that carry 150 each.
+            var plain = new PartySnapshot(100, 50, 0, 0, 0, 0, 0, 0, 0, 1300f, 1000f);
+            var perked = new PartySnapshot(100, 50, 0, 0, 0, 0, 0, 0, 0, 1300f, 1000f, 150f);
+
+            Assert.Equal(3, advisor.PackAnimalsToBuy(in plain));
+            Assert.Equal(2, advisor.PackAnimalsToBuy(in perked));
+        }
+
+        [Fact]
+        public void PackAnimalPerks_KeepTheHerdSaleFromOverburdening()
+        {
+            var advisor = new PartySpeedAdvisor(managePackHerd: true);
+            // Herd 20 over the party size and 320 spare capacity: with 150 per animal only two
+            // can leave, although plain animals would allow three.
+            var perked = new PartySnapshot(100, 0, 0, 0, 0, 120, 0, 0, 0, 680f, 1000f, 150f);
+
+            Assert.Equal(2, advisor.Recommend(in perked).SellPack);
         }
 
         [Fact]

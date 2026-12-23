@@ -26,12 +26,6 @@ namespace AutoTrader.SpeedTrading
     /// </summary>
     public sealed class PartySpeedAdvisor
     {
-        /// <summary>
-        /// Cargo capacity one pack animal provides: DefaultInventoryCapacityModel adds
-        /// PackAnimalsFactor (10) * _itemAverageWeight (10) per pack animal.
-        /// </summary>
-        private const float CapacityPerPackAnimal = 100f;
-
         private readonly bool _allowNobleSell;
         private readonly bool _managePackHerd;
         private readonly bool _manageLivestockHerd;
@@ -73,7 +67,7 @@ namespace AutoTrader.SpeedTrading
                 return 0;
             }
 
-            int needed = (int)Math.Ceiling(shortfall / CapacityPerPackAnimal);
+            int needed = (int)Math.Ceiling(shortfall / p.CapacityPerPackAnimal);
             return Math.Min(headroom, needed);
         }
 
@@ -134,7 +128,7 @@ namespace AutoTrader.SpeedTrading
 
             // Pack animals and livestock both add to the herd penalty, which starts once the herd
             // exceeds the party size. Shed the excess, livestock first: livestock provides no cargo
-            // capacity at all, while every pack animal carries CapacityPerPackAnimal.
+            // capacity at all, while every pack animal does.
             int sellLivestock = 0;
             int sellPack = 0;
             int herdExcess = Math.Max(0, p.PackAnimals + p.Livestock - p.MemberCount);
@@ -148,7 +142,7 @@ namespace AutoTrader.SpeedTrading
 
             if (_managePackHerd && herdExcess > 0)
             {
-                int sellableWithoutOverburden = (int)Math.Floor(spareCapacity / CapacityPerPackAnimal);
+                int sellableWithoutOverburden = (int)Math.Floor(spareCapacity / p.CapacityPerPackAnimal);
                 sellPack = Math.Max(0, Math.Min(Math.Min(herdExcess, p.PackAnimals), sellableWithoutOverburden));
             }
 
