@@ -95,12 +95,16 @@ namespace AutoTrader.Trading
         public readonly int KeepGrainsMax;
         public readonly int KeepConsumablesMax;
 
+        /// <summary>Highest weapon or armour tier the sell pass may sell.</summary>
+        public readonly int SellUpToTier;
+
         public BuySettings(bool buyPackAnimals, bool speedAwareMounts, bool fleetCargoMode,
             bool buyWeapons, bool collectSmeltFodder, bool buyHardwoodDirectly, int hardwoodCount,
             int carriedHardwoodYield, int hardwoodTarget, int hardwoodUnitValue, bool restockFood,
             int foodDaysRemaining, int grainDays, int keepGrainDays, int keepFoodDays, bool comfortable, double dailyFoodUse,
-            bool grainOnSale, int keepGrainsMax, int keepConsumablesMax)
+            bool grainOnSale, int keepGrainsMax, int keepConsumablesMax, int sellUpToTier)
         {
+            SellUpToTier = sellUpToTier;
             BuyPackAnimals = buyPackAnimals;
             SpeedAwareMounts = speedAwareMounts;
             FleetCargoMode = fleetCargoMode;
@@ -259,6 +263,12 @@ namespace AutoTrader.Trading
             if (item.IsWeapon && !s.BuyWeapons)
             {
                 return new BuyDecision(BuyVerdict.Skip, "not smelt fodder and weapon buying is off");
+            }
+
+            // Gear above the sell tier is kept by SellGate, so buying it for resale would only hoard it.
+            if ((item.IsWeapon || item.IsArmor) && item.Tier > s.SellUpToTier)
+            {
+                return new BuyDecision(BuyVerdict.Skip, "gear above the sell tier would never be sold");
             }
 
             // Carried fodder counts here too, so "Both" supply routes do not fill the same gap twice.

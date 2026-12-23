@@ -484,7 +484,7 @@ namespace SpeedTradingTests
             Assert.Equal(ReportReason.SpareMount, SellGate.Evaluate(horse, sell, new SellBudgets(1, 0, 0, 0, 0)).Code);
             Assert.Equal(ReportReason.NeededForUpgradesOrSpeed, SellGate.Evaluate(horse, sell, new SellBudgets(0, 0, 0, 0, 0)).Code);
 
-            var buy = new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, true, 1, 1, 5, 14, false, 1.0, true, 50, 50);
+            var buy = new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, true, 1, 1, 5, 14, false, 1.0, true, 50, 50, 6);
             Assert.Equal(ReportReason.RidingMountForSpeed, BuyGate.Evaluate(horse, buy, new BuyBudgets(1, 0), 0).Code);
             Assert.Equal(ReportReason.None, BuyGate.Evaluate(horse, buy, new BuyBudgets(0, 0), 0).Code);
         }

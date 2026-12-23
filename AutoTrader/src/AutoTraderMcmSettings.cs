@@ -486,13 +486,14 @@ namespace AutoTrader
             // Goods and equipment.
             AutoTraderConfig.BuyGoodsValue = s.BuyGoods;
             AutoTraderConfig.SellGoodsValue = s.SellGoods;
-            AutoTraderConfig.BuyWeaponsValue = s.BuyWeapons;
             // The weapon policy owns both the sell gate and the crafted-weapon protection, so the
             // two can no longer be set to contradict each other from different sections.
             int weapons = s.WeaponSellPolicy.SelectedIndex;
             AutoTraderConfig.SellWeaponsValue = weapons != 0;
             AutoTraderConfig.KeepSmeltingValue = weapons == 1;
-            AutoTraderConfig.BuyArmorValue = s.BuyArmor;
+            // "Buy for resale" needs the matching sale: with selling off the gear would only pile up.
+            AutoTraderConfig.BuyWeaponsValue = s.BuyWeapons && weapons != 0;
+            AutoTraderConfig.BuyArmorValue = s.BuyArmor && s.SellArmor;
             AutoTraderConfig.SellArmorValue = s.SellArmor;
             AutoTraderConfig.WeaponsArmorTierValue = s.SellUpToTier;
             AutoTraderConfig.MatchEquipmentToHeroesValue = s.MatchEquipmentToHeroes;

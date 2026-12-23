@@ -10,12 +10,31 @@ namespace SpeedTradingTests
             bool buyWeapons = false, bool collectFodder = false, bool buyHardwood = false, int hardwoodCount = 0,
             int carriedYield = 0, int hardwoodTarget = 0, int hardwoodUnitValue = 10, bool restockFood = true,
             int foodDays = 30, int grainDays = 30, int keepGrainDays = 5, int keepFoodDays = 14, bool comfortable = false,
-            double dailyUse = 1.0, bool grainOnSale = true, int keepGrainsMax = 100, int keepConsumablesMax = 20)
+            double dailyUse = 1.0, bool grainOnSale = true, int keepGrainsMax = 100, int keepConsumablesMax = 20,
+            int sellUpToTier = 6)
         {
             return new BuySettings(buyPack, speedAware, fleet, buyWeapons, collectFodder, buyHardwood,
                 hardwoodCount, carriedYield, hardwoodTarget, hardwoodUnitValue, restockFood,
                 foodDays, grainDays, keepGrainDays, keepFoodDays, comfortable, dailyUse, grainOnSale,
-                keepGrainsMax, keepConsumablesMax);
+                keepGrainsMax, keepConsumablesMax, sellUpToTier);
+        }
+
+        private static ItemView Gear(bool armor, int tier)
+        {
+            return new ItemView(100, 1, tier, armor, !armor, false, 0, false,
+                false, false, false, false, false, false, false);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void GearAboveTheSellTier_IsNotBought_BecauseItWouldNeverBeSold(bool armor)
+        {
+            BuyDecision above = BuyGate.Evaluate(Gear(armor, 3), Settings(buyWeapons: true, sellUpToTier: 2), default, 0);
+            BuyDecision within = BuyGate.Evaluate(Gear(armor, 2), Settings(buyWeapons: true, sellUpToTier: 2), default, 0);
+
+            Assert.Equal(BuyVerdict.Skip, above.Verdict);
+            Assert.Equal(BuyVerdict.CheckPrice, within.Verdict);
         }
 
         private static ItemView Mount(bool pack = false, bool war = false, bool noble = false, int price = 100)

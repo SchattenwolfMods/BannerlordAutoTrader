@@ -254,7 +254,7 @@ namespace SpeedTradingTests
             bool grainOnSale = true)
         {
             return new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, restock, foodDays, grainDays, 5, 14,
-                comfortable, 1.0, grainOnSale, 100, 20);
+                comfortable, 1.0, grainOnSale, 100, 20, 6);
         }
 
         private static ItemView FoodView(bool grain)
@@ -388,7 +388,7 @@ namespace SpeedTradingTests
             Assert.False(CashFloor.FoodFirst(0, 0, 5, CashBand.Short, false));
             Assert.False(FoodReserve.StopgapAllowed(false, false, 0, 5));
             var grain = new ItemView(6, 40, 1, false, false, false, 0, false, false, false, false, false, true, true, false);
-            var buy = new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, false, 0, 0, 5, 14, true, 4.0, true, 100, 20);
+            var buy = new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, false, 0, 0, 5, 14, true, 4.0, true, 100, 20, 6);
             Assert.Equal(BuyVerdict.CheckPrice, BuyGate.Evaluate(grain, buy, new BuyBudgets(0, 0), 0).Verdict);
         }
 

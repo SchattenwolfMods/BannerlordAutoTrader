@@ -11,7 +11,7 @@ namespace SpeedTradingTests
         private static BuySettings BuySettings()
         {
             return new BuySettings(true, true, false, false, false, false, 0, 0, 0, 10, true,
-                30, 30, 5, 14, false, 1.0, true, 100, 20);
+                30, 30, 5, 14, false, 1.0, true, 100, 20, 6);
         }
 
         private static SellSettings SellSettings()

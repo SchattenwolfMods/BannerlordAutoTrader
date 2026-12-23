@@ -2106,7 +2106,8 @@ namespace AutoTrader
                 _dailyFoodUse,
                 _grainOnSale,
                 AutoTraderConfig.KeepGrainsMaxValue,
-                AutoTraderConfig.KeepConsumablesMaxValue);
+                AutoTraderConfig.KeepConsumablesMaxValue,
+                EffectiveSellUpToTier());
         }
 
         private void ConsumeBuyBudget(BuyBudget budget)
