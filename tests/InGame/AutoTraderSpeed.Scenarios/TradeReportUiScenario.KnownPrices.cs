@@ -36,6 +36,8 @@ namespace AutoTraderSpeed.Scenarios
             bool originalKnown = settings.OnlyKnownPrices;
             int originalScan = settings.ScanMode.SelectedIndex;
             int originalRadius = settings.SearchRadius;
+            // Later scenarios use the same town: its stock goes back to what it was.
+            int townStock = town.ItemRoster.GetItemNumber(surplus);
             try
             {
                 Settlement other = TownFixture.FindTown(s => s != town && s.OwnerClan != Clan.PlayerClan
@@ -53,7 +55,6 @@ namespace AutoTraderSpeed.Scenarios
 
                 // ---- A. before the visit: only towns with a rumour, else the note ----
                 Dictionary<string, TradeRumor> before = RumorsByTownName(surplus, town);
-                int townStock = town.ItemRoster.GetItemNumber(surplus);
                 KnownRun first = new KnownRun();
                 foreach (ScenarioStep step in EntryRun(settings, town, surplus, history, first))
                 {
@@ -156,6 +157,7 @@ namespace AutoTraderSpeed.Scenarios
             }
             finally
             {
+                town.ItemRoster.AddToCounts(surplus, townStock - town.ItemRoster.GetItemNumber(surplus));
                 settings.TradeOnTownEntry = false;
                 settings.OnlyKnownPrices = originalKnown;
                 settings.ScanMode.SelectedIndex = originalScan;
