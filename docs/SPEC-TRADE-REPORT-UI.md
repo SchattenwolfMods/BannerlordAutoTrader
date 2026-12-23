@@ -121,6 +121,9 @@ Empty state (no run yet in this save/session): "No trade yet. Use 'Automatically
 
 ### Persistence (D2)
 
+Waiting restocks in one town share one entry: while it is still the newest one, the next restock of the same
+town is merged into it (gold change added, latest day, weight and speed). After a load a new entry starts.
+
 The last 5 reports are kept in `TradeBehavior.SyncData` as one serialised string (no custom saveable types, so
 removing the mod does not break a save). Older saves simply start empty.
 

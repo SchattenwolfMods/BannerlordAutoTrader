@@ -51,10 +51,10 @@ namespace AutoTrader.Report
 
         /// <summary>
         /// The trade screen of run <paramref name="token"/> closed. Booked (Done) adds the pending report to the
-        /// history, not booked (Cancel) discards it. Returns true only when the history got a new entry.
+        /// history (a waiting restock may be merged into the last one), not booked (Cancel) discards it. Returns true only when the history changed.
         /// Ignored for a stale token or when nothing is pending.
         /// </summary>
-        public bool Finish(int token, bool booked)
+        public bool Finish(int token, bool booked, bool restock = false)
         {
             if (token != _token || _pending == null)
             {
@@ -68,7 +68,7 @@ namespace AutoTrader.Report
                 return false;
             }
             // History.Add ignores a report without lines; only a really added report counts.
-            return _history.Add(report);
+            return restock ? _history.AddRestock(report) : _history.Add(report);
         }
 
         /// <summary>

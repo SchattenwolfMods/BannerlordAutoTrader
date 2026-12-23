@@ -198,7 +198,7 @@ namespace AutoTrader
                 }
             }, headless, restockOnly);
             _pendingReport.Hold(token, report);
-            if (!_autoTraderLogic.TradeScreenOpened && _pendingReport.Finish(token, !_autoTraderLogic.RunReverted) && !headless)
+            if (!_autoTraderLogic.TradeScreenOpened && _pendingReport.Finish(token, !_autoTraderLogic.RunReverted, restockOnly) && !headless)
             {
                 RequestAutoOpen(isCaravan);
             }

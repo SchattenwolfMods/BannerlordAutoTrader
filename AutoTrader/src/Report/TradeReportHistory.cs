@@ -12,6 +12,9 @@ namespace AutoTrader.Report
 
         private readonly List<TradeRunReport> _reports = new List<TradeRunReport>();
 
+        // The entry of the last waiting restock. Not saved: after a load the next restock starts its own entry.
+        private TradeRunReport _lastRestock;
+
         /// <summary>Newest first.</summary>
         public IReadOnlyList<TradeRunReport> Reports
         {
@@ -36,6 +39,70 @@ namespace AutoTrader.Report
                 _reports.RemoveRange(MaxReports, _reports.Count - MaxReports);
             }
             return true;
+        }
+
+        /// <summary>
+        /// <see cref="Add"/> for a waiting restock: while the newest entry is the last restock of the same town, the
+        /// run is merged into it, so that waiting does not push the other reports out.
+        /// </summary>
+        /// <returns>True when the report was added or merged.</returns>
+        public bool AddRestock(TradeRunReport report)
+        {
+            if (report == null || report.Lines.Count == 0)
+            {
+                return false;
+            }
+            if (_reports.Count > 0 && ReferenceEquals(_reports[0], _lastRestock) && _lastRestock.Town == report.Town)
+            {
+                Merge(_lastRestock, report);
+                return true;
+            }
+            _lastRestock = report;
+            return Add(report);
+        }
+
+        private static void Merge(TradeRunReport into, TradeRunReport later)
+        {
+            foreach (ReportLine line in later.Lines)
+            {
+                // A kept line says what is held back now, so the later one replaces it; the others are flows and add up.
+                bool kept = line.Action == ReportAction.Kept;
+                int at = into.Lines.FindIndex(l => l.Action == line.Action && l.ItemId == line.ItemId
+                    && l.ItemName == line.ItemName && (kept || l.Reason == line.Reason));
+                if (at < 0)
+                {
+                    into.Lines.Add(line);
+                    continue;
+                }
+                ReportLine first = into.Lines[at];
+                if (!kept)
+                {
+                    line.Quantity += first.Quantity;
+                    line.Total += first.Total;
+                    if (first.Profit.HasValue)
+                    {
+                        line.Profit = first.Profit.Value + (line.Profit ?? 0);
+                    }
+                    line.ReasonDetail = line.ReasonDetail ?? first.ReasonDetail;
+                    if (line.NearbyBest.Count == 0)
+                    {
+                        line.NearbyBest = first.NearbyBest;
+                    }
+                }
+                into.Lines[at] = line;
+            }
+
+            // Only the runs' own gold changes count: wages or manual trades between them are not the trader's.
+            into.GoldAfter += later.GoldAfter - later.GoldBefore;
+            into.Day = later.Day;
+            into.AtSea = later.AtSea;
+            into.WeightAfter = later.WeightAfter;
+            into.Capacity = later.Capacity;
+            into.SpeedAfter = later.SpeedAfter;
+            into.CashFloor = later.CashFloor ?? into.CashFloor;
+            into.GrainDays = later.GrainDays ?? into.GrainDays;
+            into.GrainTarget = later.GrainTarget ?? into.GrainTarget;
+            into.Aborted |= later.Aborted;
         }
 
         /// <summary>
