@@ -325,6 +325,12 @@ namespace AutoTrader
             return MobileParty.MainParty.ItemRoster.TotalFood;
         }
 
+        // Food already eaten but not there (hundredths of a unit, negative after starving); GetNumDaysForFoodToLast counts it.
+        public double GetFoodDebtUnits()
+        {
+            return Math.Max(0, -PartyBase.MainParty.RemainingFoodPercentage) / 100.0;
+        }
+
         public int GetGrainCount()
         {
             return PartyBase.MainParty.ItemRoster.GetItemNumber(DefaultItems.Grain);

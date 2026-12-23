@@ -79,6 +79,7 @@ namespace AutoTrader
         /// </summary>
         int GetCheapestFoodPrice();
         /// <summary>Units of grain in the main party's inventory (all stacks).</summary>
+        double GetFoodDebtUnits();
         int GetGrainCount();
         /// <summary>Weight of one unit of grain.</summary>
         float GetGrainUnitWeight();

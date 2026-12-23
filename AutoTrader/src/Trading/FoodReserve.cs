@@ -103,6 +103,24 @@ namespace AutoTrader.Trading
         }
 
         /// <summary>
+        /// How many units of a food stack the warehouse may take: what may leave at all (<see cref="LeavableUnits"/>), and
+        /// never so much that all food lasts fewer than <paramref name="keepFoodDays"/> days. The game counts the days
+        /// after the food already owed (<paramref name="foodDebtUnits"/>, eaten while the party had none), so that is
+        /// kept on top. Food already short of the target: nothing leaves.
+        /// </summary>
+        public static int DepositableUnits(bool isGrain, int stackUnits, int grainUnits, int totalFoodUnits, double foodDebtUnits,
+            double dailyFoodUse, int keepGrainDays, int keepFoodDays)
+        {
+            int leavable = LeavableUnits(isGrain, stackUnits, grainUnits, totalFoodUnits, dailyFoodUse, keepGrainDays);
+            if (dailyFoodUse <= 0.0 || keepFoodDays <= 0)
+            {
+                return leavable;
+            }
+            int keep = Clamp(Math.Ceiling(keepFoodDays * dailyFoodUse + Math.Max(0.0, foodDebtUnits)));
+            return (int)Math.Min(leavable, Math.Max(0L, (long)totalFoodUnits - keep));
+        }
+
+        /// <summary>
         /// Whether a food stack ranks in the food tier of the buy order: grain while the reserve or the top-up wants it
         /// (or food is first); other food only while the stopgap or the top-up without grain on sale allows it.
         /// Other food is never lifted by "food first" alone, it keeps the normal ranking.

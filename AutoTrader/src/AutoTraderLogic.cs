@@ -1373,7 +1373,7 @@ namespace AutoTrader
         // Two reasons qualify: the merchant ran out of gold (always), and - while the party is over
         // its cargo quota - a price too poor to sell at here. Both are goods whose first unit passed the
         // keep rules, which says nothing about the rest of the stack: food is therefore limited per unit to
-        // what may leave (FoodReserve.LeavableUnits), so the grain reserve is never stored; equipment above
+        // what may leave (FoodReserve.DepositableUnits), so neither the grain reserve nor the food target is stored; equipment above
         // the tier, mounts and pack animals were already kept by the gate.
         private void DepositUnsoldGoods()
         {
@@ -1438,8 +1438,9 @@ namespace AutoTrader
             {
                 return 0;
             }
-            return FoodReserve.LeavableUnits(isGrain, stackUnits, _logicConnector.GetGrainCount(), _logicConnector.GetFoodUnits(),
-                _dailyFoodUse, AutoTraderConfig.KeepGrainDaysValue);
+            return FoodReserve.DepositableUnits(isGrain, stackUnits, _logicConnector.GetGrainCount(), _logicConnector.GetFoodUnits(),
+                _logicConnector.GetFoodDebtUnits(), _dailyFoodUse, AutoTraderConfig.KeepGrainDaysValue,
+                AutoTraderConfig.KeepFoodDaysValue);
         }
 
         // The stack is addressed by its key; the on-screen list names the good.

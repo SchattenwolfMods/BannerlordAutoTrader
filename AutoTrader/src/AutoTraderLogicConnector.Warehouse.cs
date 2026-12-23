@@ -134,7 +134,7 @@ namespace AutoTrader
         /// Moves the remaining stack with this stack key from the party into this town's
         /// warehouse (the vanilla stash) and returns how many units were stored. A food stack moves only as
         /// many units as <paramref name="foodLeavable"/> (isGrain, stack units) allows, so the grain reserve
-        /// is never undercut; everything else moves whole. Quest items are never stored: the stash is filled
+        /// and the food target are never undercut; everything else moves whole. Quest items are never stored: the stash is filled
         /// directly, past InventoryLogic, which would refuse them.
         /// </summary>
         public int DepositItemToStash(string stackKey, Func<bool, int, int> foodLeavable, out string itemName)

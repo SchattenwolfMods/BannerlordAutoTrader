@@ -104,6 +104,13 @@ including reserve grain; this is intentional, since more capacity helps.
   filtered on the sell side before the gates (never sold, never released) and the buy side is not filtered; the quest need is
   not deducted from the reserve, so quest grain counts as food like it does for vanilla. Unchanged by this slice.
 
+## Warehouse storing and the food target (T-0754)
+
+The warehouse deposit keeps the grain reserve and, on top, enough food of any kind for `KeepFoodDays` days
+(`FoodReserve.DepositableUnits`). Food the party still owes from starving (`PartyBase.RemainingFoodPercentage`) is kept
+as well, because the game counts it against the food days. A party already below the target stores no food.
+Selling and the release loop are unchanged: they still go down to the grain reserve.
+
 ## While waiting in a town
 - Every game hour spent in a town (time passes there only while waiting or resting), with restock on, trade access and no
   siege: a restock is due when the total food days are below `max(R, KeepFoodDays / 2 rounded up)` (7 with the defaults).
