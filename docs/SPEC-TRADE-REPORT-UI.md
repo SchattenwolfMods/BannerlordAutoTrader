@@ -51,7 +51,7 @@ TradeRunReport
 ReportLine
   ItemId, ItemName, Action (Bought | Sold | Kept | Stored)
   Quantity, UnitPrice (average over the units of this run), Total
-  Profit (Sold only: (unit price - vanilla average purchase price) x quantity; null when vanilla has no record)
+  Profit (Sold only: see AC2; null without a recorded unit)
   Reason (ReportReason enum) + ReasonDetail (e.g. quest name, town of the better market)
   NearbyBest: up to 3 (town, price, distance in days) (D3)
 ```
@@ -147,8 +147,9 @@ All strings `{=AutoTrader_Report_*}` with German text in `ModuleData/Languages/D
 
 - AC1 After a menu-started run the report holds one line per item and action with quantity, average price, total,
   reason; totals match the gold change of the run (unit test on the recorder; rig check against the log summary).
-- AC2 Realised profit per sold line = (unit price - vanilla average purchase price) x quantity; "-" with hint
-  when vanilla has no record (unit tests).
+- AC2 Realised profit per sold line = round(line total x n / quantity) - vanilla average purchase price x n, with
+  n = min(units vanilla holds a purchase record for, quantity), read before Done (private
+  `TradeSkillCampaignBehavior.ItemsTradeData`); "-" with hint when n is 0 or the record cannot be read (unit tests).
 - AC3 Cargo before/after and capacity use the same source as the trade logic (fleet figures at sea); speed
   before/after per D4 (rig check).
 - AC4 Window opens from the menu option (and per D1 after a run), closes by Esc, `[X]` and Done; map/menu focus

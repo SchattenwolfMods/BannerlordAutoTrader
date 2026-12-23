@@ -247,7 +247,7 @@
     <string id="AutoTrader_Report_HintNetGold" text="Gold, das dieser Lauf eingenommen oder ausgegeben hat, aus den gebuchten Geschäften." />
     <string id="AutoTrader_Report_HintCashFloor" text="Gold, das der Händler zurückhält: Löhne für die eingestellten Tage plus das für den Getreidevorrat fehlende Getreide. Darunter werden gehaltene Waren verkauft; beim Doppelten hört es auf." />
     <string id="AutoTrader_Report_HintGrainReserve" text="Tage, die das Getreide in Eurem Inventar nach dem Lauf reicht, im Vergleich zum Getreidevorrat. Nahrung beruht auf Getreide; andere Nahrung zählt nicht dazu." />
-    <string id="AutoTrader_Report_HintRealisedProfit" text="Verkaufspreis minus Euer durchschnittlicher Einkaufspreis, summiert über die verkauften Zeilen mit Einkaufsnachweis." />
+    <string id="AutoTrader_Report_HintRealisedProfit" text="Verkaufspreis minus Euer durchschnittlicher Einkaufspreis, nur für die Stücke mit Einkaufsnachweis des Spiels (Beute und Funde zählen nicht)." />
     <string id="AutoTrader_Mcm_Group_Report" text="8. Handelsbericht" />
     <string id="AutoTrader_Mcm_Group_Automation" text="9. Automatik" />
     <string id="AutoTrader_Mcm_TradeOnTownEntry_Name" text="Beim Betreten einer Stadt automatisch handeln" />

@@ -1603,12 +1603,14 @@ namespace AutoTrader
 
             // Mark the item
             string name = _logicConnector.GetItemName();
+            // Units of the sold stack vanilla has a purchase record for; it changes that count only at Done.
+            int purchasedUnits = _logicConnector.IsBuying ? 0 : _logicConnector.GetPurchasedUnits();
             _reportGuard.Run("record unit", () =>
             {
                 string bookedKey = _logicConnector.GetCurrentStackKey();
                 _report.RecordUnit(_logicConnector.IsBuying ? ReportAction.Bought : ReportAction.Sold, bookedKey,
                     StackKey.ItemIdOf(bookedKey), name, buyoutPrice, _pendingReason,
-                    _logicConnector.IsBuying ? 0 : _pendingPurchasePrice);
+                    _logicConnector.IsBuying ? 0 : _pendingPurchasePrice, purchasedUnits);
             });
             if (_logicConnector.IsBuying && _logicConnector.IsConsumable())
             {
@@ -1620,7 +1622,7 @@ namespace AutoTrader
             }
             else
             {
-                _runBreakdown.AddSell(buyoutPrice, _pendingPurchasePrice);
+                _runBreakdown.AddSell(_logicConnector.GetCurrentStackKey(), buyoutPrice, _pendingPurchasePrice, purchasedUnits);
             }
             if (_logicConnector.IsBuying && _pendingMountCapBaseValue > 0)
             {

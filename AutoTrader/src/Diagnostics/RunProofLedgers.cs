@@ -58,11 +58,46 @@ namespace AutoTrader.Diagnostics
         /// <summary>Gold of the buys that are an investment (<see cref="ReportReasons.IsInvestment"/>), part of Mounts and Herd.</summary>
         public long Invested { get; private set; }
 
-        /// <summary>Sale price minus average purchase price, summed over the sold units whose purchase price AT knew.</summary>
-        public long Margin { get; private set; }
+        private sealed class SoldStack
+        {
+            public long Total;
+            public int Quantity;
+            public long PurchasePrice;
+            public int PurchasedUnits;
+        }
+
+        private readonly Dictionary<string, SoldStack> _sold = new Dictionary<string, SoldStack>(StringComparer.Ordinal);
+
+        /// <summary>Realised profit of the sold stacks, as the trade report figures it (<see cref="TradeReportRecorder.RealisedProfit"/>).</summary>
+        public long Margin
+        {
+            get
+            {
+                long sum = 0;
+                foreach (SoldStack s in _sold.Values)
+                {
+                    sum += TradeReportRecorder.RealisedProfit(s.Total, s.Quantity, s.PurchasePrice, s.PurchasedUnits) ?? 0;
+                }
+                return sum;
+            }
+        }
 
         /// <summary>The sold units that went into <see cref="Margin"/>.</summary>
-        public int MarginUnits { get; private set; }
+        public int MarginUnits
+        {
+            get
+            {
+                int sum = 0;
+                foreach (SoldStack s in _sold.Values)
+                {
+                    if (TradeReportRecorder.RealisedProfit(s.Total, s.Quantity, s.PurchasePrice, s.PurchasedUnits) != null)
+                    {
+                        sum += Math.Min(s.PurchasedUnits, s.Quantity);
+                    }
+                }
+                return sum;
+            }
+        }
 
         public void AddBuy(ReportReason reason, long price)
         {
@@ -94,14 +129,17 @@ namespace AutoTrader.Diagnostics
             }
         }
 
-        /// <summary>A sold unit; a purchase price of 0 or less (unknown, e.g. loot) is left out of the margin.</summary>
-        public void AddSell(long price, long purchasePrice)
+        /// <summary>A sold unit; the purchase price and recorded units of the stack's first unit count.</summary>
+        public void AddSell(string stackKey, long price, long purchasePrice, int purchasedUnits)
         {
-            if (purchasePrice > 0)
+            SoldStack stack;
+            if (!_sold.TryGetValue(stackKey ?? string.Empty, out stack))
             {
-                Margin += price - purchasePrice;
-                MarginUnits++;
+                stack = new SoldStack { PurchasePrice = purchasePrice, PurchasedUnits = purchasedUnits };
+                _sold.Add(stackKey ?? string.Empty, stack);
             }
+            stack.Total += price;
+            stack.Quantity++;
         }
     }
 

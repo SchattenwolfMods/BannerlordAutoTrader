@@ -103,6 +103,22 @@ namespace SpeedTradingTests
         }
 
         [GameDllFact]
+        public void PurchaseRecordFields_ExistInGameDll()
+        {
+            using (var dll = new Dll(CampaignDllPath()))
+            {
+                Assert.True(HasField(dll, "TradeSkillCampaignBehavior", "ItemsTradeData"), "ItemsTradeData renamed?");
+                Assert.True(HasField(dll, "ItemTradeData", "NumItemsPurchased"), "NumItemsPurchased renamed?");
+            }
+        }
+
+        private static bool HasField(Dll dll, string type, string field)
+        {
+            return dll.TypesNamed(type).Any(t => t.GetFields()
+                .Any(h => dll.Md.GetString(dll.Md.GetFieldDefinition(h).Name) == field));
+        }
+
+        [GameDllFact]
         public void ImplicitQuestTypes_ExistInGameDll()
         {
             using (var dll = new Dll(CampaignDllPath()))

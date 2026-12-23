@@ -1,4 +1,5 @@
-﻿using AutoTrader.Trading;
+﻿using AutoTrader.Report;
+using AutoTrader.Trading;
 using AutoTrader.Warsails;
 using Helpers;
 using System;
@@ -120,6 +121,19 @@ namespace AutoTrader
             int result = -campaignBehavior.GetProjectedProfit(_currentItemRosterElement, 0);
             AutoTraderHelpers.PrintDebugMessage(" - AveragePurchasePrice: " + result.ToString());
             return result > 0 ? result : 0;
+        }
+
+        private readonly PurchaseRecords _purchaseRecords = new PurchaseRecords(AutoTraderHelpers.LogErrorText);
+
+        public int GetPurchasedUnits()
+        {
+            EquipmentElement element = _currentItemRosterElement.EquipmentElement;
+            // Vanilla keeps no record for modified items; the unmodified item's record is not theirs.
+            if (element.ItemModifier != null)
+            {
+                return 0;
+            }
+            return _purchaseRecords.Units(Campaign.Current.GetCampaignBehavior<IPlayerTradeBehavior>(), element.Item);
         }
 
         public IReadOnlyList<MarketOffer> GetNearbySellOffers()

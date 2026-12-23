@@ -169,6 +169,9 @@ namespace AutoTrader
         /// there is no record (loot, production, quest rewards) or the stack carries an item modifier.
         /// </summary>
         int GetAveragePurchasePrice();
+
+        /// <summary>Units of the current stack vanilla holds a purchase record for; negative when unreadable.</summary>
+        int GetPurchasedUnits();
         /// <summary>
         /// What every other town within the search radius pays the player for the current item
         /// (same radius convention as the average-price scan).

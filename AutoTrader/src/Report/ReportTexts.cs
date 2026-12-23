@@ -45,7 +45,7 @@ namespace AutoTrader.Report
         public const string HintGrainReserve = "{=AutoTrader_Report_HintGrainReserve}Days the grain in your inventory lasts after the run, against the grain reserve. Food is based on grain; other food does not count.";
         public const string HintInvested = "{=AutoTrader_Report_HintInvested}Gold this run spent on riding mounts, pack animals and herd livestock. It is part of the net gold, but not a trade loss.";
         public const string HintNetGold = "{=AutoTrader_Report_HintNetGold}Gold gained or spent by this run, from the trades it booked.";
-        public const string HintRealisedProfit = "{=AutoTrader_Report_HintRealisedProfit}Sale price minus your average purchase price, summed over the sold lines that have a purchase record.";
+        public const string HintRealisedProfit = "{=AutoTrader_Report_HintRealisedProfit}Sale price minus your average purchase price, only for the units the game has a purchase record for (looted or found units do not count).";
         public const string HintNoProfit = "{=AutoTrader_Report_HintNoProfit}No purchase record (bought before this save, found, or with a quality modifier).";
         public const string HintNearby = "{=AutoTrader_Report_HintNearby}Best nearby: {LIST}";
         public const string NoKnownPrice = "{=AutoTrader_Report_NoKnownPrice}No price known elsewhere, item value used.";

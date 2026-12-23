@@ -15,7 +15,8 @@ namespace AutoTrader.Report
 
         private TradeRunReport _report;
         private readonly Dictionary<string, ReportLine> _lines = new Dictionary<string, ReportLine>();
-        private readonly Dictionary<string, int> _purchasePrices = new Dictionary<string, int>();
+        // Purchase price and recorded units of a sold line, read at its first unit.
+        private readonly Dictionary<string, KeyValuePair<int, int>> _purchases = new Dictionary<string, KeyValuePair<int, int>>();
 
         public bool IsRecording
         {
@@ -51,7 +52,7 @@ namespace AutoTrader.Report
         public void Begin(string town, int day, bool atSea, int goldBefore, float weightBefore, float speedBefore)
         {
             _lines.Clear();
-            _purchasePrices.Clear();
+            _purchases.Clear();
             _report = new TradeRunReport
             {
                 Town = town ?? string.Empty,
@@ -65,11 +66,11 @@ namespace AutoTrader.Report
 
         /// <summary>
         /// Books one bought or sold unit. <paramref name="averagePurchasePrice"/> is vanilla's average
-        /// paid price of the stack (sold units only); 0 or less means no record, and the line's profit
-        /// stays unknown.
+        /// paid price of the stack and <paramref name="purchasedUnits"/> the units it holds a purchase record for
+        /// (sold units only, see <see cref="RealisedProfit"/>).
         /// </summary>
         public void RecordUnit(ReportAction action, string stackKey, string itemId, string itemName, int unitPrice,
-            ReportReason reason, int averagePurchasePrice = 0)
+            ReportReason reason, int averagePurchasePrice = 0, int purchasedUnits = int.MaxValue)
         {
             if (_report == null)
             {
@@ -87,14 +88,29 @@ namespace AutoTrader.Report
             if (action == ReportAction.Sold)
             {
                 string key = LineKey(action, stackKey);
-                int purchase;
-                if (!_purchasePrices.TryGetValue(key, out purchase))
+                KeyValuePair<int, int> purchase;
+                if (!_purchases.TryGetValue(key, out purchase))
                 {
-                    purchase = averagePurchasePrice;
-                    _purchasePrices[key] = purchase;
+                    purchase = new KeyValuePair<int, int>(averagePurchasePrice, purchasedUnits);
+                    _purchases[key] = purchase;
                 }
-                line.Profit = purchase > 0 ? line.Total - purchase * line.Quantity : (int?)null;
+                line.Profit = (int?)RealisedProfit(line.Total, line.Quantity, purchase.Key, purchase.Value);
             }
+        }
+
+        /// <summary>
+        /// Realised profit of <paramref name="quantity"/> sold units that brought <paramref name="total"/> gold. As in
+        /// vanilla, only the units with a purchase record count (the rest was looted or found), at the average sale
+        /// price of all of them. Null without a price or without such a unit (also when the record is unreadable).
+        /// </summary>
+        public static long? RealisedProfit(long total, int quantity, long purchasePrice, int purchasedUnits)
+        {
+            int units = Math.Min(purchasedUnits, quantity);
+            if (purchasePrice <= 0 || units <= 0)
+            {
+                return null;
+            }
+            return (long)Math.Round((double)total * units / quantity) - purchasePrice * units;
         }
 
         /// <summary>Books goods moved into the warehouse; they are no longer reported as kept.</summary>
@@ -224,7 +240,7 @@ namespace AutoTrader.Report
 
             _report = null;
             _lines.Clear();
-            _purchasePrices.Clear();
+            _purchases.Clear();
             return report;
         }
 
