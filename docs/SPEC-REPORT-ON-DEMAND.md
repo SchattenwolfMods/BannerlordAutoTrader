@@ -68,9 +68,9 @@ needs: one entry per menu is enough, the report is a look-up, not a notification
    Cancel there discards it." (`AutoTrader_Report_Pending`, DE in the DE XML). The pending run is
    never added to `TradeReports`: Cancel still discards it, Done still books it. A run whose trade screen was reset since it staged
    (`WasTradeScreenReset`, the same state that makes Done discard it) is left out of the list (`PendingTradeReport.Display`).
-6. **Chat line** after a run ends with "Details: Trade report button in the trade screen." (`AutoTrader_Report_ChatSuffix`, same key, new
+6. **Chat line** after a run ends with "Details: Trade report" (`AutoTrader_Report_ChatSuffix`, same key, new
    wording, DE changed too); the old text pointed to the removed menu option.
-   A run without a trade screen says "Details: 'Trade report' in the town menu." (`AutoTrader_Report_ChatSuffixTown`)
+   A run without a trade screen says "Details: Trade report (town menu)" (`AutoTrader_Report_ChatSuffixTown`)
    instead and keeps the forced-sale and quest-keep notes in the line.
 7. **Welcome line removed** (V3): `AutoTrader_Msg_Welcome` and its DE string are gone; the version mismatch, debug and error
    lines stay.

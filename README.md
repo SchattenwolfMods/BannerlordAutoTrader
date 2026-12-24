@@ -63,8 +63,9 @@ Each item links to its spec, which has the details and the acceptance results.
   Upgrading players get this rule with a 25-gold floor. [SPEC-MIN-RESALE-PROFIT](docs/SPEC-MIN-RESALE-PROFIT.md).
 - **The herd stays**: livestock within the herd room is not sold for price while the trader buys livestock
   or the livestock policy is "Keep". [SPEC-HERD-KEEP](docs/SPEC-HERD-KEEP.md).
-- **Trade report on demand**: after "Automatically trade wares" at most one chat line sums up the run (net trade result without animal
-  purchases, gold invested in animals shown separately in the line and in the report summary); the full report
+- **Trade report on demand**: after "Automatically trade wares" at most one chat line of up to 90 characters sums up the run (units sold
+  and bought and the trade result without animal purchases; gold invested in animals is shown in the report summary and
+  in AutoTrader.log); the full report
   (bought, sold, kept, with reasons) opens with the "Trade report" button of the trade screen, in any town or
   village trade screen, and with the "Trade report" entry of the town menu once there is a report (runs on town
   entry or while waiting open no trade screen). While the run's own trade screen is still open, the

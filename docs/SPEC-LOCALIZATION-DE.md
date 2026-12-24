@@ -109,6 +109,9 @@ Key scheme (prefix `AutoTrader_` because text ids are global across all modules)
 | preset | `AutoTrader_Mcm_Preset_<id>` | `AutoTrader_Mcm_Preset_merchant` |
 | message / menu | `AutoTrader_Msg_<Name>` / `AutoTrader_Menu_<Name>` | see table |
 
+Update 2026-12-24: the chat texts were shortened to lines of at most 90 characters. The current texts are the literals
+in `AutoTrader/src` and the DE XML; the table below records the first version.
+
 Message keys (English fallback, variables in capitals; variables are set with `SetTextVariable`, `[A]`
 string and int overloads exist, verified at build; no `$"..."` interpolation, no plural forms - phrase
 neutrally):

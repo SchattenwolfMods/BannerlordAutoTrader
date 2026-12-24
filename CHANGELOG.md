@@ -13,6 +13,8 @@
 - Fixed: charcoal you carry counts towards the hardwood target, so no extra wood is bought for it.
 - Fixed: the finest ingot, which is never refined further, no longer raises the hardwood target.
 - A failed run puts one line in the chat instead of the full stack trace, which is now written to AutoTrader.log.
+- Chat messages are shorter: each is one line of at most 90 characters and carries no error text. Details are in the trade report and in AutoTrader.log.
+- Trade report: values before and after the run stand side by side next to the money figures, the window uses three font sizes and is only as high as its rows.
 - Fixed: the carrying capacity of pack animals includes your perks, so fewer pack animals are kept or bought for the same cargo.
 - Fixed: the automatic food restock leaves locked items on the market.
 - Locked food stacks are not counted as food on sale. If you lock grain only to protect it from being sold, no grain is restocked either, and stand-in food is bought instead.

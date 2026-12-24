@@ -82,7 +82,7 @@ including reserve grain; this is intentional, since more capacity helps.
 
 ## Report and chat
 
-> Since T-0631 a run prints at most one chat line; this message is no longer a line of its own. The report window carries it (with the report off it is appended to the run line). See `Report/RunChatLine.cs`.
+> Since T-0631 a run prints at most one chat line; this message is no longer a line of its own. The report window carries it (with the report off it is appended to the run line if that stays within 90 characters, else it is only logged). See `Report/RunChatLine.cs`.
 
 - `ReportReason.GrainReserve` ("Grain reserve") and `FoodStopgap` ("Food stopgap, no grain"). Reasons are stored by enum name
   (`TradeReportSerializer`: `Reason.ToString()` / `Enum.TryParse`, unknown names become `None`), so adding members is save-safe;
@@ -143,8 +143,8 @@ the grain reserve.
   `SellGateTests` (food tests replaced), `TradeReportTests` (constructor arguments). New: `GrainReserveTests`.
 - Detailed logging finding: `PrintDebugMessage` writes only when `AutoTraderConfig.DebugMode` (MCM "Debug logging", default off).
   `PrintMessage` shows a chat line and writes it to the log, except chat lines the proof lines already say (`coveredByProofLog`:
-  the run summary, the grain reserve and stopgap lines, "Sold ... to cover wages"): those are written only when the Proof log
-  is off or Debug logging is on (the full trace), see Proof log. The old log header claimed detailed logging was on by
+  the run line): those are written only when the Proof log is off or Debug logging is on (the full trace), see Proof log.
+  A run's notes (grain reserve, stopgap, "Sold ... to cover wages") that the run line does not carry are always written. The old log header claimed detailed logging was on by
   default in a test build; it now says it is a setting, and the real state is logged once the settings are applied.
 
 ## Proof log
@@ -152,7 +152,7 @@ the grain reserve.
 The reviewer's contract: after a play session `AutoTrader.log` must show per feature whether it was proven, not seen or wrong.
 Written through `AutoTraderHelpers.Proof` / `ProofLine` when the MCM switch "Proof log" is on (`AutoTraderConfig.ProofLog`, default on until
 the public release), independent of "Debug logging" (the verbose trace, off by default, unchanged). Formats live in `Diagnostics/ProofLines.cs`
-(unit-tested in `ProofLogTests`). Nothing is logged twice: a chat line that a proof line already says (run summary, grain reserve, stopgap, sold to cover wages) reaches the log only with the Proof log off or Debug logging on; the food tally is not a line of its own (`[buy]`/`[sell]` carry the units, `[run]` the grain and food days). Nothing is logged per filter check, per skipped item or per unit; no user name (paths in exception text keep `<user>` in place of the name; a user name in any text is replaced by `<user>`). The file is moved to `AutoTrader.previous.log` at 20 MB and continues with the session header again (`[session]`/`[settings]` only when the Proof log is on). The current log is deleted only after the previous-log save succeeded; one failed rotation switches rotation off for the session with one `[error]` line. Writes and the rotation state sit behind one lock.
+(unit-tested in `ProofLogTests`). Nothing is logged twice: a chat line that a proof line already says (the run line) reaches the log only with the Proof log off or Debug logging on; the food tally is not a line of its own (`[buy]`/`[sell]` carry the units, `[run]` the grain and food days). Nothing is logged per filter check, per skipped item or per unit; no user name (paths in exception text keep `<user>` in place of the name; a user name in any text is replaced by `<user>`). The file is moved to `AutoTrader.previous.log` at 20 MB and continues with the session header again (`[session]`/`[settings]` only when the Proof log is on). The current log is deleted only after the previous-log save succeeded; one failed rotation switches rotation off for the session with one `[error]` line. Writes and the rotation state sit behind one lock.
 
 | Tag | When | Format |
 |---|---|---|

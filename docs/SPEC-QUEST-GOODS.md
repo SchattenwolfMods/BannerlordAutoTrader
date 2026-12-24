@@ -202,6 +202,8 @@ one- or two-line touches; no sensible split.
       unit tests only)
 - [x] AC9 When goods were held back, the run prints one line `Kept for quests: ...`; when nothing
       was held back, it prints none.
+      (Since T-0631 the line is a part of the run's one chat line; the long text is in the trade report and the log, and
+      a run without trade screen says "Quest goods kept." in chat.)
       (in-game, job `20261214-044529-7434`: `a.log-kept` (`Kept for quests: Pottery, Linen`), `d.log-kept`,
       `b.log-no-kept`, `c.log-kept-without-x`; unit tests `ItemFilterTests.IsKeptOnlyForQuest_*`)
 - [x] AC10 No Harmony patch, no savegame data, all existing unit tests stay green.

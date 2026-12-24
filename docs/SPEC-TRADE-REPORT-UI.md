@@ -3,6 +3,10 @@
 > Update T-0622: the menu option and the auto-open default described below were replaced by an on-demand button in the
 > trade screen, see [SPEC-REPORT-ON-DEMAND](SPEC-REPORT-ON-DEMAND.md). The window itself is unchanged.
 
+> Update 2026-12-24: the summary is now a money column next to a Before | After table (no cargo fill bar, no arrows),
+> the window is only as high as its rows, and the chat texts are shorter. The sketch and the chat wording below show
+> the first version.
+
 Status: **approved 2026-12-14: The maintainer approved all recommendations (D1 b, D2 b, D3 b, D4 b, D5 a)** (T-0594). Later recommendations in this spec are adopted per standing approval. Rubric: [docs/design/PRINZIPIEN.md](design/PRINZIPIEN.md).
 Legend: `[V-BIN]` present in the v1.5.7 DLL, `[V-SRC]` read in this repo, `[A]` assumption, `[OPEN]` to check first.
 
@@ -32,7 +36,7 @@ full and fast is my party now?*
   computed. Nothing is saved (`TradeBehavior.SyncData` is empty). `[V-SRC]`
 - Cargo: `GetCurrentWeight()` / `GetInventoryCapacity()` (fleet figures at sea, `...Party.cs:76-100`). Speed:
   `MobileParty.Speed` `[V-BIN]`; the mod does not read it today.
-  Known limitation (T-0631): only the after-run capacity is stored, so "a / cap -> b / cap" shows it on both sides even when the run's animal trades changed it.
+  Known limitation (T-0631): only the after-run capacity is stored, so Before and After show the same capacity even when the run's animal trades changed it.
 - Neighbour prices: `GetNearbySellOffers()` (`...Market.cs:81-105`) returns `MarketOffer(price, distance, town)`
   per item in the search radius; only used lazily by the loss floor. `[V-SRC]`
 - UI: none. Gauntlet assemblies are referenced (`AutoTrader.csproj:78-90`), UIExtenderEx is not. `[V-SRC]`
