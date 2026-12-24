@@ -27,7 +27,6 @@
     <string id="AutoTrader_Msg_ChatQuestsUnreadable" text="Questwaren ungeschützt." />
     <string id="AutoTrader_Msg_WarehouseQuestsUnreadable" text="Lager: Quests nicht lesbar, nichts verkauft oder geladen." />
     <string id="AutoTrader_Msg_ChatWageSale" text="Für Löhne verkauft (-{LOSS})." />
-    <string id="AutoTrader_Msg_ChatQuestKept" text="Questwaren behalten." />
     <string id="AutoTrader_Mcm_Group_Supplies" text="Vorräte und Tiere" />
     <string id="AutoTrader_Mcm_Group_Warehouse" text="Lager" />
     <string id="AutoTrader_Mcm_MountManagement_Opt0" text="Aus" />
@@ -176,9 +175,7 @@
     <string id="AutoTrader_Price_ValidDays" text="{TOWN} (gilt {DAYS} T.)" />
     <string id="AutoTrader_Report_OpenButton" text="Handelsbericht" />
     <string id="AutoTrader_Mcm_ShowTradeReport_Name" text="Handelsbericht nach jedem Durchlauf zeigen" />
-    <string id="AutoTrader_Report_ChatSuffixTown" text="Details: Handelsbericht (Stadtmenü)" />
     <string id="AutoTrader_Mcm_ShowTradeReport_Hint" text="Öffnet den Handelsbericht, wenn „Waren automatisch handeln“ fertig ist. Aus: nur die Chatzeile; den Bericht öffnet Ihr mit der Schaltfläche „Handelsbericht“ im Handelsfenster oder über „Handelsbericht“ im Stadtmenü." />
-    <string id="AutoTrader_Report_ChatSuffix" text="Details: Handelsbericht" />
     <string id="AutoTrader_Report_Pending" text="Wird übernommen, wenn Ihr im Handelsfenster auf „Fertig“ drückt. „Abbrechen“ dort verwirft ihn." />
     <string id="AutoTrader_Msg_ReportFailed" text="Der Handelsbericht konnte nicht geöffnet werden." />
     <string id="AutoTrader_Report_Done" text="Fertig" />
@@ -239,5 +236,6 @@
     <string id="AutoTrader_Mcm_LivestockMode_Opt3" text="Alles verkaufen" />
     <string id="AutoTrader_Cfg_Header" text="AutoTrader: Feineinstellungen. Die alltäglichen Einstellungen stehen im Spielmenü (Mod-Optionen).&#10;Um unten einen Wert zu ändern, entfernt die zwei Schrägstriche davor. Änderungen gelten nach einem Neustart des Spiels." />
     <string id="AutoTrader_Msg_ConfigBroken" text="AutoTrader: {FILE} ist defekt, Verkaufen ist aus. Siehe AutoTrader.log." />
+    <string id="AutoTrader_Msg_WarehouseDay" text="Lager: {COUNT} Waren für {GOLD} Gold verkauft." />
   </strings>
 </base>

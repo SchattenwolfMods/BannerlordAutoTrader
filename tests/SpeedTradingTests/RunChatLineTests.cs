@@ -13,20 +13,15 @@ namespace SpeedTradingTests
     {
         private static RunChatParts Parts()
         {
-            var parts = new RunChatParts
+            return new RunChatParts
             {
                 Summary = "SUMMARY",
                 NothingTraded = "NOTHING",
                 NoFleet = "NOFLEET",
                 QuestsUnreadable = "UNREADABLE",
-                Pointer = "POINTER",
                 Stored = "STORED",
-                WageSale = "WAGES",
-                QuestKept = "QUEST"
+                WageSale = "WAGES"
             };
-            parts.Details.Add("HELD");
-            parts.Details.Add(null);
-            return parts;
         }
 
         private static string Text(int length, char fill = 'x')
@@ -35,49 +30,36 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Traded_WithAWindow_PointsToItLastAndLeavesTheDetailsOut()
+        public void Traded_PutsTheWarningsFirst()
         {
-            Assert.Equal("SUMMARY UNREADABLE NOFLEET WAGES QUEST STORED POINTER",
-                RunChatLine.Compose(true, true, Parts()));
-        }
-
-        [Fact]
-        public void Traded_WithoutAWindow_AppendsTheDetailsAndHasNoPointer()
-        {
-            Assert.Equal("SUMMARY UNREADABLE NOFLEET WAGES QUEST STORED HELD",
-                RunChatLine.Compose(true, false, Parts()));
+            Assert.Equal("SUMMARY UNREADABLE NOFLEET WAGES STORED", RunChatLine.Compose(true, Parts()));
         }
 
         [Fact]
         public void NoTrade_WithNews_SaysThatNothingWasTraded()
         {
-            Assert.Equal("NOTHING UNREADABLE NOFLEET WAGES QUEST STORED POINTER",
-                RunChatLine.Compose(false, true, Parts()));
+            Assert.Equal("NOTHING UNREADABLE NOFLEET WAGES STORED", RunChatLine.Compose(false, Parts()));
 
-            var warningOnly = new RunChatParts { NothingTraded = "NOTHING", NoFleet = "NOFLEET", Pointer = "POINTER" };
-            Assert.Equal("NOTHING NOFLEET", RunChatLine.Compose(false, false, warningOnly));
-
-            var detailOnly = new RunChatParts { NothingTraded = "NOTHING", Pointer = "POINTER" };
-            detailOnly.Details.Add("HELD");
-            Assert.Equal("NOTHING POINTER", RunChatLine.Compose(false, true, detailOnly));
+            var warningOnly = new RunChatParts { NothingTraded = "NOTHING", NoFleet = "NOFLEET" };
+            Assert.Equal("NOTHING NOFLEET", RunChatLine.Compose(false, warningOnly));
         }
 
         [Fact]
         public void NoTrade_NothingToTell_GivesNoLine()
         {
-            var parts = new RunChatParts { Summary = "SUMMARY", Pointer = "POINTER", NothingTraded = "NOTHING" };
+            var parts = new RunChatParts { Summary = "SUMMARY", NothingTraded = "NOTHING" };
 
-            Assert.Null(RunChatLine.Compose(false, true, parts));
+            Assert.Null(RunChatLine.Compose(false, parts));
         }
 
         [Fact]
         public void TheLine_HoldsExactlyNinetyCharacters()
         {
             var parts = new RunChatParts { Summary = Text(40), Stored = Text(49, 's') };
-            Assert.Equal(90, RunChatLine.Compose(true, true, parts).Length);
+            Assert.Equal(90, RunChatLine.Compose(true, parts).Length);
 
             parts.Stored = Text(50, 's');
-            Assert.Equal(parts.Summary, RunChatLine.Compose(true, true, parts));
+            Assert.Equal(parts.Summary, RunChatLine.Compose(true, parts));
         }
 
         [Fact]
@@ -87,15 +69,14 @@ namespace SpeedTradingTests
             {
                 Summary = Text(50),
                 NoFleet = Text(10, 'f'),
-                Pointer = Text(20, 'p'),
-                Stored = Text(5, 's'),
-                WageSale = Text(20, 'w')
+                WageSale = Text(30, 'w'),
+                Stored = Text(5, 's')
             };
 
-            string line = RunChatLine.Compose(true, true, parts);
+            string line = RunChatLine.Compose(true, parts);
 
-            // 50 + fleet 11 + wage sale 21 = 82; the pointer would make 103, stored makes 88.
-            Assert.Equal(parts.Summary + " " + parts.NoFleet + " " + parts.WageSale + " " + parts.Stored, line);
+            // 50 + fleet 11 = 61; the wage sale would make 92, stored makes 67.
+            Assert.Equal(parts.Summary + " " + parts.NoFleet + " " + parts.Stored, line);
         }
 
         [Fact]
@@ -125,19 +106,15 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void RunWithoutTradeScreen_SaysWageSaleAndKeptQuestGoods_AndPointsToTheTownMenu()
+        public void RunWithoutTradeScreen_SaysTheWageSale_AndTheTownMenuLeadsToTheReport()
         {
             string source = Source("AutoTraderLogic.cs");
             string behavior = Source("AutoTraderBehavior.cs");
 
-            Assert.Contains("if (!TradeScreenOpened)", source);
+            Assert.Contains("if (!TradeScreenOpened && _releaseNote != null)", source);
             Assert.Contains("parts.WageSale = ", source);
-            Assert.Contains("parts.QuestKept = ", source);
             // The pieces without a longer log line of their own are logged when the line has no room for them.
             Assert.Contains("_logNotes.Add(_fleetWarning);", source);
-            // The pointer is no news: a line without room for it does not send it to the log.
-            Assert.DoesNotContain("_logNotes.Add(parts.Pointer)", source);
-            Assert.Contains("parts.Pointer = new TextObject(ReportTexts.ChatSuffixTown).ToString();", source);
             Assert.Contains("MenuOptionAnchors.TownReport", behavior);
             Assert.Contains("_reportHistory.Reports.Count > 0", behavior);
         }
@@ -189,35 +166,19 @@ namespace SpeedTradingTests
 
         private static RunChatParts TownRun(Func<string, string> text)
         {
-            return new RunChatParts
-            {
-                Summary = text("AutoTrader_Msg_TradeSummary"),
-                Pointer = text("AutoTrader_Report_ChatSuffixTown")
-            };
+            return new RunChatParts { Summary = text("AutoTrader_Msg_TradeSummary") };
         }
 
         [Theory]
         [InlineData("EN", "Trade: sold 124, bought 138, +1,250 gold. Sold for wages (-350).")]
         [InlineData("DE", "Handel: 124 verkauft, 138 gekauft, +1.250 Gold. Für Löhne verkauft (-350).")]
-        public void TownRun_WithAWageSale_SaysItInsteadOfPointingToTheReport(string language, string expected)
+        public void TownRun_WithAWageSale_SaysIt(string language, string expected)
         {
             Func<string, string> text = Texts(language);
             RunChatParts parts = TownRun(text);
             parts.WageSale = text("AutoTrader_Msg_ChatWageSale");
 
-            Assert.Equal(expected, RunChatLine.Compose(true, true, parts));
-        }
-
-        [Theory]
-        [InlineData("EN", "Trade: sold 124, bought 138, +1,250 gold. Quest goods kept.")]
-        [InlineData("DE", "Handel: 124 verkauft, 138 gekauft, +1.250 Gold. Questwaren behalten.")]
-        public void TownRun_WithKeptQuestGoods_SaysItInsteadOfPointingToTheReport(string language, string expected)
-        {
-            Func<string, string> text = Texts(language);
-            RunChatParts parts = TownRun(text);
-            parts.QuestKept = text("AutoTrader_Msg_ChatQuestKept");
-
-            Assert.Equal(expected, RunChatLine.Compose(true, true, parts));
+            Assert.Equal(expected, RunChatLine.Compose(true, parts));
         }
 
         [Theory]
@@ -230,11 +191,10 @@ namespace SpeedTradingTests
             {
                 Summary = text("AutoTrader_Msg_TradeSummary"),
                 NoFleet = text("AutoTrader_Msg_NoFleet"),
-                QuestsUnreadable = text("AutoTrader_Msg_ChatQuestsUnreadable"),
-                Pointer = text("AutoTrader_Report_ChatSuffix")
+                QuestsUnreadable = text("AutoTrader_Msg_ChatQuestsUnreadable")
             };
 
-            Assert.Equal(expected, RunChatLine.Compose(true, true, parts));
+            Assert.Equal(expected, RunChatLine.Compose(true, parts));
         }
 
         // German has no room for both warnings; the fleet warning then reaches the mod log.

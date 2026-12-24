@@ -26,16 +26,31 @@ namespace AutoTrader.Warehouse
     public sealed class WarehouseBehavior : CampaignBehaviorBase
     {
         private readonly AutoTraderLogicConnector _connector = new AutoTraderLogicConnector();
+        private readonly WarehouseDayTally _today = new WarehouseDayTally();
 
         public override void RegisterEvents()
         {
             CampaignEvents.DailyTickSettlementEvent.AddNonSerializedListener(this, OnDailyTickSettlement);
             CampaignEvents.AfterSettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
         }
 
         // The warehouse lives in the vanilla stash, which the campaign already saves.
         public override void SyncData(IDataStore dataStore)
         {
+        }
+
+        // One chat line a day for all sales, however many towns and caravans; each sale is logged when it happens.
+        private void OnDailyTick()
+        {
+            if (!_today.TryTake(out int units, out int gold))
+            {
+                return;
+            }
+            AutoTraderHelpers.PrintMessage(
+                new TextObject("{=AutoTrader_Msg_WarehouseDay}Warehouse: {COUNT} sold for {GOLD} gold.")
+                    .SetTextVariable("COUNT", units.ToString())
+                    .SetTextVariable("GOLD", gold.ToString()).ToString());
         }
 
         private void OnDailyTickSettlement(Settlement settlement)
@@ -159,7 +174,8 @@ namespace AutoTrader.Warehouse
 
             if (loadedUnits > 0)
             {
-                AutoTraderHelpers.PrintMessage(
+                _today.Add(loadedUnits, paid);
+                AutoTraderHelpers.LogMessage(
                     new TextObject("{=AutoTrader_Msg_WarehouseLoaded}Warehouse {TOWN}: {PARTY} loaded {COUNT} for {GOLD} gold, {LEFT} left.")
                         .SetTextVariable("TOWN", AutoTraderHelpers.TextSafe(settlement.Name.ToString()))
                         .SetTextVariable("PARTY", AutoTraderHelpers.TextSafe(party.Name.ToString()))
@@ -228,7 +244,8 @@ namespace AutoTrader.Warehouse
 
             if (soldUnits > 0)
             {
-                AutoTraderHelpers.PrintMessage(
+                _today.Add(soldUnits, earned);
+                AutoTraderHelpers.LogMessage(
                     new TextObject("{=AutoTrader_Msg_WarehouseConsigned}Warehouse {TOWN}: consigned {COUNT} for {GOLD} gold, {LEFT} left.")
                         .SetTextVariable("TOWN", AutoTraderHelpers.TextSafe(settlement.Name.ToString()))
                         .SetTextVariable("COUNT", soldUnits.ToString())

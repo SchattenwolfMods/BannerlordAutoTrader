@@ -320,7 +320,7 @@ namespace AutoTrader
                     aborted = true;
                     if (!_restockOnly)
                     {
-                        PrintRunLine(0, null, null, null);
+                        PrintRunLine(0);
                     }
                     return CloseReport(initialGold, startAvailableGold, aborted);
                 }
@@ -373,7 +373,7 @@ namespace AutoTrader
                 {
                     _logicConnector.BeginInventoryDisplayRefresh();
                 }
-                string foodNote = ReportFoodRun();
+                ReportFoodRun();
                 string heldNote = LossFloor.DescribeHeld(_heldGoods,
                     what => new TextObject("{=AutoTrader_Msg_HeldForMarket}Held for a better market: {WHAT}")
                         .SetTextVariable("WHAT", AutoTraderHelpers.TextSafe(what)).ToString(),
@@ -390,7 +390,7 @@ namespace AutoTrader
                 // A waiting run that bought nothing stays quiet: TradeBehavior reports a shortage once per visit.
                 if (!_restockOnly || _unitsBought > 0)
                 {
-                    PrintRunLine(_availablePlayerGold - startAvailableGold, foodNote, heldNote, questNote);
+                    PrintRunLine(_availablePlayerGold - startAvailableGold);
                 }
             } catch ( Exception e)
             {
@@ -1510,9 +1510,9 @@ namespace AutoTrader
             }
         }
 
-        // The run's one chat line (RunChatLine): the trade result without animal purchases, what needs the player's
-        // attention and where the details are. Mounts and the investment are in the report and the log.
-        private void PrintRunLine(int netGold, string foodNote, string heldNote, string questNote)
+        // The run's one chat line (RunChatLine): the trade result without animal purchases and what needs the player's
+        // attention. Mounts, the investment and the long notes are in the report and the log.
+        private void PrintRunLine(int netGold)
         {
             System.Globalization.CultureInfo culture = GameCulture();
             long invested = _runBreakdown.Invested;
@@ -1524,8 +1524,7 @@ namespace AutoTrader
                     .SetTextVariable("NET", TradeReportPresenter.Signed((int)(netGold + invested), culture).Text).ToString(),
                 NothingTraded = new TextObject("{=AutoTrader_Msg_NothingTraded}Trade: nothing traded.").ToString(),
                 NoFleet = _fleetWarning,
-                QuestsUnreadable = QuestsUnreadableNote(),
-                Pointer = new TextObject(ReportTexts.ChatSuffix).ToString()
+                QuestsUnreadable = QuestsUnreadableNote()
             };
             if (_mountsBought > 0 || _mountsSold > 0)
             {
@@ -1543,30 +1542,14 @@ namespace AutoTrader
                 parts.Stored = new TextObject("{=AutoTrader_Msg_TradeSummaryStored}{COUNT} stored.")
                     .SetTextVariable("COUNT", _storedUnits.ToString("N0", culture)).ToString();
             }
-            // No trade screen means nothing led the player to the report: what costs or withholds goods is said here,
-            // and the pointer leads to the town menu (runs without a screen happen only in towns).
-            if (!TradeScreenOpened)
+            // Without a trade screen nothing shows the player what a sale for wages cost.
+            if (!TradeScreenOpened && _releaseNote != null)
             {
-                parts.Pointer = new TextObject(ReportTexts.ChatSuffixTown).ToString();
-                if (_releaseNote != null)
-                {
-                    parts.WageSale = new TextObject("{=AutoTrader_Msg_ChatWageSale}Sold for wages (-{LOSS}).")
-                        .SetTextVariable("LOSS", _releaseTally.LossGold.ToString("N0", culture)).ToString();
-                }
-                if (questNote != null)
-                {
-                    parts.QuestKept = new TextObject("{=AutoTrader_Msg_ChatQuestKept}Quest goods kept.").ToString();
-                }
+                parts.WageSale = new TextObject("{=AutoTrader_Msg_ChatWageSale}Sold for wages (-{LOSS}).")
+                    .SetTextVariable("LOSS", _releaseTally.LossGold.ToString("N0", culture)).ToString();
             }
-            // Appended only without a report window; what a short piece already says is not repeated.
-            parts.Details.Add(parts.WageSale == null ? _releaseNote : null);
-            parts.Details.Add(foodNote);
-            parts.Details.Add(heldNote);
-            parts.Details.Add(parts.QuestKept == null ? questNote : null);
 
-            // The window holds the details only when the run's report will be kept.
-            bool windowHasDetails = !_reportGuard.Disabled && _report.HasLines;
-            _chatLine = RunChatLine.Compose(_unitsSold + _unitsBought > 0, windowHasDetails, parts);
+            _chatLine = RunChatLine.Compose(_unitsSold + _unitsBought > 0, parts);
             if (_chatLine == null)
             {
                 return;
@@ -1721,9 +1704,8 @@ namespace AutoTrader
         }
 
         // At the end of a run: the grain reserve row of the report and the food note (only when the reserve was
-        // bought or a stopgap happened). The chat line carries the note only without a report window and only if it
-        // fits; otherwise LogUnshownNotes writes it to the log.
-        private string ReportFoodRun()
+        // bought or a stopgap happened), which LogUnshownNotes writes to the log.
+        private void ReportFoodRun()
         {
             string note = null;
             try
@@ -1757,7 +1739,6 @@ namespace AutoTrader
                 AutoTraderHelpers.LogError("AutoTraderLogic.ReportFoodRun", e);
                 AutoTraderHelpers.PrintDebugMessage("food report failed: " + e);
             }
-            return note;
         }
 
         // Names the current mount's category for logging.
