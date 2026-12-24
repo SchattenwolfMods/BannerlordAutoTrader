@@ -404,10 +404,10 @@ namespace AutoTrader
                 AutoTraderHelpers.PrintMessage(_chatLine);
             } finally
             {
-                LogUnshownNotes();
                 // Unset trading state
                 IsTradingActive = false;
                 _logicConnector.ReleaseRunCaches();
+                LogUnshownNotes();
             }
             return CloseReport(initialGold, startAvailableGold, aborted);
         }
@@ -464,7 +464,7 @@ namespace AutoTrader
             // Catch some cases where the user got a wrong configuration.
             if (_fleetWarning == null && AutoTraderConfig.UseMaxFleetCapacityValue && MobileParty.MainParty.Ships.Count <= 0)
             {
-                _fleetWarning = new TextObject("{=AutoTrader_Msg_NoFleet}No fleet: used carts.").ToString();
+                _fleetWarning = new TextObject("{=AutoTrader_Msg_NoFleet}No fleet.").ToString();
                 _logNotes.Add(_fleetWarning);
             }
         }
@@ -1571,10 +1571,6 @@ namespace AutoTrader
             {
                 return;
             }
-            if (windowHasDetails)
-            {
-                _logNotes.Add(parts.Pointer);
-            }
             AutoTraderHelpers.Proof("chat", ProofLines.Flatten(_chatLine));
             AutoTraderHelpers.PrintMessage(_chatLine, coveredByProofLog: true);
         }
@@ -1718,15 +1714,15 @@ namespace AutoTrader
             return true;
         }
 
-        // Books one bought food unit for the grain reserve chat line and the [day] stopgap count.
+        // Books one bought food unit for the grain reserve note and the [day] stopgap count.
         private void NoteFoodUnit(string name, ReportReason reason)
         {
             _foodLog.AddBought(name, reason == ReportReason.GrainReserve, reason == ReportReason.FoodStopgap);
         }
 
         // At the end of a run: the grain reserve row of the report and the food note (only when the reserve was
-        // bought or a stopgap happened). The log needs no food line of its own: [buy]/[sell] carry the units and reasons,
-        // [run] start/end the grain and food days.
+        // bought or a stopgap happened). The chat line carries the note only without a report window and only if it
+        // fits; otherwise LogUnshownNotes writes it to the log.
         private string ReportFoodRun()
         {
             string note = null;

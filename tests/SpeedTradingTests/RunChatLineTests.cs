@@ -37,21 +37,21 @@ namespace SpeedTradingTests
         [Fact]
         public void Traded_WithAWindow_PointsToItLastAndLeavesTheDetailsOut()
         {
-            Assert.Equal("SUMMARY NOFLEET UNREADABLE STORED WAGES QUEST POINTER",
+            Assert.Equal("SUMMARY UNREADABLE NOFLEET WAGES QUEST STORED POINTER",
                 RunChatLine.Compose(true, true, Parts()));
         }
 
         [Fact]
         public void Traded_WithoutAWindow_AppendsTheDetailsAndHasNoPointer()
         {
-            Assert.Equal("SUMMARY NOFLEET UNREADABLE STORED WAGES QUEST HELD",
+            Assert.Equal("SUMMARY UNREADABLE NOFLEET WAGES QUEST STORED HELD",
                 RunChatLine.Compose(true, false, Parts()));
         }
 
         [Fact]
         public void NoTrade_WithNews_SaysThatNothingWasTraded()
         {
-            Assert.Equal("NOTHING NOFLEET UNREADABLE STORED WAGES QUEST POINTER",
+            Assert.Equal("NOTHING UNREADABLE NOFLEET WAGES QUEST STORED POINTER",
                 RunChatLine.Compose(false, true, Parts()));
 
             var warningOnly = new RunChatParts { NothingTraded = "NOTHING", NoFleet = "NOFLEET", Pointer = "POINTER" };
@@ -88,20 +88,21 @@ namespace SpeedTradingTests
                 Summary = Text(50),
                 NoFleet = Text(10, 'f'),
                 Pointer = Text(20, 'p'),
-                Stored = Text(10, 's'),
-                WageSale = Text(5, 'w')
+                Stored = Text(5, 's'),
+                WageSale = Text(20, 'w')
             };
 
             string line = RunChatLine.Compose(true, true, parts);
 
-            // 50 + fleet 11 + pointer 21 = 82; stored would make 93, the wage sale makes 88.
-            Assert.Equal(parts.Summary + " " + parts.NoFleet + " " + parts.WageSale + " " + parts.Pointer, line);
+            // 50 + fleet 11 + wage sale 21 = 82; the pointer would make 103, stored makes 88.
+            Assert.Equal(parts.Summary + " " + parts.NoFleet + " " + parts.WageSale + " " + parts.Stored, line);
         }
 
         [Fact]
         public void Aborted_KeepsTheWarningsWhileTheyFit()
         {
-            Assert.Equal("FAILED NOFLEET QUESTS", RunChatLine.Aborted("FAILED", "NOFLEET", "QUESTS"));
+            Assert.Equal("FAILED QUESTS NOFLEET", RunChatLine.Aborted("FAILED", "NOFLEET", "QUESTS"));
+            Assert.Equal(Text(60) + " " + Text(20, 'q'), RunChatLine.Aborted(Text(60), Text(20, 'f'), Text(20, 'q')));
             Assert.Equal("FAILED QUESTS", RunChatLine.Aborted("FAILED", null, "QUESTS"));
             Assert.Equal("FAILED", RunChatLine.Aborted("FAILED", null, null));
 
@@ -134,7 +135,8 @@ namespace SpeedTradingTests
             Assert.Contains("parts.QuestKept = ", source);
             // The pieces without a longer log line of their own are logged when the line has no room for them.
             Assert.Contains("_logNotes.Add(_fleetWarning);", source);
-            Assert.Contains("_logNotes.Add(parts.Pointer);", source);
+            // The pointer is no news: a line without room for it does not send it to the log.
+            Assert.DoesNotContain("_logNotes.Add(parts.Pointer)", source);
             Assert.Contains("parts.Pointer = new TextObject(ReportTexts.ChatSuffixTown).ToString();", source);
             Assert.Contains("MenuOptionAnchors.TownReport", behavior);
             Assert.Contains("_reportHistory.Reports.Count > 0", behavior);
@@ -153,7 +155,8 @@ namespace SpeedTradingTests
                 "AutoTraderHelpers.PrintMessage(_chatLine, coveredByProofLog: true);"
             }, covered);
             // Also a run that throws keeps the notes it had collected.
-            Assert.Matches(@"finally\s*\{[^}]*LogUnshownNotes\(\);", source);
+            // The trading state is unset first, so a failing log write cannot leave it set.
+            Assert.Matches(@"finally\s*\{[^}]*IsTradingActive = false;[^}]*LogUnshownNotes\(\);", source);
         }
 
         [Fact]
@@ -167,6 +170,85 @@ namespace SpeedTradingTests
 
             string warehouse = Source("AutoTraderLogicConnector.Warehouse.cs");
             Assert.DoesNotContain("PrintMessage(questWarning)", warehouse);
+        }
+    }
+
+    /// <summary>Run lines put together from the shipped English and German texts with typical numbers.</summary>
+    public class RunLineCompositionTests
+    {
+        private static Func<string, string> Texts(string language)
+        {
+            bool german = language == "DE";
+            var samples = new Dictionary<string, string>
+            {
+                { "SOLD", "124" }, { "BOUGHT", "138" }, { "NET", german ? "+1.250" : "+1,250" }, { "LOSS", "350" }
+            };
+            return id => samples.Aggregate(german ? ModStrings.German(id) : ModStrings.English(id),
+                (text, sample) => text.Replace("{" + sample.Key + "}", sample.Value));
+        }
+
+        private static RunChatParts TownRun(Func<string, string> text)
+        {
+            return new RunChatParts
+            {
+                Summary = text("AutoTrader_Msg_TradeSummary"),
+                Pointer = text("AutoTrader_Report_ChatSuffixTown")
+            };
+        }
+
+        [Theory]
+        [InlineData("EN", "Trade: sold 124, bought 138, +1,250 gold. Sold for wages (-350).")]
+        [InlineData("DE", "Handel: 124 verkauft, 138 gekauft, +1.250 Gold. Für Löhne verkauft (-350).")]
+        public void TownRun_WithAWageSale_SaysItInsteadOfPointingToTheReport(string language, string expected)
+        {
+            Func<string, string> text = Texts(language);
+            RunChatParts parts = TownRun(text);
+            parts.WageSale = text("AutoTrader_Msg_ChatWageSale");
+
+            Assert.Equal(expected, RunChatLine.Compose(true, true, parts));
+        }
+
+        [Theory]
+        [InlineData("EN", "Trade: sold 124, bought 138, +1,250 gold. Quest goods kept.")]
+        [InlineData("DE", "Handel: 124 verkauft, 138 gekauft, +1.250 Gold. Questwaren behalten.")]
+        public void TownRun_WithKeptQuestGoods_SaysItInsteadOfPointingToTheReport(string language, string expected)
+        {
+            Func<string, string> text = Texts(language);
+            RunChatParts parts = TownRun(text);
+            parts.QuestKept = text("AutoTrader_Msg_ChatQuestKept");
+
+            Assert.Equal(expected, RunChatLine.Compose(true, true, parts));
+        }
+
+        [Theory]
+        [InlineData("EN", "Trade: sold 124, bought 138, +1,250 gold. Quest goods unprotected. No fleet.")]
+        [InlineData("DE", "Handel: 124 verkauft, 138 gekauft, +1.250 Gold. Questwaren ungeschützt. Keine Flotte.")]
+        public void Run_WithoutFleetAndUnreadableQuests_SaysBoth(string language, string expected)
+        {
+            Func<string, string> text = Texts(language);
+            var parts = new RunChatParts
+            {
+                Summary = text("AutoTrader_Msg_TradeSummary"),
+                NoFleet = text("AutoTrader_Msg_NoFleet"),
+                QuestsUnreadable = text("AutoTrader_Msg_ChatQuestsUnreadable"),
+                Pointer = text("AutoTrader_Report_ChatSuffix")
+            };
+
+            Assert.Equal(expected, RunChatLine.Compose(true, true, parts));
+        }
+
+        // German has no room for both warnings; the fleet warning then reaches the mod log.
+        [Theory]
+        [InlineData("EN", "AutoTrader: trading failed (details in AutoTrader.log). Quest goods unprotected. No fleet.")]
+        [InlineData("DE", "AutoTrader: Handel fehlgeschlagen (siehe AutoTrader.log). Questwaren ungeschützt.")]
+        public void AbortedRun_WithBothWarnings_KeepsTheQuestWarning(string language, string expected)
+        {
+            Func<string, string> text = Texts(language);
+
+            string line = RunChatLine.Aborted(text("AutoTrader_Msg_RunFailed"), text("AutoTrader_Msg_NoFleet"),
+                text("AutoTrader_Msg_ChatQuestsUnreadable"));
+
+            Assert.Equal(expected, line);
         }
     }
 }

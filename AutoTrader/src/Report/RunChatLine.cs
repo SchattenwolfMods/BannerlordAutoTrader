@@ -54,12 +54,12 @@ namespace AutoTrader.Report
             }
 
             // In order of priority: a piece that is listed first gets the room first.
-            var ranked = new List<string> { parts.NoFleet, parts.QuestsUnreadable };
+            var ranked = new List<string> { parts.QuestsUnreadable, parts.NoFleet, parts.WageSale, parts.QuestKept };
             if (windowHasDetails)
             {
                 ranked.Add(parts.Pointer);
             }
-            ranked.AddRange(new[] { parts.Stored, parts.WageSale, parts.QuestKept });
+            ranked.Add(parts.Stored);
             if (!windowHasDetails)
             {
                 ranked.AddRange(parts.Details);
@@ -74,10 +74,11 @@ namespace AutoTrader.Report
             return string.Join(" ", line);
         }
 
-        /// <summary>The one line of a run that threw: the failure message, then the warnings the run had collected.</summary>
-        public static string Aborted(string failure, params string[] warnings)
+        /// <summary>The one line of a run that threw: the failure message, then the warnings the run had collected,
+        /// ranked as in <see cref="Compose"/>.</summary>
+        public static string Aborted(string failure, string noFleet, string questsUnreadable)
         {
-            return string.Join(" ", Fit(failure, warnings));
+            return string.Join(" ", Fit(failure, new[] { questsUnreadable, noFleet }));
         }
 
         /// <summary>The notes the chat line does not carry word for word; they need a log line of their own.</summary>

@@ -10,9 +10,9 @@
     <string id="AutoTrader_Msg_HeldForMarket" text="Für einen besseren Markt zurückgehalten: {WHAT}" />
     <string id="AutoTrader_Msg_SoldToCoverWages" text="{WHAT} verkauft, um die Löhne zu decken (-{LOSS} Verlust)." />
     <string id="AutoTrader_Msg_SoldToCoverWagesNoLoss" text="{WHAT} verkauft, um die Löhne zu decken." />
-    <string id="AutoTrader_Msg_RunFailed" text="AutoTrader: Handel fehlgeschlagen (Einzelheiten in AutoTrader.log)." />
+    <string id="AutoTrader_Msg_RunFailed" text="AutoTrader: Handel fehlgeschlagen (siehe AutoTrader.log)." />
     <string id="AutoTrader_Msg_TakenBack" text="Der Handel des AutoTraders wurde zurückgenommen." />
-    <string id="AutoTrader_Msg_NoFleet" text="Keine Flotte: auf Karren." />
+    <string id="AutoTrader_Msg_NoFleet" text="Keine Flotte." />
     <string id="AutoTrader_Msg_GrainReserve" text="Getreidevorrat: {UNITS} Getreide gekauft (jetzt {DAYS} Tage)." />
     <string id="AutoTrader_Msg_FoodStopgap" text="Hier ist kein Getreide zu haben: {WHAT} als Notbehelf gekauft (Getreidevorrat {DAYS} von {TARGET} Tagen)." />
     <string id="AutoTrader_Msg_WarehouseStored" text="Lager: {WHAT} eingelagert. Es enthält jetzt {COUNT} Waren - siehe Festung, Offenes Versteck." />
@@ -25,6 +25,7 @@
     <string id="AutoTrader_Msg_QuestReadFailed" text="Questwaren sind in diesem Durchlauf nicht geschützt, die Quests konnten nicht gelesen werden:" />
     <string id="AutoTrader_Msg_QuestKept" text="Für Quests behalten: {WHAT}" />
     <string id="AutoTrader_Msg_ChatQuestsUnreadable" text="Questwaren ungeschützt." />
+    <string id="AutoTrader_Msg_WarehouseQuestsUnreadable" text="Lager: Quests nicht lesbar, nichts verkauft oder geladen." />
     <string id="AutoTrader_Msg_ChatWageSale" text="Für Löhne verkauft (-{LOSS})." />
     <string id="AutoTrader_Msg_ChatQuestKept" text="Questwaren behalten." />
     <string id="AutoTrader_Mcm_Group_Pricing" text="1. Preise" />
@@ -188,7 +189,7 @@
     <string id="AutoTrader_Report_NetGold" text="Netto-Gold" />
     <string id="AutoTrader_Report_RealisedProfit" text="Realisierter Gewinn" />
     <string id="AutoTrader_Report_Cargo" text="Laderaum (max. {N})" />
-    <string id="AutoTrader_Report_CashFloor" text="Goldreserve" />
+    <string id="AutoTrader_Report_CashFloor" text="Bargeldgrenze" />
     <string id="AutoTrader_Report_GrainReserve" text="Getreidetage (Soll {N})" />
     <string id="AutoTrader_Report_Speed" text="Tempo" />
     <string id="AutoTrader_Report_Invested" text="Investitionen" />

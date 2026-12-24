@@ -65,6 +65,12 @@ namespace AutoTrader
             return new TextObject("{=AutoTrader_Msg_ChatQuestsUnreadable}Quest goods unprotected.").ToString();
         }
 
+        /// <summary>The chat wording of the warehouse, which keeps everything while the quests cannot be read.</summary>
+        internal static string WarehouseQuestsUnreadableText()
+        {
+            return new TextObject("{=AutoTrader_Msg_WarehouseQuestsUnreadable}Warehouse: quests unreadable, nothing sold or loaded.").ToString();
+        }
+
         private static string QuestReadWarning(string error)
         {
             return new TextObject("{=AutoTrader_Msg_QuestReadFailed}Quest goods are not protected this run, the quests could not be read:").ToString()

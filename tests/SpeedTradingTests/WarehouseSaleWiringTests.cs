@@ -39,7 +39,7 @@ namespace SpeedTradingTests
             Assert.Contains("QuestReadFailure", source);
             Assert.Contains("_questDemands.ReadError", source);
             Assert.Contains("bool questsUnreadable = questWarning != null;", source);
-            Assert.Contains("AutoTraderHelpers.PrintMessage(QuestsUnreadableText());", source);
+            Assert.Contains("AutoTraderHelpers.PrintMessage(WarehouseQuestsUnreadableText());", source);
             Assert.Contains("shownKey != _shownQuestWarning", source);
         }
 

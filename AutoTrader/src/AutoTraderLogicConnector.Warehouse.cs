@@ -66,7 +66,7 @@ namespace AutoTrader
                 {
                     _shownQuestWarning = shownKey;
                     // The error behind it was logged where the quests were read.
-                    AutoTraderHelpers.PrintMessage(QuestsUnreadableText());
+                    AutoTraderHelpers.PrintMessage(WarehouseQuestsUnreadableText());
                 }
                 AutoTraderHelpers.LogMessage(" - [warehouse] quests unreadable, nothing is sold or loaded from " + settlement.Name);
             }
