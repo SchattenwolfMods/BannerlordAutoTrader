@@ -236,9 +236,11 @@ try {
         @{ Name = 'user folder path'; Value = '\Users\' },
         @{ Name = 'repository path'; Value = $repo },
         @{ Name = 'repository path'; Value = $repo.Replace('\', '/') })
+    # The public project name is also the config folder of the mods, so the DLL holds it on purpose.
+    $publicNames = @('SchattenwolfMods')
     foreach ($key in 'user.name', 'user.email') {
         $value = & git -C $repo config $key
-        if ($value) { $needles += @{ Name = "git $key"; Value = $value } }
+        if ($value -and $publicNames -notcontains $value) { $needles += @{ Name = "git $key"; Value = $value } }
     }
     # An unset key makes git exit 1; a CI step running this script must not take that as the script's result.
     $global:LASTEXITCODE = 0
