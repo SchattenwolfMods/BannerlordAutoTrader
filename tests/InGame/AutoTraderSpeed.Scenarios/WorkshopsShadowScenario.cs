@@ -48,7 +48,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             IWorkshopWarehouseCampaignBehavior warehouse = Campaign.Current.GetCampaignBehavior<IWorkshopWarehouseCampaignBehavior>();
             ctx.Check("setup.warehouse-behavior", warehouse != null, "IWorkshopWarehouseCampaignBehavior registered", warehouse != null ? "ok" : "null");
@@ -74,7 +74,7 @@ namespace AutoTraderSpeed.Scenarios
             Dictionary<string, object> originalSettings = EarlyGameScenario.SettingsValues.Read(settings);
             try
             {
-                Dictionary<string, object> defaults = EarlyGameScenario.SettingsValues.Read(new AutoTraderMcmSettings());
+                Dictionary<string, object> defaults = EarlyGameScenario.SettingsValues.Defaults();
                 ctx.Log("settings: all values set to the defaults of a fresh AutoTraderMcmSettings, then DebugMode = true, ManageWorkshops = true."
                     + " Values of the savegame's settings that differed (saved -> default): " + EarlyGameScenario.SettingsValues.Describe(originalSettings, defaults));
                 EarlyGameScenario.SettingsValues.Write(settings, defaults);

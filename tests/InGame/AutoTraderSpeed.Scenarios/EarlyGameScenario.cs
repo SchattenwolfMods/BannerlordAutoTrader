@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using AutoTrader;
+using AutoTrader.Config;
 using AutoTrader.Report;
 using AutoTrader.Trading;
 using Helpers;
@@ -79,7 +80,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             if (settings == null)
             {
@@ -120,7 +121,7 @@ namespace AutoTraderSpeed.Scenarios
             try
             {
                 // Shipped defaults: every value of a fresh settings instance, then DebugMode on.
-                Dictionary<string, object> defaults = SettingsValues.Read(new AutoTraderMcmSettings());
+                Dictionary<string, object> defaults = SettingsValues.Defaults();
                 string differing = SettingsValues.Describe(originalSettings, defaults);
                 ctx.Log("settings: all values set to the defaults of a fresh AutoTraderMcmSettings, then DebugMode = true."
                     + " Values of the savegame's settings that differed (saved -> default): " + differing);
@@ -214,7 +215,7 @@ namespace AutoTraderSpeed.Scenarios
 
         private static IEnumerable<ScenarioStep> RunVariant(IScenarioContext ctx, Variant variant, VariantResult result, Settlement town,
             ItemRoster townItems, ItemRoster townStash, int townGold, SeedItems items, PurchaseRecords records,
-            AutoTraderMcmSettings settings, TradeBehavior trade, MenuContext menu, GameMenuOption option)
+            ScenarioSettings settings, TradeBehavior trade, MenuContext menu, GameMenuOption option)
         {
             string tag = "early." + variant.Key;
             result.Key = variant.Key;
@@ -746,21 +747,33 @@ namespace AutoTraderSpeed.Scenarios
             }
         }
 
-        /// <summary>The public settable int/bool/dropdown values of the settings page, by property name.</summary>
+        /// <summary>
+        /// Every value a run depends on, by name: the settings page (int/bool/dropdown), AutoTraderSpeed.json and the
+        /// scenario-only threshold and known prices switches.
+        /// </summary>
         internal static class SettingsValues
         {
-            public static Dictionary<string, object> Read(AutoTraderMcmSettings source)
+            public static Dictionary<string, object> Read(ScenarioSettings source)
             {
-                var values = new Dictionary<string, object>(StringComparer.Ordinal);
-                foreach (PropertyInfo p in Properties())
-                {
-                    object value = p.GetValue(source, null);
-                    values[p.Name] = IsDropdown(p) ? (object)DropdownIndex(value) : value;
-                }
+                Dictionary<string, object> values = Read(source.Menu, AutoTraderTuning.Current);
+                values["PricingMode"] = source.PricingMode.SelectedIndex;
+                values["BuyThreshold"] = source.BuyThreshold;
+                values["SellThreshold"] = source.SellThreshold;
+                values["OnlyKnownPrices"] = source.OnlyKnownPrices;
                 return values;
             }
 
-            public static void Write(AutoTraderMcmSettings target, Dictionary<string, object> values)
+            public static Dictionary<string, object> Defaults()
+            {
+                Dictionary<string, object> values = Read(new AutoTraderMcmSettings(), new AutoTraderTuning());
+                values["PricingMode"] = 0;
+                values["BuyThreshold"] = 90;
+                values["SellThreshold"] = 100;
+                values["OnlyKnownPrices"] = true;
+                return values;
+            }
+
+            public static void Write(ScenarioSettings target, Dictionary<string, object> values)
             {
                 foreach (PropertyInfo p in Properties())
                 {
@@ -772,14 +785,51 @@ namespace AutoTraderSpeed.Scenarios
 
                     if (IsDropdown(p))
                     {
-                        object dropdown = p.GetValue(target, null);
+                        object dropdown = p.GetValue(target.Menu, null);
                         dropdown.GetType().GetProperty("SelectedIndex").SetValue(dropdown, value, null);
                     }
                     else
                     {
-                        p.SetValue(target, value, null);
+                        p.SetValue(target.Menu, value, null);
                     }
                 }
+
+                foreach (PropertyInfo p in FileProperties())
+                {
+                    object value;
+                    if (values.TryGetValue(p.Name, out value))
+                    {
+                        p.SetValue(AutoTraderTuning.Current, value, null);
+                    }
+                }
+
+                target.PricingMode.SelectedIndex = (int)values["PricingMode"];
+                target.BuyThreshold = (int)values["BuyThreshold"];
+                target.SellThreshold = (int)values["SellThreshold"];
+                target.OnlyKnownPrices = (bool)values["OnlyKnownPrices"];
+            }
+
+            private static Dictionary<string, object> Read(AutoTraderMcmSettings menu, AutoTraderTuning file)
+            {
+                var values = new Dictionary<string, object>(StringComparer.Ordinal);
+                foreach (PropertyInfo p in Properties())
+                {
+                    object value = p.GetValue(menu, null);
+                    values[p.Name] = IsDropdown(p) ? (object)DropdownIndex(value) : value;
+                }
+
+                foreach (PropertyInfo p in FileProperties())
+                {
+                    values[p.Name] = p.GetValue(file, null);
+                }
+
+                return values;
+            }
+
+            private static IEnumerable<PropertyInfo> FileProperties()
+            {
+                return typeof(AutoTraderTuning).GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
+                    .Where(p => p.CanRead && p.CanWrite && (p.PropertyType == typeof(int) || p.PropertyType == typeof(bool)));
             }
 
             public static string Describe(Dictionary<string, object> saved, Dictionary<string, object> defaults)

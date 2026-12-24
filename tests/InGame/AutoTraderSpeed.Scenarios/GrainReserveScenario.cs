@@ -52,7 +52,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             if (settings == null)
             {
@@ -93,7 +93,7 @@ namespace AutoTraderSpeed.Scenarios
             FixedTroops troops = null;
             try
             {
-                Dictionary<string, object> defaults = EarlyGameScenario.SettingsValues.Read(new AutoTraderMcmSettings());
+                Dictionary<string, object> defaults = EarlyGameScenario.SettingsValues.Defaults();
                 ctx.Log("settings: all values set to the defaults of a fresh AutoTraderMcmSettings, then DebugMode = true."
                     + " Values of the savegame's settings that differed (saved -> default): " + EarlyGameScenario.SettingsValues.Describe(originalSettings, defaults));
                 EarlyGameScenario.SettingsValues.Write(settings, defaults);
@@ -156,7 +156,7 @@ namespace AutoTraderSpeed.Scenarios
 
         private static IEnumerable<ScenarioStep> RunVariant(IScenarioContext ctx, string key, RunResult result, Settlement town,
             ItemRoster townItems, ItemRoster townStash, ItemRoster partyItems, int townGold, Foods foods,
-            AutoTraderMcmSettings settings, TradeBehavior trade, MenuContext menu, GameMenuOption option)
+            ScenarioSettings settings, TradeBehavior trade, MenuContext menu, GameMenuOption option)
         {
             string tag = key;
             ctx.Log("===== variant " + key.ToUpperInvariant() + " =====");

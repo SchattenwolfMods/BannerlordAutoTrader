@@ -72,7 +72,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             TradeBehavior trade = Campaign.Current.GetCampaignBehavior<TradeBehavior>();
             ctx.Check("setup.trade-behavior", trade != null, "TradeBehavior registered", trade != null ? "ok" : "null");

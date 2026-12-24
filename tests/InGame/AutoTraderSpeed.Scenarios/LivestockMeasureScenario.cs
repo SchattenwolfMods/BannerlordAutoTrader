@@ -74,7 +74,7 @@ namespace AutoTraderSpeed.Scenarios
             int attached = party.AttachedParties.Count;
             ctx.Check("setup.no-attached-parties", attached == 0, "no attached parties", attached.ToString(CultureInfo.InvariantCulture));
 
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             TradeBehavior trade = Campaign.Current.GetCampaignBehavior<TradeBehavior>();
             ctx.Check("setup.trade-behavior", trade != null, "TradeBehavior registered", trade != null ? "ok" : "null");
@@ -727,7 +727,7 @@ namespace AutoTraderSpeed.Scenarios
             public string Log = string.Empty;
         }
 
-        private static IEnumerable<ScenarioStep> MeasureTrade(IScenarioContext ctx, TradeBehavior trade, AutoTraderMcmSettings settings, Settlement town,
+        private static IEnumerable<ScenarioStep> MeasureTrade(IScenarioContext ctx, TradeBehavior trade, ScenarioSettings settings, Settlement town,
             ItemRoster townItems, ItemRoster townStash, int townGold, ItemObject cow, ItemObject sheep, List<FixedTroops> troops)
         {
             MobileParty party = MobileParty.MainParty;
@@ -737,7 +737,7 @@ namespace AutoTraderSpeed.Scenarios
                 yield return step;
             }
 
-            Dictionary<string, object> defaults = EarlyGameScenario.SettingsValues.Read(new AutoTraderMcmSettings());
+            Dictionary<string, object> defaults = EarlyGameScenario.SettingsValues.Defaults();
             foreach (string variant in new[] { "defaults", "buy-on" })
             {
                 string tag = "m3b." + variant;

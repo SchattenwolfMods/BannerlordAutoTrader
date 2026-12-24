@@ -50,7 +50,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             if (settings == null)
             {
@@ -153,7 +153,7 @@ namespace AutoTraderSpeed.Scenarios
         }
 
         // WarehouseBehavior reads only AutoTraderConfig, so the MCM value must be applied.
-        private static void SetMode(AutoTraderMcmSettings settings, int modeIndex)
+        private static void SetMode(ScenarioSettings settings, int modeIndex)
         {
             settings.WarehouseMode.SelectedIndex = modeIndex;
             AutoTraderMcmSettings.Apply();
@@ -204,9 +204,9 @@ namespace AutoTraderSpeed.Scenarios
         // MCMv5 keeps global settings under Configs\ModSettings\Global\<FolderName>[\<SubFolder>]\<Id>.json
         // (BaseGlobalSettingsContainer + BaseJsonSettingsFormat, decompiled MCMv5 5.12.3), resolved
         // against the same absolute user folder as the mod log.
-        private static string McmFilePath(AutoTraderMcmSettings settings)
+        private static string McmFilePath(ScenarioSettings settings)
         {
-            string relative = System.IO.Path.Combine("ModSettings", "Global", settings.FolderName, settings.SubFolder ?? string.Empty, settings.Id + ".json");
+            string relative = System.IO.Path.Combine("ModSettings", "Global", settings.Menu.FolderName, settings.Menu.SubFolder ?? string.Empty, settings.Menu.Id + ".json");
             return FileHelper.GetFileFullPath(new PlatformFilePath(EngineFilePaths.ConfigsPath, relative));
         }
 

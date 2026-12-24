@@ -211,7 +211,7 @@ namespace AutoTraderSpeed.Scenarios
         // Returns null when the run is set up, else the reason. Changes nothing in the game.
         private static string Setup(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             TradeBehavior trade = Campaign.Current.GetCampaignBehavior<TradeBehavior>();
             ctx.Check("setup.trade-behavior", trade != null, "TradeBehavior registered", trade != null ? "ok" : "null");
@@ -243,7 +243,7 @@ namespace AutoTraderSpeed.Scenarios
             {
                 Ctx = ctx, Trade = trade, Settings = settings, Records = records, Grain = grain, Livestock = livestock, Start = start,
                 StartItems = new ItemRoster(start.ItemRoster), StartTownGold = start.Town.Gold,
-                Defaults = EarlyGameScenario.SettingsValues.Read(new AutoTraderMcmSettings()),
+                Defaults = EarlyGameScenario.SettingsValues.Defaults(),
                 Backup = TradeStateBackup.Capture(start),
                 OriginalMembers = party.Party.NumberOfAllMembers,
                 OriginalGold = Hero.MainHero.Gold,
@@ -267,7 +267,7 @@ namespace AutoTraderSpeed.Scenarios
 
             rig.Restored = true;
             MobileParty party = MobileParty.MainParty;
-            AutoTraderMcmSettings settings = rig.Settings;
+            ScenarioSettings settings = rig.Settings;
             try
             {
                 EarlyGameScenario.SettingsValues.Write(settings, rig.OriginalSettings);
@@ -386,7 +386,7 @@ namespace AutoTraderSpeed.Scenarios
             AutoTraderMcmSettings.Apply();
             PrepareParty(rig);
             party.IgnoreByOtherPartiesTill(CampaignTime.Never);
-            AutoTraderMcmSettings s = rig.Settings;
+            ScenarioSettings s = rig.Settings;
             ctx.Log(k + " settings: defaults, TradeLivestock " + s.TradeLivestock + ", BuyLivestock " + s.BuyLivestock + ", livestock policy " + s.LivestockPolicy.SelectedIndex
                 + ", KeepGrainDays " + s.KeepGrainDays + ", KeepWages " + s.KeepWages + ", SearchRadius " + s.SearchRadius + ", DebugMode " + s.DebugMode + ", ProofLog " + s.ProofLog);
 
@@ -1057,7 +1057,7 @@ namespace AutoTraderSpeed.Scenarios
             public int TargetMen;
             public IScenarioContext Ctx;
             public TradeBehavior Trade;
-            public AutoTraderMcmSettings Settings;
+            public ScenarioSettings Settings;
             public PurchaseRecords Records;
             public ItemObject Grain;
             public Dictionary<string, ItemObject> Livestock;

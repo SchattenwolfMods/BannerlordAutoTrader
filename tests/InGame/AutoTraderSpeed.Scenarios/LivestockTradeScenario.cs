@@ -68,7 +68,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             TradeBehavior trade = Campaign.Current.GetCampaignBehavior<TradeBehavior>();
             ctx.Check("setup.trade-behavior", trade != null, "TradeBehavior registered", trade != null ? "ok" : "null");
@@ -131,7 +131,7 @@ namespace AutoTraderSpeed.Scenarios
             var rig = new Rig
             {
                 Ctx = ctx, Trade = trade, Settings = settings, Records = records, Buy = buy, Refs = refs, Cow = cow, Sheep = sheep, Pack = pack, Grain = grain,
-                Defaults = EarlyGameScenario.SettingsValues.Read(new AutoTraderMcmSettings()), BuyGold = buyGold
+                Defaults = EarlyGameScenario.SettingsValues.Defaults(), BuyGold = buyGold
             };
 
             try
@@ -616,7 +616,7 @@ namespace AutoTraderSpeed.Scenarios
         {
             public IScenarioContext Ctx;
             public TradeBehavior Trade;
-            public AutoTraderMcmSettings Settings;
+            public ScenarioSettings Settings;
             public PurchaseRecords Records;
             public Settlement Buy;
             public List<Settlement> Refs;
@@ -665,7 +665,7 @@ namespace AutoTraderSpeed.Scenarios
 
         private static void ConfigureSettings(Rig rig, int minMargin, int buffer)
         {
-            AutoTraderMcmSettings s = rig.Settings;
+            ScenarioSettings s = rig.Settings;
             EarlyGameScenario.SettingsValues.Write(s, rig.Defaults);
             s.DebugMode = true;
             // Livestock is never part of a trade rumour (T-0743): these figures are about the live prices.

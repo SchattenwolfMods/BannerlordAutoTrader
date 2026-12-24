@@ -35,13 +35,12 @@ namespace AutoTraderSpeed.Scenarios
 
         private static readonly Sample[] Samples =
         {
-            new Sample { Key = "AutoTrader_Mcm_PricingMode_Name", English = "Pricing mode" },
-            new Sample { Key = "AutoTrader_Mcm_BuyThreshold_Name", English = "Buy threshold (%)" },
+            new Sample { Key = "AutoTrader_Mcm_GoodsMode_Name", English = "Trade goods" },
+            new Sample { Key = "AutoTrader_Mcm_KeepWages_Name", English = "Keep wages (days)" },
             new Sample { Key = "AutoTrader_Mcm_SearchRadius_Name", English = "Search radius" },
-            new Sample { Key = "AutoTrader_Mcm_PricingMode_Hint", English = "Trade rumours: judge prices from what your party knows. Fixed thresholds: use the two sliders below." },
-            new Sample { Key = "AutoTrader_Mcm_Group_Pricing", English = "1. Pricing" },
-            new Sample { Key = "AutoTrader_Mcm_PricingMode_Opt1", English = "Fixed thresholds" },
-            new Sample { Key = "AutoTrader_Mcm_Preset_merchant", English = "Merchant (max margin)" },
+            new Sample { Key = "AutoTrader_Mcm_GoodsMode_Hint", English = "Goods such as grain, wool or wine. 'Sell only' sells what you carry and buys nothing for resale." },
+            new Sample { Key = "AutoTrader_Mcm_Group_Trade", English = "Trade" },
+            new Sample { Key = "AutoTrader_Mcm_GoodsMode_Opt2", English = "Buy and sell" },
             new Sample { Key = "AutoTrader_Menu_TradeOption", English = "Automatically trade wares" },
             new Sample { Key = "AutoTrader_Msg_RunFailed", English = "AutoTrader: trading failed (details in AutoTrader.log)." },
             new Sample { Key = "AutoTrader_Msg_HeldForMarket", English = "Held for a better market: {WHAT}", Vars = new[] { "WHAT", "Pottery" } },

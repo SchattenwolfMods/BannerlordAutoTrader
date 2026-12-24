@@ -31,7 +31,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int HintTicks = 30;
 
         private static IEnumerable<ScenarioStep> KnownPricesPhase(IScenarioContext ctx, TradeBehavior trade,
-            AutoTraderMcmSettings settings, Settlement town, ItemObject surplus, List<TradeRunReport> history)
+            ScenarioSettings settings, Settlement town, ItemObject surplus, List<TradeRunReport> history)
         {
             bool originalKnown = settings.OnlyKnownPrices;
             int originalScan = settings.ScanMode.SelectedIndex;
@@ -180,7 +180,7 @@ namespace AutoTraderSpeed.Scenarios
         }
 
         // One automatic run on entering the town with the surplus in the cargo, then out again.
-        private static IEnumerable<ScenarioStep> EntryRun(AutoTraderMcmSettings settings, Settlement town, ItemObject surplus,
+        private static IEnumerable<ScenarioStep> EntryRun(ScenarioSettings settings, Settlement town, ItemObject surplus,
             List<TradeRunReport> history, KnownRun run)
         {
             MobileParty.MainParty.ItemRoster.AddToCounts(surplus, SurplusCount);

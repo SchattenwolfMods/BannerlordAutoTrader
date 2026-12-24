@@ -92,7 +92,30 @@ namespace AutoTraderSpeed.Scenarios
             public int GoldBefore;
         }
 
+        // The whole scenario runs at 5120x1440 (32:9), so every screenshot shows that size. The harness falls back to
+        // 2560x720 when the screen cannot reach it, and restores the old size when the scenario ends early.
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
+        {
+            using (DisplaySession display = ctx.Display())
+            {
+                foreach (ScenarioStep step in display.Switch(5120, 1440, DisplaySession.FullscreenDisplayMode))
+                {
+                    yield return step;
+                }
+
+                foreach (ScenarioStep step in RunReport(ctx))
+                {
+                    yield return step;
+                }
+
+                foreach (ScenarioStep step in display.Restore())
+                {
+                    yield return step;
+                }
+            }
+        }
+
+        private IEnumerable<ScenarioStep> RunReport(IScenarioContext ctx)
         {
             // The scenario can start while the campaign's loading window is still up (rig job 20261215-102453-7a19:
             // the first screenshot showed the loading screen). Test the window on the real map, like the player sees it.
@@ -101,7 +124,7 @@ namespace AutoTraderSpeed.Scenarios
             ctx.Check("setup.loading-done", !TaleWorlds.Engine.LoadingWindow.IsLoadingWindowActive, "loading window gone",
                 TaleWorlds.Engine.LoadingWindow.IsLoadingWindowActive ? "still active" : "gone");
 
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             if (settings == null)
             {
@@ -170,7 +193,7 @@ namespace AutoTraderSpeed.Scenarios
                 settings.DebugMode = true;
                 settings.NoLossSales = false;
                 // The default is off: the report opens only on demand. A fresh settings object is the shipped default.
-                bool defaultOff = !new AutoTraderMcmSettings().OpenTradeReportAfterRun;
+                bool defaultOff = !new AutoTrader.Config.AutoTraderTuning().OpenTradeReportAfterRun;
                 settings.OpenTradeReportAfterRun = false;
                 // Everything up to the town entry phase at the end trades through the menu option.
                 settings.TradeOnTownEntry = false;
@@ -703,7 +726,7 @@ namespace AutoTraderSpeed.Scenarios
         // ---------------------------------------------------------------- phases
 
         // T-0636: the automatic run on town entry. Judged by the summary line and the live party, never by proof lines.
-        private static IEnumerable<ScenarioStep> TownEntryPhase(IScenarioContext ctx, AutoTraderMcmSettings settings, Settlement town,
+        private static IEnumerable<ScenarioStep> TownEntryPhase(IScenarioContext ctx, ScenarioSettings settings, Settlement town,
             ItemObject surplus, List<TradeRunReport> history)
         {
             ItemRoster items = MobileParty.MainParty.ItemRoster;
@@ -1504,12 +1527,10 @@ namespace AutoTraderSpeed.Scenarios
             }
         }
 
-        // The run's chat line, as written to the mod log, fits the chat and ends with the pointer to the report button.
+        // The run's chat line, as written to the mod log, fits the chat and names no menu.
         private static void CheckChatLine(IScenarioContext ctx, TradeRun run)
         {
             string log = ModLogFile.ReadSince(run.LogOffset);
-            string suffix = new TextObject(ReportTexts.ChatSuffix).ToString();
-            string label = new TextObject(ReportTexts.OpenButton).ToString();
             Match summary = SummaryLines.Matches(log).LastOrDefault();
             string line = null;
             if (summary != null)
@@ -1518,9 +1539,8 @@ namespace AutoTraderSpeed.Scenarios
                 line = log.Substring(summary.Index, (end < 0 ? log.Length : end) - summary.Index).TrimEnd('\r');
             }
 
-            bool ok = line != null && line.EndsWith(suffix, StringComparison.Ordinal) && suffix.Contains(label)
-                && line.IndexOf("menu", StringComparison.OrdinalIgnoreCase) < 0 && line.Length <= RunChatLine.MaxLength;
-            ctx.Check("chat.points-to-button", ok, "summary line of at most " + RunChatLine.MaxLength + " characters ends with '" + suffix + "' (names '" + label + "', no menu)",
+            bool ok = line != null && line.IndexOf("menu", StringComparison.OrdinalIgnoreCase) < 0 && line.Length <= RunChatLine.MaxLength;
+            ctx.Check("chat.short", ok, "summary line of at most " + RunChatLine.MaxLength + " characters, no menu in it",
                 line == null ? "no summary line in the log since the run" : "'" + Cut(line.Length > 60 ? line.Substring(line.Length - 60) : line) + "'");
         }
 
@@ -1528,16 +1548,15 @@ namespace AutoTraderSpeed.Scenarios
         private const string GermanSoldFragment = " verkauft, ";
         private const string GermanInvestedEnd = "Gold in Tiere investiert.";
 
-        // The German run: its chat line fits the chat and points to the report; the animal investment is not part of
+        // The German run: its chat line fits the chat; the animal investment is not part of
         // it any more and has to be in the mod log instead.
         private static void CheckGermanChatLine(IScenarioContext ctx, TradeRun run)
         {
             string log = ModLogFile.ReadSince(run.LogOffset);
             string found = log.Split('\n').LastOrDefault(x => x.Contains(GermanSummaryStart) && x.Contains(GermanSoldFragment));
             string line = found == null ? null : found.Substring(found.IndexOf(GermanSummaryStart, StringComparison.Ordinal)).TrimEnd('\r');
-            string suffix = new TextObject(ReportTexts.ChatSuffix).ToString();
-            ctx.Check("de.chat-line", line != null && line.Length <= RunChatLine.MaxLength && line.EndsWith(suffix, StringComparison.Ordinal),
-                "German chat line of at most " + RunChatLine.MaxLength + " characters with the trade summary, ending with '" + suffix + "'",
+            ctx.Check("de.chat-line", line != null && line.Length <= RunChatLine.MaxLength,
+                "German chat line of at most " + RunChatLine.MaxLength + " characters with the trade summary",
                 line == null ? "no chat line since the German run" : line.Length + " characters: '" + line + "'");
             ctx.Check("de.invested-logged", log.Contains(GermanInvestedEnd), "the animal investment in the mod log ('.. " + GermanInvestedEnd + "')",
                 log.Contains(GermanInvestedEnd) ? "found" : "not found");

@@ -78,7 +78,7 @@ namespace AutoTraderSpeed.Scenarios
 
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
-            AutoTraderMcmSettings settings = AutoTraderMcmSettings.Instance;
+            ScenarioSettings settings = ScenarioSettings.Instance;
             ctx.Check("setup.mcm", settings != null, "AutoTraderMcmSettings.Instance != null", settings != null ? "ok" : "null");
             if (settings == null)
             {
@@ -305,7 +305,7 @@ namespace AutoTraderSpeed.Scenarios
         // Phase C. The two seeded stacks are told apart by the mod's stack key (item id, modifier id, quest flag)
         // in the skip line and by item id and modifier in the party delta, never by display name.
         private static IEnumerable<ScenarioStep> RunMinProfitPhase(IScenarioContext ctx, TradeBehavior trade,
-            AutoTraderMcmSettings settings, Settlement town)
+            ScenarioSettings settings, Settlement town)
         {
             ItemObject small = MBObjectManager.Instance.GetObject<ItemObject>(SmallItemId);
             ItemObject large = MBObjectManager.Instance.GetObject<ItemObject>(LargeItemId);

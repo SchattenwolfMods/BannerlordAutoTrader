@@ -35,7 +35,7 @@ namespace AutoTraderSpeed.Scenarios
         // Not the README's file name: a user who followed the README has that file, and the scenario never touches it.
         // MCM takes the id and the name from the file body, not from the file name.
         private const string FileName = "autotrader-scenario-example-profile.json";
-        private const int OmittedProbeValue = 450;
+        private const int OmittedProbeValue = 45;
 
         public string Id => "autotrader.custom-preset";
 
@@ -55,12 +55,12 @@ namespace AutoTraderSpeed.Scenarios
             Dictionary<string, int> expected = ParseSettingsBlock(body);
             Dictionary<string, bool> expectedBools = ParseBoolBlock(body);
             bool bodyOk = !string.IsNullOrEmpty(presetId) && expected.Count >= 2 && expectedBools.Count >= 1
-                && !expected.ContainsKey("SearchRadius") && !expectedBools.ContainsKey("SearchRadius");
+                && !expected.ContainsKey("KeepFoodDays") && !expectedBools.ContainsKey("KeepFoodDays");
             ctx.Check("setup.example-body", bodyOk,
-                "embedded example has an Id, at least 2 integer values and 1 true/false value in Settings, and omits SearchRadius (the omitted-option probe)",
+                "embedded example has an Id, at least 2 integer values and 1 true/false value in Settings, and omits KeepFoodDays (the omitted-option probe)",
                 "id '" + presetId + "', " + expected.Count + " integers: " + string.Join(", ", expected.Select(kv => kv.Key + "=" + kv.Value))
                 + "; " + expectedBools.Count + " bools: " + string.Join(", ", expectedBools.Select(kv => kv.Key + "=" + kv.Value))
-                + "; SearchRadius " + (expected.ContainsKey("SearchRadius") || expectedBools.ContainsKey("SearchRadius") ? "present" : "omitted"));
+                + "; KeepFoodDays " + (expected.ContainsKey("KeepFoodDays") || expectedBools.ContainsKey("KeepFoodDays") ? "present" : "omitted"));
             if (!bodyOk)
             {
                 yield break;
@@ -100,14 +100,13 @@ namespace AutoTraderSpeed.Scenarios
                     yield break;
                 }
 
-                // The four presets of the mod (and MCM's own "default") come from the settings class.
+                // The mod ships no presets of its own; only MCM's "default" comes from the settings class.
                 List<string> builtIn = settings.GetBuiltInPresets().Select(p => p.Id).ToList();
-                bool four = new[] { "merchant", "warlord", "blacksmith", "minimalist" }.All(builtIn.Contains) && builtIn.Contains("default");
-                ctx.Check("builtin.listed", four, "built-in presets: default, merchant, warlord, blacksmith, minimalist", string.Join(", ", builtIn));
+                ctx.Check("builtin.listed", builtIn.SequenceEqual(new[] { "default" }), "built-in presets: default only", string.Join(", ", builtIn));
 
                 // Set every value of the file to a deliberately different one (whatever the PC holds), and set one
                 // value the file omits. The real values come back from the snapshot in the finally block.
-                int defaultSearchRadius = ((AutoTraderMcmSettings)settings.GetBuiltInPresets().First(p => p.Id == "default").LoadPreset()).SearchRadius;
+                int defaultFoodDays = ((AutoTraderMcmSettings)settings.GetBuiltInPresets().First(p => p.Id == "default").LoadPreset()).KeepFoodDays;
                 settingsTouched = true;
                 foreach (KeyValuePair<string, int> kv in expected)
                 {
@@ -119,7 +118,7 @@ namespace AutoTraderSpeed.Scenarios
                     SetBool(settings, kv.Key, !kv.Value);
                 }
 
-                settings.SearchRadius = OmittedProbeValue;
+                settings.KeepFoodDays = OmittedProbeValue;
 
                 int differing = 0;
                 foreach (KeyValuePair<string, int> kv in expected)
@@ -185,9 +184,9 @@ namespace AutoTraderSpeed.Scenarios
                         read ? now.ToString() : "unreadable");
                 }
 
-                ctx.Check("apply.omitted-falls-back-to-default", settings.SearchRadius == defaultSearchRadius,
-                    "SearchRadius (not in the file) = default " + defaultSearchRadius + ", was " + OmittedProbeValue + " before",
-                    settings.SearchRadius.ToString());
+                ctx.Check("apply.omitted-falls-back-to-default", settings.KeepFoodDays == defaultFoodDays,
+                    "KeepFoodDays (not in the file) = default " + defaultFoodDays + ", was " + OmittedProbeValue + " before",
+                    settings.KeepFoodDays.ToString());
             }
             finally
             {

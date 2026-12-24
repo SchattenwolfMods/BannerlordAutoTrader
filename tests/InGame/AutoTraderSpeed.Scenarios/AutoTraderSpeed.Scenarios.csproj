@@ -94,6 +94,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ScenariosSubModule.cs" />
+    <Compile Include="ScenarioSettings.cs" />
     <Compile Include="HealthScenario.cs" />
     <Compile Include="ModLogFile.cs" />
     <Compile Include="AfterReleaseGold.cs" />
