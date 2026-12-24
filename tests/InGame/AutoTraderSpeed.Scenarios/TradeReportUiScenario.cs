@@ -78,7 +78,7 @@ namespace AutoTraderSpeed.Scenarios
         private const double LoadingTimeoutSeconds = 60;
         private const double FloatTolerance = 0.05;
 
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         private const string GermanId = "Deutsch";
         private const string TitleKey = "AutoTrader_Report_Title";
         private const string EnglishTitle = "Trade report"; // the English literal of ReportTexts.Title
@@ -438,6 +438,8 @@ namespace AutoTraderSpeed.Scenarios
                     }
 
                     CheckElementsInsidePanel(ctx);
+                    CheckBeforeAfterColumns(ctx);
+                    float soldHeight = PanelHeight();
 
                     vm.ExecuteSelectBought();
                     var rowsBought = SnapshotRows(vm);
@@ -460,6 +462,11 @@ namespace AutoTraderSpeed.Scenarios
                             yield return step;
                         }
                     }
+
+                    yield return ScenarioStep.Ticks(SettleTicks);
+                    float keptHeight = PanelHeight();
+                    ctx.Check("ui.same-height-on-every-tab", soldHeight > 0f && Math.Abs(soldHeight - keptHeight) <= InsideTolerance,
+                        "popup as high on the Kept tab as on the Sold tab", (int)soldHeight + " / " + (int)keptHeight);
 
                     CheckViewModel(ctx, vm, newest, rowsBought, rowsSold, rowsKept);
 
@@ -557,11 +564,7 @@ namespace AutoTraderSpeed.Scenarios
                                 yield return step;
                             }
 
-                            string deLine = ModLogFile.ReadSince(deRun.LogOffset).Split('\n')
-                                .LastOrDefault(x => x.Contains("AutoTrader: ") && x.Contains(" verkauft, "))?.TrimEnd('\r');
-                            ctx.Check("de.chat-line", deLine != null && deLine.Contains(" verkauft, ") && deLine.Contains("in Tiere investiert."),
-                                "German chat line with the trade summary and the animal investment",
-                                deLine == null ? "no chat line since the German run" : "'" + deLine + "'");
+                            CheckGermanChatLine(ctx, deRun);
 
                             bool deClicked = ClickReportCommand(ctx);
                             TradeReportVM dePending = TradeReportScreen.ViewModel;
@@ -835,7 +838,7 @@ namespace AutoTraderSpeed.Scenarios
             Match summary = SummaryLines.Matches(ModLogFile.ReadSince(run.LogOffset)).LastOrDefault();
             if (summary == null)
             {
-                ctx.Check("done.units-match-summary", false, "summary line 'AutoTrader: sold N, bought M items' in the log since the run",
+                ctx.Check("done.units-match-summary", false, "summary line 'Trade: sold N, bought M' in the log since the run",
                     "none (report: sold " + sold + ", bought " + bought + ")");
             }
             else
@@ -1144,6 +1147,29 @@ namespace AutoTraderSpeed.Scenarios
             width = Coordinate(s, "X");
             height = Coordinate(s, "Y");
             return width > 0f && height > 0f;
+        }
+
+        // ---- new layout: money left, Before|After table right, popup height independent of the tab ----
+
+        private static void CheckBeforeAfterColumns(IScenarioContext ctx)
+        {
+            object root = ReportRoot();
+            object money = root == null ? null : FindWidgets(root, "MoneyColumn").FirstOrDefault();
+            object table = root == null ? null : FindWidgets(root, "BeforeAfterTable").FirstOrDefault();
+            float mx = 0f, my = 0f, mw = 0f, mh = 0f, tx = 0f, ty = 0f, tw = 0f, th = 0f;
+            bool shown = money != null && table != null && IsShown(money) && IsShown(table)
+                && TryRect(money, out mx, out my, out mw, out mh) && TryRect(table, out tx, out ty, out tw, out th);
+            ctx.Check("ui.before-after-columns", shown && tx >= mx + mw - InsideTolerance,
+                "money column and Before|After table shown, the table to the right of the column",
+                shown ? "column " + (int)mx + "+" + (int)mw + ", table " + (int)tx + "+" + (int)tw : "one of them missing or without size");
+        }
+
+        private static float PanelHeight()
+        {
+            object root = ReportRoot();
+            object panel = root == null ? null : FindWidgets(root, PanelWidgetId).FirstOrDefault();
+            float x, y, width, height;
+            return panel != null && TryRect(panel, out x, out y, out width, out height) ? height : 0f;
         }
 
         // ---- ui.elements-inside-panel (T-0683) ----
@@ -1478,7 +1504,7 @@ namespace AutoTraderSpeed.Scenarios
             }
         }
 
-        // The run's summary line, as printed (PrintMessage also writes it to the mod log), ends with the pointer to the button.
+        // The run's chat line, as written to the mod log, fits the chat and ends with the pointer to the report button.
         private static void CheckChatLine(IScenarioContext ctx, TradeRun run)
         {
             string log = ModLogFile.ReadSince(run.LogOffset);
@@ -1493,9 +1519,28 @@ namespace AutoTraderSpeed.Scenarios
             }
 
             bool ok = line != null && line.EndsWith(suffix, StringComparison.Ordinal) && suffix.Contains(label)
-                && line.IndexOf("menu", StringComparison.OrdinalIgnoreCase) < 0 && !line.Contains("Details: " + label + ".");
-            ctx.Check("chat.points-to-button", ok, "summary line ends with '" + suffix + "' (names '" + label + "', no menu, not the old 'Details: " + label + ".')",
+                && line.IndexOf("menu", StringComparison.OrdinalIgnoreCase) < 0 && line.Length <= RunChatLine.MaxLength;
+            ctx.Check("chat.points-to-button", ok, "summary line of at most " + RunChatLine.MaxLength + " characters ends with '" + suffix + "' (names '" + label + "', no menu)",
                 line == null ? "no summary line in the log since the run" : "'" + Cut(line.Length > 60 ? line.Substring(line.Length - 60) : line) + "'");
+        }
+
+        private const string GermanSummaryStart = "Handel: ";
+        private const string GermanSoldFragment = " verkauft, ";
+        private const string GermanInvestedEnd = "Gold in Tiere investiert.";
+
+        // The German run: its chat line fits the chat and points to the report; the animal investment is not part of
+        // it any more and has to be in the mod log instead.
+        private static void CheckGermanChatLine(IScenarioContext ctx, TradeRun run)
+        {
+            string log = ModLogFile.ReadSince(run.LogOffset);
+            string found = log.Split('\n').LastOrDefault(x => x.Contains(GermanSummaryStart) && x.Contains(GermanSoldFragment));
+            string line = found == null ? null : found.Substring(found.IndexOf(GermanSummaryStart, StringComparison.Ordinal)).TrimEnd('\r');
+            string suffix = new TextObject(ReportTexts.ChatSuffix).ToString();
+            ctx.Check("de.chat-line", line != null && line.Length <= RunChatLine.MaxLength && line.EndsWith(suffix, StringComparison.Ordinal),
+                "German chat line of at most " + RunChatLine.MaxLength + " characters with the trade summary, ending with '" + suffix + "'",
+                line == null ? "no chat line since the German run" : line.Length + " characters: '" + line + "'");
+            ctx.Check("de.invested-logged", log.Contains(GermanInvestedEnd), "the animal investment in the mod log ('.. " + GermanInvestedEnd + "')",
+                log.Contains(GermanInvestedEnd) ? "found" : "not found");
         }
 
         // The SPInventoryVM of the open trade screen (a private field of the Gauntlet screen, found by its type name).

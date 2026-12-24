@@ -47,7 +47,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int SettleTicks = 30;
         private const double OpenTimeoutSeconds = 10;
 
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         private const string HerdSurplusMarker = "livestock herd surplus";
         private const string HerdRoomKeepMarker = "[sell] Keep: livestock within the herd room";
         private const string SellPassMarker = "##### Selling #####";

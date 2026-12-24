@@ -5,7 +5,7 @@ namespace SpeedTradingTests
 {
     public class SummaryLinesTests
     {
-        private const string Text = "AutoTrader: sold 60, bought 0 items, net +4,415 gold. Details: Trade report button in the trade screen.";
+        private const string Text = "Trade: sold 60, bought 0, +4,415 gold. Details: Trade report";
         private const string Proof = "[chat] " + Text;
 
         [Theory]

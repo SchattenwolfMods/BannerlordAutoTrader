@@ -27,7 +27,7 @@ namespace AutoTraderSpeed.Scenarios
     /// default settings (a fresh <see cref="AutoTraderMcmSettings"/>) except DebugMode on, each from the same re-seeded state:
     /// A (500 gold, loot + salt + pottery + 4 grain): ordinary sales cover the floor, so pottery stays held, no forced-sale
     /// chat line, food bought before any hardwood. B, the trap (only pottery + 4 grain, gold set after seeding to half of the
-    /// floor C): pottery is released, gold ends at 2C or more, exactly one "to cover wages" chat line, a report line with reason
+    /// floor C): pottery is released, gold ends at 2C or more, exactly one "to cover wages" log line, a report line with reason
     /// SoldToCoverWages, food days at least 5, gold stays at or above C over two campaign days (the harness lets days pass).
     /// C (500 gold, 40 surplus food): observation plus no forced-sale line. D (50,000 gold, Comfortable, seeds as A): pottery
     /// held, no forced-sale line, no "[buy] Skip: cash floor" line, at least one hardwood bought (the market is topped up to 20 hardwood first; restored with the town market).
@@ -65,7 +65,7 @@ namespace AutoTraderSpeed.Scenarios
         private const double OpenTimeoutSeconds = 10;
 
         private const string FoundByKey = "Found by key: ";
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         // The run's first floor line ("cash floor: start W=.."); a later "recomputed" line comes after it.
         private static readonly Regex CashFloorLine = new Regex(
             @"cash floor: (?:start )?W=(-?\d+) F=(-?\d+) C=(-?\d+) band=(\w+) gold=(-?\d+) foodDays=(-?\d+)", RegexOptions.CultureInvariant);
@@ -73,7 +73,7 @@ namespace AutoTraderSpeed.Scenarios
         private static readonly Regex CashFloorRecomputedLine = new Regex(
             @"cash floor: recomputed W=(-?\d+) F=(-?\d+) C=(-?\d+)", RegexOptions.CultureInvariant);
         private static readonly Regex BuyTransferLine = new Regex(@"Transfer of item (.+?) complete! \(Buy\)", RegexOptions.CultureInvariant);
-        private static readonly Regex SummaryLine = new Regex(@"AutoTrader: sold[^\r\n]*", RegexOptions.CultureInvariant);
+        private static readonly Regex SummaryLine = new Regex(@"Trade: sold \d+[^\r\n]*", RegexOptions.CultureInvariant);
 
         public string Id => "autotrader.early-game";
 
@@ -324,7 +324,7 @@ namespace AutoTraderSpeed.Scenarios
             {
                 case "a":
                     CheckHeld(ctx, tag, items, potteryBefore, potteryAfter);
-                    ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no chat line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
+                    ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
                     CheckFoodBeforeHardwood(ctx, tag, boughtNames, grainDaysAfter, keepGrainDays);
                     break;
 
@@ -337,12 +337,12 @@ namespace AutoTraderSpeed.Scenarios
                     break;
 
                 case "c":
-                    ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no chat line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
+                    ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
                     break;
 
                 case "d":
                     CheckNotReleased(ctx, tag, items, log, potteryBefore, potteryAfter);
-                    ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no chat line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
+                    ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
                     int skips = CountLines(log, CashFloorSkipMarker);
                     ctx.Check(tag + ".no-cash-floor-skips", skips == 0, "no '" + CashFloorSkipMarker + "' line in this run's log", skips + " line(s)");
                     HashSet<string> purposeNames = PurposeNames(items);
@@ -424,7 +424,7 @@ namespace AutoTraderSpeed.Scenarios
             ctx.Check(tag + ".pottery-released", potteryAfter < potteryBefore, items.LossGood.StringId + " released at least partly (count falls)",
                 potteryBefore + " -> " + potteryAfter);
             CheckGoldAt2C(ctx, tag, decisionFloor, goldAfter, log);
-            ctx.Check(tag + ".one-forced-sale-line", forcedLines == 1, "exactly one chat line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
+            ctx.Check(tag + ".one-forced-sale-line", forcedLines == 1, "exactly one log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
 
             TradeRunReport newest = trade.TradeReports.Count > 0 && !ReferenceEquals(trade.TradeReports[0], newestBefore) ? trade.TradeReports[0] : null;
             int reasonLines = newest == null ? 0 : newest.Lines.Count(l => l.Action == ReportAction.Sold && l.Reason == ReportReason.SoldToCoverWages);

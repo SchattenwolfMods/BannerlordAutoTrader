@@ -43,9 +43,9 @@ namespace AutoTraderSpeed.Scenarios
             new Sample { Key = "AutoTrader_Mcm_PricingMode_Opt1", English = "Fixed thresholds" },
             new Sample { Key = "AutoTrader_Mcm_Preset_merchant", English = "Merchant (max margin)" },
             new Sample { Key = "AutoTrader_Menu_TradeOption", English = "Automatically trade wares" },
-            new Sample { Key = "AutoTrader_Msg_RunFailed", English = "My Lord! Something terrible happened to our autotraders: {ERROR} (details in AutoTrader.log)", Vars = new[] { "ERROR", "boom" } },
+            new Sample { Key = "AutoTrader_Msg_RunFailed", English = "AutoTrader: trading failed (details in AutoTrader.log)." },
             new Sample { Key = "AutoTrader_Msg_HeldForMarket", English = "Held for a better market: {WHAT}", Vars = new[] { "WHAT", "Pottery" } },
-            new Sample { Key = "AutoTrader_Msg_TradeSummary", English = "AutoTrader: sold {SOLD}, bought {BOUGHT} items, net {NET} gold.", Vars = new[] { "SOLD", "3", "BOUGHT", "4", "NET", "120" } },
+            new Sample { Key = "AutoTrader_Msg_TradeSummary", English = "Trade: sold {SOLD}, bought {BOUGHT}, {NET} gold.", Vars = new[] { "SOLD", "3", "BOUGHT", "4", "NET", "120" } },
         };
 
         public string Id => "autotrader.localization-de";

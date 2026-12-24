@@ -66,7 +66,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int SettleTicks = 5;
         private const double OpenTimeoutSeconds = 10;
 
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
 
         public string Id => "autotrader.warehouse-storage";
 

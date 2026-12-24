@@ -72,7 +72,7 @@ namespace AutoTraderSpeed.Scenarios
 
         private const string CandidateMarker = "[rank] score=";
         private const string PassEndMarker = "[rank] pass end";
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
 
         public string Id => "autotrader.buy-ranking";
 

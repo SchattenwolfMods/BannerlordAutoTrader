@@ -58,7 +58,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int RecentExcluded = 4;
         private const int MaxLegDays = 14;
         private const int MaxViolationsShown = 5;
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         private const double OpenSoftSeconds = 10;
         private const double OpenHardSeconds = 15;
         private const double MenuSoftSeconds = 15;

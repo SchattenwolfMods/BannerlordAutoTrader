@@ -21,12 +21,11 @@ namespace AutoTraderSpeed.Scenarios
         private const string ModLogFileName = "AutoTrader.log";
 
         // Case-sensitive substrings of the error lines AutoTrader writes to its log:
-        // "ERROR:" (AutoTraderLogic price lookup), "crashed:" (GetItemAmount), "Something terrible
-        // happened" (PerformAutoTrade catch-all), ": Error " (Warsails helpers) and "Failed to"
-        // (inventory/Warsails load failures).
+        // "ERROR:" (AutoTraderLogic price lookup), "crashed:" (GetItemAmount), "[error] AutoTraderLogic.PerformAutoTrade"
+        // (catch-all of a trade run), ": Error " (Warsails helpers) and "Failed to" (inventory/Warsails load failures).
         private static readonly string[] ErrorMarkers =
         {
-            "ERROR:", "crashed:", "Something terrible happened", ": Error ", "Failed to",
+            "ERROR:", "crashed:", "[error] AutoTraderLogic.PerformAutoTrade", ": Error ", "Failed to",
         };
 
         // Set by the @0 call; the same instance is reused for the @N call.

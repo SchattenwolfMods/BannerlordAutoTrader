@@ -46,7 +46,7 @@ namespace AutoTraderSpeed.Scenarios
         private const bool CloseAsCancel = false;
 
         private const string RunLogMarker = "Performing AutoTrade";
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
 
         public string Id => "autotrader.town-trade";
 

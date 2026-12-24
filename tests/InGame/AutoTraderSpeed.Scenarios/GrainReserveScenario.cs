@@ -23,13 +23,13 @@ namespace AutoTraderSpeed.Scenarios
     /// <c>autotrader_town</c> option run three times with the shipped default settings (a fresh <see cref="AutoTraderMcmSettings"/>)
     /// except DebugMode on, each from the same re-seeded party and market, 20 mid-tier troops, Comfortable gold (20,000):
     /// G1 grain town (party without food; the market sells grain, beer and cheese): only grain is bought for the reserve
-    /// (reason GrainReserve), grain days after reach KeepGrainDays, exactly one GrainReserve chat line, the report holds the
+    /// (reason GrainReserve), grain days after reach KeepGrainDays, exactly one GrainReserve log line, the report holds the
     /// grain reserve figures. G2 no-grain town (grain removed from the market, only fish, beer and cheese on sale; party without
     /// food): the stopgap buys the cheapest food only (reason FoodStopgap), no more than the shortfall, one FoodStopgap chat
     /// line. G3 trade food is not hoarded (party holds KeepGrainDays of grain plus 20 beer, the market has no beer): beer is
     /// kept with reason FoodReserve only within KeepFoodDays and the grain stays at or above the reserve.
-    /// Checks read the newest trade report (reasons, lines, grain figures) and the party roster; the two chat lines are counted in
-    /// the run's mod log (PrintMessage writes every chat line there), which is the only log-based part. Gold, party items, troops,
+    /// Checks read the newest trade report (reasons, lines, grain figures) and the party roster; the two notes are counted in
+    /// the run's mod log (a run writes each of its notes there once), which is the only log-based part. Gold, party items, troops,
     /// MCM values, purchase records and the town's gold, market and stash are restored in the finally block; the campaign is never saved.
     /// </summary>
     public sealed class GrainReserveScenario : IScenario
@@ -39,7 +39,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int ComfortableGold = 20000;
         private const int MarketStock = 300;
         private const int BeerCount = 20;
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         private const double OpenTimeoutSeconds = 10;
         // Longer than AutoTrader's 15-tick inventory display refresh: closing earlier breaks Gauntlet.
         private const int ScreenTicks = 30;
@@ -249,7 +249,7 @@ namespace AutoTraderSpeed.Scenarios
             int grainChat = GrainChatLine.Matches(log).Count;
             int stopgapChat = StopgapChatLine.Matches(log).Count;
             ctx.Log(tag + " after: gold " + Hero.MainHero.Gold + ", grain " + grainAfter + " (" + grainDaysAfter + " days), beer " + beerAfter
-                + ", food days " + party.GetNumDaysForFoodToLast() + "; chat lines: grain reserve " + grainChat + ", stopgap " + stopgapChat);
+                + ", food days " + party.GetNumDaysForFoodToLast() + "; log lines: grain reserve " + grainChat + ", stopgap " + stopgapChat);
             ctx.Log(tag + " report lines: " + (report == null ? "no new report" : string.Join("; ", report.Lines
                 .Where(l => IsFoodLine(foods, l)).Select(l => l.Action + " " + l.ItemId + " x" + l.Quantity + " (" + l.Reason + ")"))));
 

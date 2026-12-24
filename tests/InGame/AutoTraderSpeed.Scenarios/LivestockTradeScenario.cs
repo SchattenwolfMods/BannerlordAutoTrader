@@ -52,7 +52,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int SurplusCows = 25;
         private const int HerdG = 15;
         private const int MarketGrain = 300;
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         private const double OpenTimeoutSeconds = 10;
         // Longer than AutoTrader's 15-tick inventory display refresh: closing earlier breaks Gauntlet.
         private const int ScreenTicks = 30;

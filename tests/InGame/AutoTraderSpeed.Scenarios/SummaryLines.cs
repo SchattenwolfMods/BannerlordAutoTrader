@@ -12,7 +12,7 @@ namespace AutoTraderSpeed.Scenarios
     internal static class SummaryLines
     {
         private static readonly Regex Summary = new Regex(
-            @"AutoTrader: sold (\d+), bought (\d+) items, net ([+-]?\d[\d.,\u00a0]*) gold", RegexOptions.CultureInvariant);
+            @"Trade: sold (\d+), bought (\d+), ([+-]?\d[\d.,\u00a0]*) gold", RegexOptions.CultureInvariant);
 
         private const string ProofPrefix = "[chat] ";
 

@@ -71,7 +71,7 @@ namespace AutoTraderSpeed.Scenarios
         private const int SettleTicks = 5;
         private const double OpenTimeoutSeconds = 10;
 
-        private const string CrashLogMarker = "Something terrible happened";
+        private const string CrashLogMarker = "[error] AutoTraderLogic.PerformAutoTrade";
         private const string KeptMarker = "Kept for quests:";
         private const string QuestFilterMarker = "needed for quest: ";
         private const string QuestItemNote = "quest item";
@@ -594,11 +594,11 @@ namespace AutoTraderSpeed.Scenarios
             return left;
         }
 
-        // "sold N" of the run's summary line ("AutoTrader: sold N, bought M items, net G gold."); -1 if absent.
+        // "sold N" of the run's summary line ("Trade: sold N, bought M, G gold."); -1 if absent.
         private static int SoldUnitsInSummary(string log)
         {
-            Match match = Regex.Match(log, @"AutoTrader: sold (\d+), bought \d+ items");
-            return match.Success ? int.Parse(match.Groups[1].Value) : -1;
+            Match match = SummaryLines.Matches(log).FirstOrDefault();
+            return match != null ? int.Parse(match.Groups[1].Value) : -1;
         }
 
         private static int CountOccurrences(string log, string text)
