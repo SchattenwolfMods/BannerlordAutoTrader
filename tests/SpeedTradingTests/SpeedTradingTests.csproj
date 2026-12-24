@@ -21,6 +21,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <!-- Same version as Newtonsoft.Json.dll in the game's bin folder, which the mod references. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -78,6 +80,7 @@
     <Compile Include="..\..\AutoTrader\src\Trading\TownEntryGate.cs" Link="Trading\TownEntryGate.cs" />
     <Compile Include="..\..\AutoTrader\src\Trading\WaitRestockGate.cs" Link="Trading\WaitRestockGate.cs" />
     <Compile Include="..\..\AutoTrader\src\Report\TradeReportGuard.cs" Link="Report\TradeReportGuard.cs" />
+    <Compile Include="..\..\AutoTrader\src\Config\UserConfigFile.cs" Link="Config\UserConfigFile.cs" />
   </ItemGroup>
 
 </Project>
