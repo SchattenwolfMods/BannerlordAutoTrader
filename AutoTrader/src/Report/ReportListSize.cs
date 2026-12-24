@@ -21,7 +21,7 @@ namespace AutoTrader.Report
         public const int ScrollMargins = 40;
 
         /// <summary>Height of the popup with the largest list; same value as the frame around PopupContainer.</summary>
-        public const int PopupFullHeight = 940;
+        public const int PopupFullHeight = 868;
 
         /// <summary>A note line (aborted, pending) takes room above the list, so one row less fits.</summary>
         public static int VisibleRows(bool aborted, bool pending)

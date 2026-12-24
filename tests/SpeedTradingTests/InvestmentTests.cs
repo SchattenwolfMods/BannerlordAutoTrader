@@ -45,14 +45,11 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Presenter_ShowsInvestmentAndCargoAgainstCapacityOnBothSides()
+        public void Presenter_KeepsTheInvestmentBesideTheUnchangedNetGold()
         {
             TradeReportView view = TradeReportPresenter.Present(Run(), 1, 1, new CultureInfo("en-US"));
             Assert.Equal("1,284", view.InvestedText);
             Assert.Equal("-864", view.NetGold.Text);
-            Assert.Equal("310", view.CargoBeforeText);
-            Assert.Equal("20", view.CargoAfterText);
-            Assert.Equal("30", view.CapacityText);
         }
     }
 }

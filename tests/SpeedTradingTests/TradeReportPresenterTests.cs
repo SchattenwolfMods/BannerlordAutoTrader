@@ -79,16 +79,12 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Summary_FormatsGoldCargoAndSpeed()
+        public void Summary_FormatsGoldAndSpeed()
         {
             TradeReportView v = Present(SampleRun(), 2, 5);
 
             Assert.Equal("+1,150", v.NetGold.Text);
             Assert.Equal(ReportStatus.Positive, v.NetGold.Status);
-            Assert.Equal("400", v.CargoBeforeText);
-            Assert.Equal("538", v.CargoAfterText);
-            Assert.Equal("600", v.CapacityText);
-            Assert.False(v.CargoOverCapacity);
             Assert.Equal("5.6", v.SpeedBeforeText);
             Assert.Equal("5.3", v.SpeedAfterText);
             Assert.Equal(ReportStatus.Negative, v.SpeedStatus);
@@ -120,23 +116,21 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Cargo_OverCapacityIsFlagged()
+        public void Speed_ALossIsNegative()
         {
             var r = Begun();
             r.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.FoodReserveRestock);
             TradeReportView v = Present(r.Close(9982, 660f, 600f, 4.0f, false));
 
-            Assert.True(v.CargoOverCapacity);
             Assert.Equal(ReportStatus.Negative, v.SpeedStatus);
         }
 
         [Fact]
-        public void Cargo_WithoutCapacityIsNotFlagged()
+        public void Speed_UnchangedIsNeutral()
         {
             var r = Begun();
             r.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.FoodReserveRestock);
             TradeReportView v = Present(r.Close(9982, 0f, 0f, 5.6f, false));
-            Assert.False(v.CargoOverCapacity);
             Assert.Equal(ReportStatus.Neutral, v.SpeedStatus);
         }
 
@@ -160,7 +154,6 @@ namespace SpeedTradingTests
             Assert.Equal(new[] { ReportAction.Kept, ReportAction.Stored }, v.Kept.Select(x => x.Action).ToArray());
             ReportRowView stored = v.Kept[1];
             Assert.Equal("3", stored.QuantityText);
-            Assert.Equal("-", stored.UnitPriceText);
             Assert.Equal("-", stored.TotalText);
             Assert.Equal("-", v.Kept[0].QuantityText);
         }
@@ -172,7 +165,6 @@ namespace SpeedTradingTests
 
             Assert.Equal("Velvet", velvet.ItemName);
             Assert.Equal("6", velvet.QuantityText);
-            Assert.Equal("212", velvet.UnitPriceText);
             Assert.Equal("1,272", velvet.TotalText);
             Assert.Equal("+312", velvet.Profit.Text);
             Assert.Equal(ReportStatus.Positive, velvet.Profit.Status);

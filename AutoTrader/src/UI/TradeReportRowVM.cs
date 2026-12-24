@@ -17,7 +17,6 @@ namespace AutoTrader.UI
         {
             ItemName = row.ItemName ?? string.Empty;
             QuantityText = row.QuantityText;
-            PriceText = row.UnitPriceText;
             TotalText = row.TotalText;
             ProfitText = row.Profit.Text;
             ProfitColor = TradeReportVM.ColorOf(row.Profit.Status);
@@ -68,9 +67,6 @@ namespace AutoTrader.UI
 
         [DataSourceProperty]
         public string QuantityText { get; }
-
-        [DataSourceProperty]
-        public string PriceText { get; }
 
         [DataSourceProperty]
         public string TotalText { get; }

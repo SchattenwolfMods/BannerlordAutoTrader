@@ -30,7 +30,6 @@ namespace SpeedTradingTests
             { "Header.Tab.Left", 0 },
             { "Header.Tab.Center", 0 },
             { "Header.Tab.Right", 0 },
-            { "Popup.CloseButton", 0 },
             { "Popup.Done.Button.NineGrid", 0 },
         };
 
@@ -135,50 +134,6 @@ namespace SpeedTradingTests
             Assert.NotEmpty(bound);
             Assert.Empty(bound.Where(name => !declared.Contains(name) && !ImageBindings.Contains(name)));
             Assert.Empty(commands.Where(name => !methods.Contains(name)));
-        }
-
-        [Fact]
-        public void TradeTable_ShowsBeforeAndAfterSeparately()
-        {
-            var recorder = new TradeReportRecorder();
-            recorder.Begin("Ortysia", 412, false, 10000, 320f, 1.0f);
-            recorder.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.GrainReserve);
-            recorder.SetGrainReserve(19, 5);
-            TradeReportView view = TradeReportPresenter.Present(recorder.Close(9982, 20f, 30f, 6.4f, false), 1, 1,
-                new CultureInfo("en-US"));
-
-            Assert.Equal("320", view.CargoBeforeText);
-            Assert.Equal("20", view.CargoAfterText);
-            Assert.Equal("30", view.CapacityText);
-            Assert.Equal(ReportStatus.Neutral, view.CargoStatus);
-            Assert.Equal("19", view.GrainDaysText);
-            Assert.Equal("5", view.GrainTargetText);
-        }
-
-        [Fact]
-        public void TradeTable_MarksOverCapacityAtTheAfterValue()
-        {
-            var recorder = new TradeReportRecorder();
-            recorder.Begin("Ortysia", 412, false, 10000, 20f, 6.4f);
-            recorder.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.GrainReserve);
-            TradeReportView view = TradeReportPresenter.Present(recorder.Close(9982, 40f, 30f, 6.4f, false), 1, 1,
-                new CultureInfo("en-US"));
-
-            Assert.True(view.CargoOverCapacity);
-            Assert.Equal(ReportStatus.Negative, view.CargoStatus);
-        }
-
-        [Fact]
-        public void TradeTable_ShowsADashForGrainThatWasNotRecorded()
-        {
-            var recorder = new TradeReportRecorder();
-            recorder.Begin("Ortysia", 412, false, 10000, 20f, 6.4f);
-            recorder.RecordUnit(ReportAction.Bought, "g", "grain", "Grain", 18, ReportReason.GrainReserve);
-            TradeReportView view = TradeReportPresenter.Present(recorder.Close(9982, 21f, 30f, 6.4f, false), 1, 1,
-                new CultureInfo("en-US"));
-
-            Assert.Equal("-", view.GrainDaysText);
-            Assert.Equal("-", view.GrainTargetText);
         }
 
         [Fact]

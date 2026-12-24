@@ -12,14 +12,14 @@ namespace SpeedTradingTests
         // Rows of the fullest tab, at most 4 (3 with a note line), at least 1. The popup loses one row height for
         // each row the list does not need.
         [Theory]
-        [InlineData(0, false, false, 1, 751)]
-        [InlineData(1, false, false, 1, 751)]
-        [InlineData(2, false, false, 2, 814)]
-        [InlineData(4, false, false, 4, 940)]
-        [InlineData(9, false, false, 4, 940)]
-        [InlineData(1, true, false, 1, 814)]
-        [InlineData(5, false, true, 3, 940)]
-        [InlineData(3, true, true, 3, 940)]
+        [InlineData(0, false, false, 1, 679)]
+        [InlineData(1, false, false, 1, 679)]
+        [InlineData(2, false, false, 2, 742)]
+        [InlineData(4, false, false, 4, 868)]
+        [InlineData(9, false, false, 4, 868)]
+        [InlineData(1, true, false, 1, 742)]
+        [InlineData(5, false, true, 3, 868)]
+        [InlineData(3, true, true, 3, 868)]
         public void Height_ShowsTheRowsOfTheFullestTab(int fullestTab, bool aborted, bool pending, int rows, int popup)
         {
             Assert.Equal(rows, ReportListSize.Rows(fullestTab, aborted, pending));

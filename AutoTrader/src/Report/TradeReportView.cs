@@ -23,9 +23,8 @@ namespace AutoTrader.Report
         public string ItemName { get; internal set; }
         public ReportAction Action { get; internal set; }
 
-        /// <summary>"-" where the action has no figure (Kept has no quantity, Kept and Stored no price).</summary>
+        /// <summary>"-" where the action has no figure (Kept has no quantity, Kept and Stored no total).</summary>
         public string QuantityText { get; internal set; }
-        public string UnitPriceText { get; internal set; }
         public string TotalText { get; internal set; }
 
         /// <summary>Signed profit, or "-" when vanilla had no purchase record or the row is not a sale.</summary>
@@ -62,29 +61,9 @@ namespace AutoTrader.Report
         /// <summary>"-" (neutral) when no sold line has a known profit.</summary>
         public ReportValue RealisedProfit { get; internal set; }
 
-        /// <summary>Gold spent on animals (<see cref="TradeRunReport.InvestedGold"/>), grouped.</summary>
+        /// <summary>Gold spent on animals (<see cref="TradeRunReport.InvestedGold"/>), grouped; null when none. Part
+        /// of the net gold, shown in its hover.</summary>
         public string InvestedText { get; internal set; }
-
-        public string CargoBeforeText { get; internal set; }
-        public string CargoAfterText { get; internal set; }
-        public string CapacityText { get; internal set; }
-
-        /// <summary>Negative (warning colour) for a cargo over the capacity after the run.</summary>
-        public ReportStatus CargoStatus { get; internal set; }
-
-        /// <summary>Days the grain lasts after the run; "-" when not recorded. Not measured before the run.</summary>
-        public string GrainDaysText { get; internal set; }
-
-        /// <summary>The grain reserve in days; "-" when not recorded.</summary>
-        public string GrainTargetText { get; internal set; }
-
-
-        /// <summary>The cargo after the run is above the capacity: the weight icon shows at the after value.</summary>
-        public bool CargoOverCapacity { get; internal set; }
-
-        /// <summary>The cash floor C, grouped; "-" for a run stored before it was recorded.</summary>
-        public string CashFloorText { get; internal set; }
-
 
         public string SpeedBeforeText { get; internal set; }
         public string SpeedAfterText { get; internal set; }

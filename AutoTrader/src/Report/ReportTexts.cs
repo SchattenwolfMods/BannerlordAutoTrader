@@ -14,18 +14,13 @@ namespace AutoTrader.Report
 
         public const string ColumnItem = "{=AutoTrader_Report_ColItem}Item";
         public const string ColumnQuantity = "{=AutoTrader_Report_ColQty}Qty";
-        public const string ColumnPrice = "{=AutoTrader_Report_ColPrice}Price";
         public const string ColumnTotal = "{=AutoTrader_Report_ColTotal}Total";
         public const string ColumnProfit = "{=AutoTrader_Report_ColProfit}Profit";
         public const string ColumnReason = "{=AutoTrader_Report_ColReason}Reason";
 
         public const string LabelNetGold = "{=AutoTrader_Report_NetGold}Net gold";
         public const string LabelRealisedProfit = "{=AutoTrader_Report_RealisedProfit}Realised profit";
-        public const string LabelCargo = "{=AutoTrader_Report_Cargo}Cargo (max {N})";
         public const string LabelSpeed = "{=AutoTrader_Report_Speed}Speed";
-        public const string LabelInvested = "{=AutoTrader_Report_Invested}Investments";
-        public const string LabelCashFloor = "{=AutoTrader_Report_CashFloor}Cash floor";
-        public const string LabelGrainReserve = "{=AutoTrader_Report_GrainReserve}Grain days (target {N})";
         public const string ColumnBefore = "{=AutoTrader_Report_Before}Before";
         public const string ColumnAfter = "{=AutoTrader_Report_After}After";
 
@@ -41,11 +36,8 @@ namespace AutoTrader.Report
         public const string TabEmpty = "{=AutoTrader_Report_TabEmpty}Nothing to show in this list.";
         public const string AbortedNote = "{=AutoTrader_Report_Aborted}Run aborted - only the booked part is shown.";
 
-        public const string HintCargo = "{=AutoTrader_Report_HintCargo}Weight carried before and after the run, against the capacity. At sea the whole fleet counts.";
         public const string HintSpeed = "{=AutoTrader_Report_HintSpeed}Map speed of your party before and after the run, in map units/h. Change: {DELTA}.";
-        public const string HintCashFloor = "{=AutoTrader_Report_HintCashFloor}Gold the trader keeps back: wages for the days you set, plus the grain missing for the grain reserve. Below it, held goods are sold; at twice this amount it stops.";
-        public const string HintGrainReserve = "{=AutoTrader_Report_HintGrainReserve}Days the grain in your inventory lasts after the run, against the grain reserve. Food is based on grain; other food does not count.";
-        public const string HintInvested = "{=AutoTrader_Report_HintInvested}Gold this run spent on riding mounts, pack animals and herd livestock. It is part of the net gold, but not a trade loss.";
+        public const string HintInvested = "{=AutoTrader_Report_HintInvested}Of it, {GOLD} gold went into riding mounts, pack animals and herd livestock: no trade loss.";
         public const string HintNetGold = "{=AutoTrader_Report_HintNetGold}Gold gained or spent by this run, from the trades it booked.";
         public const string HintRealisedProfit = "{=AutoTrader_Report_HintRealisedProfit}Sale price minus your average purchase price, only for the units the game has a purchase record for (looted or found units do not count).";
         public const string HintNoProfit = "{=AutoTrader_Report_HintNoProfit}No purchase record (bought before this save, found, or with a quality modifier).";

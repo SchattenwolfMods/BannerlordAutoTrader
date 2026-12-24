@@ -35,22 +35,14 @@ namespace AutoTrader.UI
         private string _netGoldColor = ColorOf(ReportStatus.Neutral);
         private string _profitText = string.Empty;
         private string _profitColor = ColorOf(ReportStatus.Neutral);
-        private string _cargoLabel = string.Empty;
-        private string _cargoBeforeText = string.Empty;
-        private string _cargoAfterText = string.Empty;
-        private string _cargoAfterColor = ColorOf(ReportStatus.Neutral);
         private string _speedBeforeText = string.Empty;
         private string _speedAfterText = string.Empty;
-        private string _grainLabel = string.Empty;
         private HintViewModel _speedHint;
-        private string _cashFloorText = string.Empty;
-        private string _investedText = string.Empty;
-        private string _grainDaysText = string.Empty;
+        private HintViewModel _netGoldHint;
         private string _speedColor = ColorOf(ReportStatus.Neutral);
         private string _boughtTabText = string.Empty;
         private string _soldTabText = string.Empty;
         private string _keptTabText = string.Empty;
-        private bool _cargoOver;
         private bool _hasRuns;
         private bool _isAborted;
         private readonly bool _firstIsPending;
@@ -85,27 +77,18 @@ namespace AutoTrader.UI
             NetGoldLabel = new TextObject(ReportTexts.LabelNetGold).ToString();
             ProfitLabel = new TextObject(ReportTexts.LabelRealisedProfit).ToString();
             SpeedLabel = new TextObject(ReportTexts.LabelSpeed).ToString();
-            CashFloorLabel = new TextObject(ReportTexts.LabelCashFloor).ToString();
-            InvestedLabel = new TextObject(ReportTexts.LabelInvested).ToString();
             ColumnBefore = new TextObject(ReportTexts.ColumnBefore).ToString();
             ColumnAfter = new TextObject(ReportTexts.ColumnAfter).ToString();
             ColumnItem = new TextObject(ReportTexts.ColumnItem).ToString();
             ColumnQuantity = new TextObject(ReportTexts.ColumnQuantity).ToString();
-            ColumnPrice = new TextObject(ReportTexts.ColumnPrice).ToString();
             ColumnTotal = new TextObject(ReportTexts.ColumnTotal).ToString();
             ColumnProfit = new TextObject(ReportTexts.ColumnProfit).ToString();
             ColumnReason = new TextObject(ReportTexts.ColumnReason).ToString();
 
-            CargoHint = new HintViewModel(new TextObject(ReportTexts.HintCargo), null);
-            CashFloorHint = new HintViewModel(new TextObject(ReportTexts.HintCashFloor), null);
-            GrainReserveHint = new HintViewModel(new TextObject(ReportTexts.HintGrainReserve), null);
-            InvestedHint = new HintViewModel(new TextObject(ReportTexts.HintInvested), null);
-            NetGoldHint = new HintViewModel(new TextObject(ReportTexts.HintNetGold), null);
             ProfitHint = new HintViewModel(new TextObject(ReportTexts.HintRealisedProfit), null);
-            // The run arrows and the corner close button have no text label, so they need a hint (rubric 5).
+            // The run arrows have no text label, so they need a hint (rubric 5).
             NewerHint = new HintViewModel(new TextObject(ReportTexts.HintNewerRun), null);
             OlderHint = new HintViewModel(new TextObject(ReportTexts.HintOlderRun), null);
-            CloseHint = new HintViewModel(new TextObject(ReportTexts.Done), null);
 
             ShowRun(0);
         }
@@ -145,19 +128,16 @@ namespace AutoTrader.UI
                 NetGoldColor = ColorOf(_view.NetGold.Status);
                 ProfitText = _view.RealisedProfit.Text;
                 ProfitColor = ColorOf(_view.RealisedProfit.Status);
-                CargoLabel = LabelWithNumber(ReportTexts.LabelCargo, _view.CapacityText);
-                CargoBeforeText = _view.CargoBeforeText;
-                CargoAfterText = _view.CargoAfterText;
-                CargoAfterColor = ColorOf(_view.CargoStatus);
-                InvestedText = _view.InvestedText;
-                CargoOver = _view.CargoOverCapacity;
+                string netGoldHint = new TextObject(ReportTexts.HintNetGold).ToString();
+                if (_view.InvestedText != null)
+                {
+                    netGoldHint += " " + new TextObject(ReportTexts.HintInvested).SetTextVariable("GOLD", _view.InvestedText).ToString();
+                }
+                NetGoldHint = new HintViewModel(new TextObject(AutoTraderHelpers.TextSafe(netGoldHint), null), null);
                 SpeedBeforeText = _view.SpeedBeforeText;
                 SpeedAfterText = _view.SpeedAfterText;
                 SpeedHint = new HintViewModel(new TextObject(ReportTexts.HintSpeed).SetTextVariable("DELTA", _view.SpeedDeltaText), null);
                 SpeedColor = ColorOf(_view.SpeedStatus);
-                CashFloorText = _view.CashFloorText;
-                GrainLabel = LabelWithNumber(ReportTexts.LabelGrainReserve, _view.GrainTargetText);
-                GrainDaysText = _view.GrainDaysText;
                 IsAborted = _view.Aborted;
                 BoughtTabText = TabText(ReportTexts.TabBought, _view.Bought.Count);
                 SoldTabText = TabText(ReportTexts.TabSold, _view.Sold.Count);
@@ -175,11 +155,6 @@ namespace AutoTrader.UI
         private string TabText(string raw, int count)
         {
             return new TextObject(raw).SetTextVariable("N", count.ToString(_culture)).ToString();
-        }
-
-        private static string LabelWithNumber(string raw, string number)
-        {
-            return new TextObject(raw).SetTextVariable("N", number).ToString();
         }
 
         // The game's text language decides the number format, not the Windows culture.
@@ -275,25 +250,16 @@ namespace AutoTrader.UI
         [DataSourceProperty] public string NetGoldLabel { get; }
         [DataSourceProperty] public string ProfitLabel { get; }
         [DataSourceProperty] public string SpeedLabel { get; }
-        [DataSourceProperty] public string CashFloorLabel { get; }
         [DataSourceProperty] public string ColumnBefore { get; }
         [DataSourceProperty] public string ColumnAfter { get; }
-        [DataSourceProperty] public string InvestedLabel { get; }
-        [DataSourceProperty] public HintViewModel InvestedHint { get; }
         [DataSourceProperty] public string ColumnItem { get; }
         [DataSourceProperty] public string ColumnQuantity { get; }
-        [DataSourceProperty] public string ColumnPrice { get; }
         [DataSourceProperty] public string ColumnTotal { get; }
         [DataSourceProperty] public string ColumnProfit { get; }
         [DataSourceProperty] public string ColumnReason { get; }
-        [DataSourceProperty] public HintViewModel CargoHint { get; }
-        [DataSourceProperty] public HintViewModel CashFloorHint { get; }
-        [DataSourceProperty] public HintViewModel GrainReserveHint { get; }
-        [DataSourceProperty] public HintViewModel NetGoldHint { get; }
         [DataSourceProperty] public HintViewModel ProfitHint { get; }
         [DataSourceProperty] public HintViewModel NewerHint { get; }
         [DataSourceProperty] public HintViewModel OlderHint { get; }
-        [DataSourceProperty] public HintViewModel CloseHint { get; }
 
         [DataSourceProperty] public MBBindingList<TradeReportRowVM> Rows { get { return _rows; } }
 
@@ -337,69 +303,6 @@ namespace AutoTrader.UI
         }
 
         [DataSourceProperty]
-        public string CargoLabel
-        {
-            get { return _cargoLabel; }
-            private set { if (_cargoLabel != value) { _cargoLabel = value; OnPropertyChangedWithValue(value, "CargoLabel"); } }
-        }
-
-        [DataSourceProperty]
-        public string CargoBeforeText
-        {
-            get { return _cargoBeforeText; }
-            private set { if (_cargoBeforeText != value) { _cargoBeforeText = value; OnPropertyChangedWithValue(value, "CargoBeforeText"); } }
-        }
-
-        [DataSourceProperty]
-        public string CargoAfterText
-        {
-            get { return _cargoAfterText; }
-            private set { if (_cargoAfterText != value) { _cargoAfterText = value; OnPropertyChangedWithValue(value, "CargoAfterText"); } }
-        }
-
-        [DataSourceProperty]
-        public string CargoAfterColor
-        {
-            get { return _cargoAfterColor; }
-            private set { if (_cargoAfterColor != value) { _cargoAfterColor = value; OnPropertyChangedWithValue(value, "CargoAfterColor"); } }
-        }
-
-        [DataSourceProperty]
-        public bool CargoOver
-        {
-            get { return _cargoOver; }
-            private set { if (_cargoOver != value) { _cargoOver = value; OnPropertyChangedWithValue(value, "CargoOver"); } }
-        }
-
-        [DataSourceProperty]
-        public string CashFloorText
-        {
-            get { return _cashFloorText; }
-            private set { if (_cashFloorText != value) { _cashFloorText = value; OnPropertyChangedWithValue(value, "CashFloorText"); } }
-        }
-
-        [DataSourceProperty]
-        public string InvestedText
-        {
-            get { return _investedText; }
-            private set { if (_investedText != value) { _investedText = value; OnPropertyChangedWithValue(value, "InvestedText"); } }
-        }
-
-        [DataSourceProperty]
-        public string GrainLabel
-        {
-            get { return _grainLabel; }
-            private set { if (_grainLabel != value) { _grainLabel = value; OnPropertyChangedWithValue(value, "GrainLabel"); } }
-        }
-
-        [DataSourceProperty]
-        public string GrainDaysText
-        {
-            get { return _grainDaysText; }
-            private set { if (_grainDaysText != value) { _grainDaysText = value; OnPropertyChangedWithValue(value, "GrainDaysText"); } }
-        }
-
-        [DataSourceProperty]
         public string SpeedBeforeText
         {
             get { return _speedBeforeText; }
@@ -411,6 +314,13 @@ namespace AutoTrader.UI
         {
             get { return _speedAfterText; }
             private set { if (_speedAfterText != value) { _speedAfterText = value; OnPropertyChangedWithValue(value, "SpeedAfterText"); } }
+        }
+
+        [DataSourceProperty]
+        public HintViewModel NetGoldHint
+        {
+            get { return _netGoldHint; }
+            private set { if (_netGoldHint != value) { _netGoldHint = value; OnPropertyChangedWithValue(value, "NetGoldHint"); } }
         }
 
         [DataSourceProperty]

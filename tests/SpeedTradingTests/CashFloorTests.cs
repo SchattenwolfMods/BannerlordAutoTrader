@@ -797,14 +797,5 @@ namespace SpeedTradingTests
 
             Assert.Empty(TradeReportSerializer.Read(data.Replace("4:1240", "4:12x0")));
         }
-
-        [Fact]
-        public void Presenter_ShowsTheFloorGrouped_OrADashWhenUnknown()
-        {
-            var report = new TradeRunReport { Town = "T" };
-            Assert.Equal("-", TradeReportPresenter.Present(report, 1, 1, CultureInfo.InvariantCulture).CashFloorText);
-            typeof(TradeRunReport).GetProperty("CashFloor").SetValue(report, 1240);
-            Assert.Equal("1,240", TradeReportPresenter.Present(report, 1, 1, CultureInfo.InvariantCulture).CashFloorText);
-        }
     }
 }

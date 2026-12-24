@@ -78,7 +78,6 @@ namespace SpeedTradingTests
             Assert.Equal("+7.272", v.NetGold.Text);
             Assert.Equal("+1.272", v.RealisedProfit.Text);
             ReportRowView row = v.Sold[0];
-            Assert.Equal("1.212", row.UnitPriceText);
             Assert.Equal("7.272", row.TotalText);
             Assert.Equal("+1.272", row.Profit.Text);
         }

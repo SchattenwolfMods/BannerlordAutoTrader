@@ -30,9 +30,6 @@ namespace AutoTrader.Report
             culture = culture ?? CultureInfo.InvariantCulture;
 
             bool anyProfit = report.Lines.Any(l => l.Action == ReportAction.Sold && l.Profit.HasValue);
-            float capacity = report.Capacity;
-            bool overCapacity = report.WeightAfter > capacity;
-
             var view = new TradeReportView
             {
                 Aborted = report.Aborted,
@@ -42,15 +39,7 @@ namespace AutoTrader.Report
                 RunCount = runCount,
                 NetGold = Signed(report.NetGold, culture),
                 RealisedProfit = anyProfit ? Signed(report.RealisedProfit, culture) : new ReportValue(Dash, ReportStatus.Neutral),
-                CargoBeforeText = Whole(report.WeightBefore, culture),
-                CargoAfterText = Whole(report.WeightAfter, culture),
-                CapacityText = Whole(capacity, culture),
-                InvestedText = report.InvestedGold.ToString("N0", culture),
-                CargoOverCapacity = overCapacity,
-                CargoStatus = overCapacity ? ReportStatus.Negative : ReportStatus.Neutral,
-                CashFloorText = report.CashFloor.HasValue ? ((long)report.CashFloor.Value).ToString("N0", culture) : Dash,
-                GrainDaysText = report.GrainDays.HasValue ? report.GrainDays.Value.ToString("N0", culture) : Dash,
-                GrainTargetText = report.GrainTarget.HasValue ? report.GrainTarget.Value.ToString("N0", culture) : Dash,
+                InvestedText = report.InvestedGold > 0 ? report.InvestedGold.ToString("N0", culture) : null,
                 SpeedBeforeText = report.SpeedBefore.ToString("N1", culture),
                 SpeedAfterText = report.SpeedAfter.ToString("N1", culture),
                 SpeedStatus = SpeedStatusOf(report.SpeedBefore, report.SpeedAfter),
@@ -75,11 +64,6 @@ namespace AutoTrader.Report
                 return new ReportValue("-" + digits, ReportStatus.Negative);
             }
             return new ReportValue(digits, ReportStatus.Neutral);
-        }
-
-        private static string Whole(float value, CultureInfo culture)
-        {
-            return ((long)Math.Round(value, MidpointRounding.AwayFromZero)).ToString("N0", culture);
         }
 
         /// <summary>
@@ -119,7 +103,6 @@ namespace AutoTrader.Report
                 ItemName = line.ItemName,
                 Action = line.Action,
                 QuantityText = line.Quantity > 0 ? line.Quantity.ToString("N0", culture) : Dash,
-                UnitPriceText = traded ? line.UnitPrice.ToString("N0", culture) : Dash,
                 TotalText = traded ? line.Total.ToString("N0", culture) : Dash,
                 Profit = profit,
                 ProfitUnknown = sold && !line.Profit.HasValue,
