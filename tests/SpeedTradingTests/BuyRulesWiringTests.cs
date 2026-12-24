@@ -125,23 +125,6 @@ namespace SpeedTradingTests
             Assert.Contains(perk, body);
         }
 
-        [Fact]
-        public void MinimalistPreset_BuysNoHardwoodAndNoSmeltFodder()
-        {
-            string body = Between(Source("AutoTraderMcmSettings.cs"), "\"minimalist\"", "// Lightweight built-in preset");
-
-            // Option 0 is "Off"; the default buys hardwood and smeltable weapons.
-            Assert.Contains("HardwoodSupply = Choice(HardwoodSupplies, 0)", body);
-        }
-
-        [Theory]
-        [InlineData("AutoTraderConfig.BuyWeaponsValue = s.BuyWeapons && weapons != 0;")]
-        [InlineData("AutoTraderConfig.BuyArmorValue = s.BuyArmor && s.SellArmor;")]
-        public void GearIsNotBoughtForResale_WhenSellingItIsOff(string wiring)
-        {
-            Assert.Contains(wiring, Source("AutoTraderMcmSettings.cs"));
-        }
-
         private static string Between(string source, string from, string to)
         {
             int start = source.IndexOf(from, StringComparison.Ordinal);

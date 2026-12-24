@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using AutoTrader;
+using AutoTrader.Config;
+using AutoTrader.Diagnostics;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace SpeedTradingTests
+{
+    /// <summary>
+    /// Ten settings stay in the game menu, the expert values move to AutoTraderSpeed.json. Covers the one-time
+    /// takeover of an existing menu file, the merged choices and what the trader finally reads.
+    /// </summary>
+    public sealed class MenuThinningTests : IDisposable
+    {
+        // The shape of a real AutoTraderSpeed_v3.json written by the menu with 60 settings.
+        private const string PlayedMenuFile = @"{
+  ""TradeOnTownEntry"": true, ""OpenTradeReportAfterRun"": false, ""DebugMode"": false, ""ProofLog"": true,
+  ""WarehouseMode"": 3, ""ConsignmentShare"": 25, ""ConsignmentMinPrice"": 0, ""CaravanCommission"": 15,
+  ""ManageWorkshops"": true, ""MountManagement"": 1, ""ReserveUpgradeMounts"": true, ""KeepMountsAboveValue"": 2000,
+  ""SellNobleMounts"": true, ""SellHorses"": false, ""BuyPackAnimals"": true, ""PackAnimalPolicy"": 1,
+  ""BuyLivestock"": true, ""LivestockPolicy"": 1, ""KeepLivestockReserve"": 5, ""TradeLivestock"": true,
+  ""LivestockMinMargin"": 10, ""BuyConsumables"": true, ""SellConsumables"": true, ""Resupply"": true,
+  ""KeepGrainDays"": 5, ""KeepGrainsMax"": 100, ""KeepConsumablesMax"": 20, ""KeepFoodDays"": 14,
+  ""HardwoodSupply"": 3, ""HardwoodTarget"": 100, ""HardwoodPerMaterial"": 50, ""SellSmithing"": false,
+  ""HardwoodTargetMax"": 2000, ""BuyGoods"": true, ""SellGoods"": true, ""BuyWeapons"": true,
+  ""WeaponSellPolicy"": 0, ""BuyArmor"": true, ""SellArmor"": true, ""MatchEquipmentToHeroes"": true,
+  ""SellUpToTier"": 2, ""ProtectQuestGoods"": true, ""KeepWages"": 3, ""MaxTotalCapacity"": 90,
+  ""MaxSharePerGood"": 15, ""CargoBasis"": 0, ""TradeBufferPercent"": 10, ""OnlyKnownPrices"": true,
+  ""PricingMode"": 0, ""BuyThreshold"": 90, ""SellThreshold"": 100, ""ScanMode"": 0, ""SearchRadius"": 300,
+  ""NoLossSales"": true, ""LossFloorMarginPercent"": 0, ""TransportPercentPer100Distance"": 5,
+  ""ProfitTakingPercent"": 125, ""MinResaleProfitGold"": 25, ""MinResaleProfitPercent"": 0, ""SellHeldGoodsWhenShort"": true
+}";
+
+        private readonly string _configs = Path.Combine(Path.GetTempPath(), "MenuThinningTests-" + Guid.NewGuid().ToString("N"));
+
+        public void Dispose()
+        {
+            if (Directory.Exists(_configs))
+                Directory.Delete(_configs, true);
+        }
+
+        private string UserPath => Path.Combine(_configs, "SchattenwolfMods", "AutoTraderSpeed.json");
+        private string McmPath => Path.Combine(_configs, "ModSettings", "Global", "AutoTraderSpeed", "AutoTraderSpeed_v3.json");
+
+        private static void Put(string path, string text)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, text);
+        }
+
+        private UserConfigFile Load()
+        {
+            return UserConfigFile.Load(_configs, "AutoTraderSpeed", AutoTraderTuning.Keys(t => t), McmPath);
+        }
+
+        // The default lines are commented out, so this is exactly what the player's file sets.
+        private JObject ActiveValues()
+        {
+            return JObject.Parse(File.ReadAllText(UserPath));
+        }
+
+        private static MenuValues Menu()
+        {
+            return new MenuValues
+            {
+                GoodsMode = 2, WeaponSellPolicy = 1, ArmorMode = 1, KeepWages = 3, KeepFoodDays = 14,
+                HardwoodSupply = 3, MountManagement = 1, LivestockMode = 1, WarehouseMode = 1
+            };
+        }
+
+        [Fact]
+        public void Takeover_KeepsExactlyTheDifferingValuesOfAPlayedMenuFile()
+        {
+            Put(McmPath, PlayedMenuFile);
+
+            UserConfigFile config = Load();
+            Assert.True(config.Write("header"));
+
+            var expected = new List<string> { "BuyWeapons", "SellNobleMounts" };
+            if (!BuildDefaults.ProofLog)
+                expected.Add("ProofLog");
+            Assert.Equal(expected.OrderBy(n => n), ActiveValues().Properties().Select(p => p.Name).OrderBy(n => n));
+            AutoTraderTuning tuning = AutoTraderTuning.From(config);
+            Assert.True(tuning.SellNobleMounts);
+            Assert.True(tuning.BuyWeapons);
+            Assert.Equal(PlayedMenuFile, File.ReadAllText(McmPath));
+        }
+
+        [Fact]
+        public void Takeover_APlayedMenuFileKeepsBehavingTheSame()
+        {
+            Put(McmPath, PlayedMenuFile);
+            UserConfigFile config = Load();
+            MergedModes modes = MergedModes.FromOld(config.TakeoverValues);
+            Assert.Equal(2, modes.GoodsMode);
+            Assert.Equal(2, modes.ArmorMode);
+            Assert.Equal(2, modes.LivestockMode);
+
+            // The other menu values keep their names, so the menu loads them itself.
+            var menu = new MenuValues
+            {
+                TradeOnTownEntry = true, GoodsMode = modes.GoodsMode, WeaponSellPolicy = 0, ArmorMode = modes.ArmorMode,
+                KeepWages = 3, KeepFoodDays = 14, HardwoodSupply = 3, MountManagement = 1,
+                LivestockMode = modes.LivestockMode, WarehouseMode = 3
+            };
+            EffectiveSettings.Apply(menu, AutoTraderTuning.From(config), config.BrokenFile != null);
+
+            Assert.True(AutoTraderConfig.BuyGoodsValue);
+            Assert.True(AutoTraderConfig.SellGoodsValue);
+            Assert.False(AutoTraderConfig.SellWeaponsValue);
+            Assert.False(AutoTraderConfig.BuyWeaponsValue);
+            Assert.True(AutoTraderConfig.BuyArmorValue);
+            Assert.True(AutoTraderConfig.SellArmorValue);
+            Assert.True(AutoTraderConfig.BuyLivestockValue);
+            Assert.True(AutoTraderConfig.SellLivestockValue);
+            Assert.True(AutoTraderConfig.ManageLivestockHerdValue);
+            Assert.False(AutoTraderConfig.JunkCattleValue);
+            Assert.True(AutoTraderConfig.SellNobleMountsValue);
+            Assert.Equal(AutoTraderConfig.WarehouseCaravans, AutoTraderConfig.WarehouseModeValue);
+        }
+
+        [Theory]
+        [InlineData("{}", 2, 1, 1)]
+        [InlineData("{'BuyGoods':false,'SellGoods':false}", 0, 1, 1)]
+        [InlineData("{'BuyGoods':false}", 1, 1, 1)]
+        [InlineData("{'SellGoods':false}", 2, 1, 1)]
+        [InlineData("{'SellArmor':false,'BuyArmor':true}", 2, 0, 1)]
+        [InlineData("{'BuyArmor':true}", 2, 2, 1)]
+        [InlineData("{'LivestockPolicy':0}", 2, 1, 0)]
+        [InlineData("{'LivestockPolicy':0,'BuyLivestock':true}", 2, 1, 2)]
+        [InlineData("{'BuyLivestock':true}", 2, 1, 2)]
+        [InlineData("{'LivestockPolicy':2,'BuyLivestock':true}", 2, 1, 3)]
+        public void OldPairs_BecomeOneChoice(string old, int goods, int armor, int livestock)
+        {
+            MergedModes modes = MergedModes.FromOld(JObject.Parse(old));
+
+            Assert.Equal(new[] { goods, armor, livestock }, new[] { modes.GoodsMode, modes.ArmorMode, modes.LivestockMode });
+        }
+
+        [Theory]
+        [InlineData(0, false, false)]
+        [InlineData(1, false, true)]
+        [InlineData(2, true, true)]
+        public void GoodsAndArmorChoices_DriveBuyingAndSelling(int mode, bool buys, bool sells)
+        {
+            MenuValues menu = Menu();
+            menu.GoodsMode = mode;
+            menu.ArmorMode = mode;
+
+            EffectiveSettings.Apply(menu, new AutoTraderTuning(), false);
+
+            Assert.Equal(new[] { buys, sells }, new[] { AutoTraderConfig.BuyGoodsValue, AutoTraderConfig.SellGoodsValue });
+            Assert.Equal(new[] { buys, sells }, new[] { AutoTraderConfig.BuyArmorValue, AutoTraderConfig.SellArmorValue });
+        }
+
+        [Theory]
+        [InlineData(0, false, false, false, false)]
+        [InlineData(1, false, true, true, false)]
+        [InlineData(2, true, true, true, false)]
+        [InlineData(3, false, true, false, true)]
+        public void LivestockChoice_DrivesTheHerd(int mode, bool buys, bool sells, bool manages, bool junk)
+        {
+            MenuValues menu = Menu();
+            menu.LivestockMode = mode;
+
+            EffectiveSettings.Apply(menu, new AutoTraderTuning(), false);
+
+            Assert.Equal(new[] { buys, sells, manages, junk }, new[]
+            {
+                AutoTraderConfig.BuyLivestockValue, AutoTraderConfig.SellLivestockValue,
+                AutoTraderConfig.ManageLivestockHerdValue, AutoTraderConfig.JunkCattleValue
+            });
+        }
+
+        [Fact]
+        public void WeaponsAreNotBoughtForResale_WhenSellingThemIsOff()
+        {
+            MenuValues menu = Menu();
+            var tuning = new AutoTraderTuning { BuyWeapons = true };
+            menu.WeaponSellPolicy = 1;
+            EffectiveSettings.Apply(menu, tuning, false);
+            Assert.True(AutoTraderConfig.BuyWeaponsValue);
+
+            menu.WeaponSellPolicy = 0;
+            EffectiveSettings.Apply(menu, tuning, false);
+            Assert.False(AutoTraderConfig.BuyWeaponsValue);
+        }
+
+        [Fact]
+        public void FileValues_ReachTheTrader_ChoicesWrittenAsWords()
+        {
+            Put(UserPath, "{ \"ScanMode\": \"allTownsWeighted\", \"SearchRadius\": 500, \"CargoBasis\": \"fleetCargo\", " +
+                "\"PackAnimalPolicy\": \"keepAll\", \"KeepGrainDays\": 9 }");
+
+            EffectiveSettings.Apply(Menu(), AutoTraderTuning.From(Load()), false);
+
+            Assert.True(AutoTraderConfig.UseWeightedValue);
+            Assert.Equal(500, AutoTraderConfig.SearchRadiusValue);
+            Assert.True(AutoTraderConfig.UseMaxFleetCapacityValue);
+            Assert.True(AutoTraderConfig.ProtectPackAnimalsValue);
+            Assert.False(AutoTraderConfig.ManagePackAnimalHerdValue);
+            Assert.Equal(9, AutoTraderConfig.KeepGrainDaysValue);
+        }
+
+        [Fact]
+        public void PriceModeAndKnownPrices_ArePlayerSettingsNoMore()
+        {
+            string[] names = AutoTraderTuning.Keys(t => t).Select(k => k.Name).ToArray();
+
+            foreach (string removed in new[] { "PricingMode", "BuyThreshold", "SellThreshold", "OnlyKnownPrices", "ManageWorkshops" })
+                Assert.DoesNotContain(removed, names);
+            Assert.Equal(42, names.Length);
+            EffectiveSettings.Apply(Menu(), new AutoTraderTuning(), false);
+            Assert.True(AutoTraderConfig.SimpleTradingAI);
+            Assert.True(AutoTraderConfig.OnlyKnownPrices);
+        }
+
+        [Fact]
+        public void WorkshopPlanning_RunsOnlyWithTheProofLog()
+        {
+            EffectiveSettings.Apply(Menu(), new AutoTraderTuning { ProofLog = false }, false);
+            Assert.False(AutoTraderConfig.ManageWorkshopsValue);
+
+            EffectiveSettings.Apply(Menu(), new AutoTraderTuning { ProofLog = true }, false);
+            Assert.True(AutoTraderConfig.ManageWorkshopsValue);
+        }
+
+        [Fact]
+        public void BrokenFile_NothingIsSoldThisSession()
+        {
+            Put(UserPath, "{ \"SellNobleMounts\": false, ");
+            UserConfigFile config = Load();
+            Assert.NotNull(config.BrokenFile);
+            MenuValues menu = Menu();
+            menu.WeaponSellPolicy = 2;
+            menu.LivestockMode = 3;
+            menu.WarehouseMode = 3;
+
+            EffectiveSettings.Apply(menu, AutoTraderTuning.From(config), true);
+
+            Assert.DoesNotContain(true, new[]
+            {
+                AutoTraderConfig.SellGoodsValue, AutoTraderConfig.SellWeaponsValue, AutoTraderConfig.SellArmorValue,
+                AutoTraderConfig.SellConsumablesValue, AutoTraderConfig.SellLivestockValue, AutoTraderConfig.JunkCattleValue,
+                AutoTraderConfig.SellSmithingValue, AutoTraderConfig.SellHorsesValue, AutoTraderConfig.SellNobleMountsValue,
+                AutoTraderConfig.SpeedAwareMountsValue, AutoTraderConfig.ManagePackAnimalHerdValue,
+                AutoTraderConfig.ManageLivestockHerdValue, AutoTraderConfig.SellHeldGoodsWhenShortValue
+            });
+            Assert.Equal(AutoTraderConfig.WarehouseDeposit, AutoTraderConfig.WarehouseModeValue);
+        }
+
+        [Fact]
+        public void TheMenu_HasTheseTenSettingsAndNoPresets()
+        {
+            string source = File.ReadAllText(Path.Combine(RepoRoot(), "AutoTrader", "src", "AutoTraderMcmSettings.cs"));
+
+            string[] declared = Regex.Matches(source, @"\[SettingPropertyGroup\([^\]]*\]\s*public [\w<>]+ (\w+) \{")
+                .Cast<Match>().Select(m => m.Groups[1].Value).ToArray();
+
+            Assert.Equal(new[]
+            {
+                "TradeOnTownEntry", "GoodsMode", "WeaponSellPolicy", "ArmorMode", "KeepWages",
+                "KeepFoodDays", "HardwoodSupply", "MountManagement", "LivestockMode", "WarehouseMode"
+            }, declared);
+            Assert.Equal(10, Regex.Matches(source, @"\[SettingProperty(Bool|Integer|Dropdown)\(").Count);
+            Assert.DoesNotContain("GetBuiltInPresets", source);
+        }
+
+        private static string RepoRoot()
+        {
+            for (DirectoryInfo dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "AutoTrader", "src", "AutoTrader.csproj")))
+                    return dir.FullName;
+            }
+            throw new InvalidOperationException("repo root not found");
+        }
+    }
+}

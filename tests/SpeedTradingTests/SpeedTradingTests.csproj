@@ -81,6 +81,9 @@
     <Compile Include="..\..\AutoTrader\src\Trading\WaitRestockGate.cs" Link="Trading\WaitRestockGate.cs" />
     <Compile Include="..\..\AutoTrader\src\Report\TradeReportGuard.cs" Link="Report\TradeReportGuard.cs" />
     <Compile Include="..\..\AutoTrader\src\Config\UserConfigFile.cs" Link="Config\UserConfigFile.cs" />
+    <Compile Include="..\..\AutoTrader\src\Config\AutoTraderTuning.cs" Link="Config\AutoTraderTuning.cs" />
+    <Compile Include="..\..\AutoTrader\src\Config\EffectiveSettings.cs" Link="Config\EffectiveSettings.cs" />
+    <Compile Include="..\..\AutoTrader\src\AutoTraderConfig.cs" Link="AutoTraderConfig.cs" />
   </ItemGroup>
 
 </Project>

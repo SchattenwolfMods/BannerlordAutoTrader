@@ -43,7 +43,7 @@ namespace AutoTrader
                 FileHelper.DeleteFile(AutoTraderHelpers.debugLogFilePath);
             }
             StartLogFile("AutoTrader log - ");
-            Write("Proof log (MCM: Diagnostics -> Proof log): one tagged line per decision, no personal data. Debug logging is the verbose trace (off by default).");
+            Write("Proof log (ProofLog in AutoTraderSpeed.json): one tagged line per decision, no personal data. Debug logging is the verbose trace (off by default).");
             Write("The previous session is kept as AutoTrader.previous.log; the log is capped at " + (MaxLogBytes / (1024 * 1024)) + " MB.");
         }
 
@@ -111,14 +111,14 @@ namespace AutoTrader
             }
         }
 
-        /// <summary>The session header once per campaign load: mod version, game version, all MCM values.</summary>
+        /// <summary>The session header once per campaign load: mod version, game version, all menu and file values.</summary>
         public static void LogSessionHeader(string gameVersion)
         {
             // Built before the lock: reading the MCM values and the version must not run under the log lock.
             List<string> lines = new List<string>();
             lines.Add(ProofLines.Session(ModVersionText(), gameVersion, AutoTraderConfig.ProofLog, AutoTraderConfig.DebugMode));
             lines.AddRange(ProofLines.Legend());
-            lines.AddRange(ProofLines.Settings(AutoTraderMcmSettings.DumpValues()));
+            lines.AddRange(ProofLines.Settings(AutoTraderMcmSettings.DumpValues().Concat(AutoTrader.Config.AutoTraderTuning.Current.DumpValues())));
             lock (logLock)
             {
                 sessionLines.Clear();

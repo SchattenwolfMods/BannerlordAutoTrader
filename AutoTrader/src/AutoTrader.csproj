@@ -271,6 +271,9 @@
     <Compile Include="Trading\FoodRunLog.cs" />
     <Compile Include="CashFloorApi.cs" />
     <Compile Include="Config\UserConfigFile.cs" />
+    <Compile Include="Config\AutoTraderTuning.cs" />
+    <Compile Include="Config\EffectiveSettings.cs" />
+    <Compile Include="Config\AutoTraderSettingsFile.cs" />
     <Compile Include="Trading\SellRules.cs" />
     <Compile Include="Trading\TradeBuffer.cs" />
     <Compile Include="Trading\WorkshopPlanner.cs" />

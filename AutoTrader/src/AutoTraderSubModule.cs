@@ -14,9 +14,17 @@ namespace AutoTrader
 		{
 			base.OnSubModuleLoad();
 			AutoTraderHelpers.Initialize();
+			// Before MCM loads its settings: the file takes over values of an old menu file.
+			AutoTrader.Config.AutoTraderSettingsFile.Load();
 			// The "Trade report" button in the vanilla trade screen: mixins must be registered before any screen is built.
 			AutoTrader.UI.UiExtensionBridge.Register();
 			_autoTraderLogic = new AutoTraderLogic(new AutoTraderLogicConnector());
+		}
+
+		protected override void OnBeforeInitialModuleScreenSetAsRoot()
+		{
+			base.OnBeforeInitialModuleScreenSetAsRoot();
+			AutoTrader.Config.AutoTraderSettingsFile.Store();
 		}
 
 		public override void OnGameInitializationFinished(Game game)
@@ -45,6 +53,13 @@ namespace AutoTrader
 				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_VersionMismatch}AutoTrader is built for {MOD_VERSION}, game is {GAME_VERSION}. Check the mod page.")
 					.SetTextVariable("MOD_VERSION", AutoTraderConfig.AutoTraderGameVersion)
 					.SetTextVariable("GAME_VERSION", version).ToString());
+			}
+
+			string brokenFile = AutoTrader.Config.AutoTraderSettingsFile.BrokenFile;
+			if (brokenFile != null)
+			{
+				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_ConfigBroken}AutoTrader: {FILE} is broken, selling is off. See AutoTrader.log.")
+					.SetTextVariable("FILE", System.IO.Path.GetFileName(brokenFile)).ToString());
 			}
 
 			if (AutoTraderConfig.DebugMode)

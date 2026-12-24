@@ -231,7 +231,6 @@ namespace SpeedTradingTests
             Expect("option name", Regex.Matches(code, "\\[SettingProperty(?:Bool|Integer|Dropdown)\\(\\s*\"([^\"]*)\""), m => m.Groups[1].Value);
             Expect("hint", Regex.Matches(code, "HintText\\s*=\\s*\"([^\"]*)\""), m => m.Groups[1].Value);
             Expect("group", Regex.Matches(code, "private const string \\w+Group\\s*=\\s*\"([^\"]*)\""), m => m.Groups[1].Value);
-            Expect("preset", Regex.Matches(code, "new AutoTraderPreset\\(Id,\\s*\"[^\"]+\",\\s*\"([^\"]*)\""), m => m.Groups[1].Value);
 
             MatchCollection arrays = Regex.Matches(code, "static readonly string\\[\\] \\w+\\s*=\\s*\\{(.*?)\\};");
             Assert.True(arrays.Count > 0, "dropdown arrays: nothing found");
