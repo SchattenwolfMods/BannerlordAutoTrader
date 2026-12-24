@@ -120,7 +120,10 @@ try {
 
     # User folder paths, and the git identity of this PC (the same terms tools\package-release.ps1 looks for).
     . (Join-Path $PSScriptRoot 'forbidden-text.ps1')
-    $privateTerms = @(foreach ($key in 'user.name', 'user.email') { & git -C $repo config $key })
+    . (Join-Path $PSScriptRoot 'release-privacy.ps1')
+    $userName = & git -C $repo config user.name
+    $userEmail = & git -C $repo config user.email
+    $privateTerms = @(Get-GitIdentityTerms $userName $userEmail | ForEach-Object { $_.Value })
     $files = @(Get-ChildItem -LiteralPath $unpacked -Recurse -File | ForEach-Object { $_.FullName })
     Test-ForbiddenText -Files $files -PrivateTerms $privateTerms
     Write-Output "Verified: no user folder paths, $($privateTerms.Count) git identity terms checked"

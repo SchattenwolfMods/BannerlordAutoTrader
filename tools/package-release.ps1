@@ -44,6 +44,7 @@ $repo = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $repo 'AutoTrader'
 $project = Join-Path $source 'src\AutoTrader.csproj'
 $previewSource = Join-Path $repo 'docs\release\images\preview.png'
+. (Join-Path $PSScriptRoot 'release-privacy.ps1')
 
 function Invoke-Git([string[]]$Arguments) {
     $output = & git -C $repo @Arguments
@@ -84,24 +85,6 @@ function Assert-SameSet([string]$What, [string[]]$Expected, [string[]]$Actual) {
     if ($difference.Count -gt 0) {
         $lines = $difference | ForEach-Object { '{0} {1}' -f $(if ($_.SideIndicator -eq '<=') { 'missing' } else { 'unexpected' }), $_.InputObject }
         throw "$What holds the wrong files: $($lines -join '; ')"
-    }
-}
-
-# Looks for every needle as single-byte text and as UTF-16LE at both byte offsets. The needle itself is never printed.
-function Assert-Clean([string]$What, [byte[]]$Bytes, [string]$AllowedPrefix) {
-    $latin1 = [Text.Encoding]::GetEncoding(28591)
-    $texts = @($latin1.GetString($Bytes), [Text.Encoding]::Unicode.GetString($Bytes))
-    if ($Bytes.Length -gt 1) { $texts += [Text.Encoding]::Unicode.GetString($Bytes, 1, $Bytes.Length - 1) }
-    if ($AllowedPrefix) { $texts = @($texts | ForEach-Object { $_.Replace($AllowedPrefix, '') }) }
-    foreach ($needle in $needles) {
-        $variants = @($needle.Value, $latin1.GetString([Text.Encoding]::UTF8.GetBytes($needle.Value)))
-        foreach ($text in $texts) {
-            foreach ($variant in $variants) {
-                if ($text.IndexOf($variant, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
-                    throw "$What contains the $($needle.Name)"
-                }
-            }
-        }
     }
 }
 
@@ -232,14 +215,9 @@ try {
 
     # --- Verify --------------------------------------------------------------
 
-    $needles = @(
-        @{ Name = 'user folder path'; Value = '\Users\' },
-        @{ Name = 'repository path'; Value = $repo },
-        @{ Name = 'repository path'; Value = $repo.Replace('\', '/') })
-    foreach ($key in 'user.name', 'user.email') {
-        $value = & git -C $repo config $key
-        if ($value) { $needles += @{ Name = "git $key"; Value = $value } }
-    }
+    $userName = & git -C $repo config user.name
+    $userEmail = & git -C $repo config user.email
+    $needles = @(Get-PrivacyNeedles $repo $userName $userEmail)
     # An unset key makes git exit 1; a CI step running this script must not take that as the script's result.
     $global:LASTEXITCODE = 0
 

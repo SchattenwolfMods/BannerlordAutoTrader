@@ -29,6 +29,10 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/SpeedTradingTests/SpeedTradingTests.csproj
 
+      - name: Release privacy check
+        shell: powershell
+        run: .\tests\Check-ReleasePrivacy.ps1
+
       # No game on the runner: NuGet reference assemblies.
       - name: Package
         shell: powershell

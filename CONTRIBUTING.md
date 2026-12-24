@@ -55,6 +55,10 @@ To make the project portable, we use a user-specific configuration file to point
   Check a build before release (exit 0 = no `C:\Users\<name>` path in DLL or PDB):
   `powershell -NoProfile -File tests\Check-NoUserPaths.ps1 -Path AutoTrader\src\bin\x64\Release`
 
+- **Names in release files**: the release scripts reject the repository path, user folder paths and the git identity of
+  the PC. Only a git user name spelled exactly like the public project name passes. After a change to that check run
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tests\Check-ReleasePrivacy.ps1`.
+
 ### Automatic Deployment
 
 When you build the project, it will automatically deploy the mod to your Bannerlord installation:
