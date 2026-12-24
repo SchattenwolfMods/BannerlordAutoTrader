@@ -227,7 +227,7 @@
     <string id="AutoTrader_Mcm_LivestockMode_Opt2" text="Herde als Nahrung halten" />
     <string id="AutoTrader_Mcm_LivestockMode_Opt3" text="Alles verkaufen" />
     <string id="AutoTrader_Cfg_Header" text="AutoTrader: Feineinstellungen. Die alltäglichen Einstellungen stehen im Spielmenü (Mod-Optionen).&#10;Um unten einen Wert zu ändern, entfernt die zwei Schrägstriche davor. Änderungen gelten nach einem Neustart des Spiels." />
-    <string id="AutoTrader_Msg_ConfigBroken" text="AutoTrader: {FILE} ist defekt, Verkaufen ist aus. Siehe AutoTrader.log." />
+    <string id="AutoTrader_Msg_ConfigBroken" text="AutoTrader: {FILE} ist defekt, Verkaufen und Kaufen zum Weiterverkauf sind aus. Siehe AutoTrader.log." />
     <string id="AutoTrader_Msg_WarehouseDay" text="Lager: {COUNT} Waren für {GOLD} Gold verkauft." />
   </strings>
 </base>

@@ -20,6 +20,7 @@ namespace AutoTrader.Config
 
         private static UserConfigFile _file;
         private static bool _stored;
+        private static bool _menuFileIsOld;
 
         /// <summary>Not null: this file could not be read, so nothing is sold this session.</summary>
         public static string BrokenFile
@@ -32,6 +33,8 @@ namespace AutoTrader.Config
         {
             string configs = Path.GetDirectoryName(new PlatformFilePath(EngineFilePaths.ConfigsPath, "AutoTrader.log").FileFullPath);
             string oldMenuFile = Path.Combine(configs, "ModSettings", "Global", ModuleId, "AutoTraderSpeed_v3.json");
+            // Asked now: MCM rewrites the file in the new shape later.
+            _menuFileIsOld = MergedModes.IsOldMenuFile(oldMenuFile);
             _file = UserConfigFile.Load(configs, ModuleId, AutoTraderTuning.Keys(Localize), oldMenuFile);
             AutoTraderTuning.Current = AutoTraderTuning.From(_file);
             LogLines();
@@ -46,7 +49,8 @@ namespace AutoTrader.Config
             }
             _stored = true;
 
-            JObject old = _file.TakeoverValues;
+            // The menu choices are merged only while the menu file is still the old one.
+            JObject old = _menuFileIsOld ? _file.TakeoverValues : null;
             AutoTraderMcmSettings menu = AutoTraderMcmSettings.Instance;
             if (old != null && menu == null)
             {
@@ -57,6 +61,10 @@ namespace AutoTrader.Config
             if (old != null)
             {
                 menu.TakeOver(MergedModes.FromOld(old));
+                foreach (string line in MergedModes.DescribeRemoved(old))
+                {
+                    AutoTraderHelpers.LogMessage(line);
+                }
             }
 
             bool written = _file.Write(Localize(Header));

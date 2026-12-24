@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace AutoTrader.Config
@@ -39,6 +43,35 @@ namespace AutoTrader.Config
         public int ArmorMode { get; set; }
         public int LivestockMode { get; set; }
 
+        // Settings of the old menu that no longer exist and changed how the trader prices.
+        private static readonly string[] Removed = { "PricingMode", "BuyThreshold", "SellThreshold", "OnlyKnownPrices" };
+
+        /// <summary>
+        /// True: the menu file is still the one from before the update, so its pairs have to become one choice each.
+        /// The loader may take the file values over again (both new files deleted), but by then the menu file holds
+        /// the merged choices, and merging the old pairs once more would overwrite them.
+        /// </summary>
+        public static bool IsOldMenuFile(string path)
+        {
+            try
+            {
+                return File.Exists(path) && JObject.Parse(File.ReadAllText(path))["GoodsMode"] == null;
+            }
+            catch (Exception)
+            {
+                // An unreadable menu file is not merged; the loader reports it.
+                return false;
+            }
+        }
+
+        /// <summary>One log line for each old setting that is dropped.</summary>
+        public static string[] DescribeRemoved(JObject old)
+        {
+            return Removed.Where(name => old[name] != null)
+                .Select(name => "config: the old setting " + name + "=" + old[name].ToString(Formatting.None) + " no longer exists")
+                .ToArray();
+        }
+
         /// <summary>The choices that behave like the old menu file; a missing value counts as its old default.</summary>
         public static MergedModes FromOld(JObject old)
         {
@@ -74,7 +107,8 @@ namespace AutoTrader.Config
     {
         /// <summary>
         /// Writes the menu and file values into the <see cref="AutoTraderConfig"/> the trading logic reads.
-        /// With a broken file nothing is sold, as a default may be looser than the player's value.
+        /// With a broken file nothing is sold or bought for resale, as a default may be looser than the player's value.
+        /// Food is still restocked.
         /// </summary>
         public static void Apply(MenuValues menu, AutoTraderTuning file, bool fileBroken)
         {
@@ -93,7 +127,7 @@ namespace AutoTrader.Config
             AutoTraderConfig.ShowTradeReport = file.OpenTradeReportAfterRun;
 
             if (fileBroken)
-                PauseSelling();
+                PauseTrading();
         }
 
         private static void ApplyPricing(MenuValues menu, AutoTraderTuning file)
@@ -172,8 +206,13 @@ namespace AutoTrader.Config
             AutoTraderConfig.LivestockMinMarginPercentValue = file.LivestockMinMargin;
         }
 
-        private static void PauseSelling()
+        private static void PauseTrading()
         {
+            // Buying for resale would turn gold into cargo that this session cannot sell again.
+            AutoTraderConfig.BuyGoodsValue = false;
+            AutoTraderConfig.BuyLivestockValue = false;
+            AutoTraderConfig.TradeLivestockValue = false;
+            AutoTraderConfig.BuyHorsesValue = false;
             AutoTraderConfig.SellGoodsValue = false;
             AutoTraderConfig.SellWeaponsValue = false;
             AutoTraderConfig.BuyWeaponsValue = false;

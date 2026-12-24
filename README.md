@@ -132,7 +132,7 @@ All other values are in a text file, created once at the first start:
 Every line in it is commented out; remove the two slashes to change a value, then restart the game.
 `Vorlagen\AutoTraderSpeed.json` next to it always lists every key with its current default. Values you had
 changed in the menu of an older version are taken over once. If the file cannot be read, the chat says so
-and nothing is sold until it is fixed. A German translation is included.
+and nothing is sold or bought for resale until it is fixed; food is still restocked. A German translation is included.
 
 ## Custom profiles
 

@@ -208,6 +208,8 @@ namespace AutoTrader.Config
         /// <summary>
         /// The raw old MCM values, only in a session that takes them over; otherwise null. For values that stay in
         /// the menu but were merged: set them from here once <see cref="Write"/> has returned true.
+        /// A takeover runs again when the new files were deleted, so the MCM file may already be the migrated one:
+        /// before setting menu values, check before <see cref="Load"/> that it still has the old shape.
         /// </summary>
         public JObject TakeoverValues { get; private set; }
 

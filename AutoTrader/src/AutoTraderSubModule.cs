@@ -58,7 +58,7 @@ namespace AutoTrader
 			string brokenFile = AutoTrader.Config.AutoTraderSettingsFile.BrokenFile;
 			if (brokenFile != null)
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_ConfigBroken}AutoTrader: {FILE} is broken, selling is off. See AutoTrader.log.")
+				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_ConfigBroken}AutoTrader: {FILE} is broken, selling and buying for resale are off. See AutoTrader.log.")
 					.SetTextVariable("FILE", System.IO.Path.GetFileName(brokenFile)).ToString());
 			}
 

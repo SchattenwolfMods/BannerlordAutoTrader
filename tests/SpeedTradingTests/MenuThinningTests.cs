@@ -255,6 +255,50 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void BrokenFile_NothingIsBoughtForResale_FoodIsStillRestocked()
+        {
+            MenuValues menu = Menu();
+            menu.LivestockMode = MergedModes.LivestockKeepHerd;
+            menu.ArmorMode = MergedModes.ArmorBuyAndSell;
+            var tuning = new AutoTraderTuning { BuyWeapons = true };
+
+            EffectiveSettings.Apply(menu, tuning, true);
+
+            Assert.DoesNotContain(true, new[]
+            {
+                AutoTraderConfig.BuyGoodsValue, AutoTraderConfig.BuyWeaponsValue, AutoTraderConfig.BuyArmorValue,
+                AutoTraderConfig.BuyLivestockValue, AutoTraderConfig.TradeLivestockValue, AutoTraderConfig.BuyHorsesValue
+            });
+            Assert.True(AutoTraderConfig.ResupplyValue);
+        }
+
+        [Theory]
+        [InlineData(null, false)]
+        [InlineData(PlayedMenuFile, true)]
+        [InlineData("{ \"BuyGoods\": false }", true)]
+        [InlineData("{ \"GoodsMode\": 0, \"KeepWages\": 3 }", false)]
+        [InlineData("{ broken", false)]
+        public void OnlyAnOldMenuFile_IsMergedIntoTheMenu(string content, bool isOld)
+        {
+            if (content != null)
+                Put(McmPath, content);
+
+            Assert.Equal(isOld, MergedModes.IsOldMenuFile(McmPath));
+        }
+
+        [Fact]
+        public void DroppedOldSettings_GetOneLogLineEach()
+        {
+            string[] lines = MergedModes.DescribeRemoved(JObject.Parse("{ 'PricingMode': 1, 'OnlyKnownPrices': false, 'KeepWages': 3 }"));
+
+            Assert.Equal(new[]
+            {
+                "config: the old setting PricingMode=1 no longer exists",
+                "config: the old setting OnlyKnownPrices=false no longer exists"
+            }, lines);
+        }
+
+        [Fact]
         public void TheMenu_HasTheseTenSettingsAndNoPresets()
         {
             string source = File.ReadAllText(Path.Combine(RepoRoot(), "AutoTrader", "src", "AutoTraderMcmSettings.cs"));
