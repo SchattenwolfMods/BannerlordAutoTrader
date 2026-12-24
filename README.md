@@ -26,20 +26,20 @@ the original. Fork maintained by GitHub user `SchattenwolfMods`.
 
 Each item links to its spec, which has the details and the acceptance results.
 
-- **Only prices you know** ("Only prices you know" in MCM, on by default): trade decisions, the report's nearby
+- **Only prices you know** (always on): trade decisions, the report's nearby
   prices, sell offers and the workshop comparison use only the game's trade rumours plus the market you are in. The
   report shows how long a price stays valid; without a known price the item value applies. Villages and livestock
   never appear in rumours, so livestock is judged by its item value: none is bought for resale, and the herd is only filled when cheap. Off = live prices of all
   towns in range, as before.
 - **Quest goods protection**: goods a running quest asks for are not sold or moved to the warehouse
-  ("Protect quest goods" in MCM). Quest rewards and goods you are meant to sell on are excluded.
+  ("ProtectQuestGoods" in the fine-tuning file). Quest rewards and goods you are meant to sell on are excluded.
   [SPEC-QUEST-GOODS](docs/SPEC-QUEST-GOODS.md), [SPEC-QUEST-EXCLUSIONS](docs/SPEC-QUEST-EXCLUSIONS.md).
 - **Warehouse** in towns your clan owns (the town stash): by default it only stores what the merchant cannot afford;
   daily sales and caravan pickup are opt-in. Mounts and pack animals in the stash are never sold or loaded, and nothing
   is while any quest cannot be read. They also leave locked and quest items, smithing materials (unless "Sell
   smithing materials" is on), the inputs of your workshops in that town and whatever a trade run would keep.
 - **No sale below purchase price** while a nearby town pays more ("Never sell below purchase price",
-  with a margin setting); works in both pricing modes. [SPEC-LOSS-FLOOR](docs/SPEC-LOSS-FLOOR.md).
+  with a margin setting); [SPEC-LOSS-FLOOR](docs/SPEC-LOSS-FLOOR.md).
 - **Buy order by profit per scarce resource**: purpose-driven buys (riding mounts, hardwood) come first, then
   resale goods ranked by profit per gold or per cargo weight. [SPEC-BUY-RANKING](docs/SPEC-BUY-RANKING.md).
 - **Buy-back buffer**: a percentage band that stops the mod from buying livestock, spare mounts or hardwood
@@ -58,26 +58,25 @@ Each item links to its spec, which has the details and the acceptance results.
 - **Adjustable profit taking**: in the trade-rumours mode a bought good sells once it fetches the set
   percentage over its purchase price ("Take profit at", default 125 %). [SPEC-PROFIT-TAKING](docs/SPEC-PROFIT-TAKING.md).
 - **Minimum resale profit**: a stack is only bought for resale if it should earn at least a floor in total
-  ("Minimum resale profit": 25 gold by default, plus an optional percent of your gold that is off by default;
+  ("MinResaleProfitGold": 25 gold by default, plus an optional percent of your gold that is off by default;
   the larger floor counts, 0 and 0 turn the rule off), so single cheap units no longer produce a trade report.
   Upgrading players get this rule with a 25-gold floor. [SPEC-MIN-RESALE-PROFIT](docs/SPEC-MIN-RESALE-PROFIT.md).
 - **The herd stays**: livestock within the herd room is not sold for price while the trader buys livestock
-  or the livestock policy is "Keep". [SPEC-HERD-KEEP](docs/SPEC-HERD-KEEP.md).
+  or "Livestock" in the menu is "Keep herd as food". [SPEC-HERD-KEEP](docs/SPEC-HERD-KEEP.md).
 - **Trade report on demand**: after "Automatically trade wares" at most one chat line of up to 90 characters sums up the run (units sold
-  and bought and the trade result without animal purchases; gold invested in animals is shown in the report summary and
+  and bought and the trade result without animal purchases; gold invested in animals is named in the net gold hover text of the report and
   in AutoTrader.log); the full report
   (bought, sold, kept, with reasons) opens with the "Trade report" button of the trade screen, in any town or
   village trade screen, and with the "Trade report" entry of the town menu once there is a report (runs on town
   entry or while waiting open no trade screen). While the run's own trade screen is still open, the
-  report already lists that run with a note that it is applied with Done (Cancel discards it). MCM group "Trade report" can open it after each run
+  report already lists that run with a note that it is applied with Done (Cancel discards it). "OpenTradeReportAfterRun" in the fine-tuning file opens it after each run
   (off by default). [SPEC-REPORT-ON-DEMAND](docs/SPEC-REPORT-ON-DEMAND.md), [SPEC-TRADE-REPORT-UI](docs/SPEC-TRADE-REPORT-UI.md).
 - **Cash floor first**: each run works out a cash floor C = wages for the "Keep wages" days plus the cost of the
-  grain missing for the grain reserve (shown in the trade report summary). If your gold is still below C after the normal
+  grain missing for the grain reserve. If your gold is still below C after the normal
   sales, goods you hold (price too low, held for a better market) are sold, smallest relative loss first, until you
-  have twice C; the report ("Sold to cover wages") says what went and what it cost. With "Restock food
-  automatically" on, food ranks first below three days of food and may then use the gold kept for wages (with it off, no food is bought for the cash
+  have twice C; the report ("Sold to cover wages") says what went and what it cost. With "Resupply" on, food ranks first below three days of food and may then use the gold kept for wages (with it off, no food is bought for the cash
   floor and food buying is as before); below twice C hardwood, smelt fodder and riding mounts wait. Switch
-  the selling off with "Sell held goods when cash is short" (Pricing, on by default); the food rules follow "Restock food automatically".
+  the selling off with "SellHeldGoodsWhenShort" in the fine-tuning file (on by default); the food rules follow "Resupply".
   Other mods can read the figure through `AutoTrader.CashFloorApi.CurrentCashFloorGold`.
   Save note: the trade report history is now saved in a new format. Older saves load fine, and removing the mod
   stays safe, but downgrading to an earlier version of this mod empties the trade report history.
@@ -119,16 +118,26 @@ Further setup notes: [CONTRIBUTING.md](CONTRIBUTING.md). To get the original mod
 
 ## Configuration
 
-Open Mod Options (MCM) and pick "AutoTrader". The options are
-grouped as Pricing, Budget & Capacity, Goods & Equipment, Supplies, Animals, Warehouse, Diagnostics, Trade report and Automation, and
-there are four built-in presets (Merchant, Warlord, Blacksmith, Minimalist). A German translation is
-included.
+Open Mod Options (MCM) and pick "AutoTrader". The page holds the ten everyday choices, in three groups:
 
-"Trade automatically when entering a town" (Automation, off by default) runs the autotrade once per town visit and hides the town menu option while on.
+- **Trade:** Trade automatically when entering a town (off by default; hides the town menu option while on),
+  Trade goods, Sell weapons, Armor, Keep wages (days).
+- **Supplies and animals:** Food days (top-up), Hardwood supply, Mount management, Livestock.
+- **Warehouse:** Warehouse.
+
+"Keep wages" is the gold reserve; other mods can read the resulting cash floor (`AutoTrader.CashFloorApi.CurrentCashFloorGold`).
+
+All other values are in a text file, created once at the first start:
+`%USERPROFILE%\Documents\Mount and Blade II Bannerlord\Configs\SchattenwolfMods\AutoTraderSpeed.json`.
+Every line in it is commented out; remove the two slashes to change a value, then restart the game.
+`Vorlagen\AutoTraderSpeed.json` next to it always lists every key with its current default. Values you had
+changed in the menu of an older version are taken over once. If the file cannot be read, the chat says so
+and nothing is sold until it is fixed. A German translation is included.
 
 ## Custom profiles
 
-AutoTrader does not have its own profile system; its settings live in Mod Configuration Menu (MCM).
+AutoTrader does not have its own profile system; its menu settings live in Mod Configuration Menu (MCM).
+Profiles cover the ten menu settings only, not the fine-tuning file.
 
 - The active values are stored globally, not in a savegame: one file per mod under
   `%USERPROFILE%\Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\AutoTraderSpeed\`.
@@ -149,10 +158,9 @@ To make your own profile as an MCM preset:
      "Id": "example-profile",
      "Name": "Example profile",
      "Settings": {
-       "PricingMode": 1,
-       "BuyThreshold": 70,
-       "SellThreshold": 130,
-       "ProtectQuestGoods": true
+       "GoodsMode": 1,
+       "KeepWages": 7,
+       "TradeOnTownEntry": true
      }
    }
    ```
@@ -160,7 +168,7 @@ To make your own profile as an MCM preset:
    Give every preset file its own `Id`; `Name` is what the dropdown shows. Under `Settings` list the options
    by their property name (the keys in the active-values file `AutoTraderSpeed_v3.json`). Numbers are written
    as numbers, on/off options as `true`/`false`, a dropdown option as the position of the entry in its list,
-   counted from 0 (`"PricingMode": 1` is the second entry, "Fixed thresholds"). Options you leave out are set
+   counted from 0 (`"GoodsMode": 1` is the second entry, "Sell only"). Options you leave out are set
    to their default when the preset is chosen, not kept as they are (MCM starts from a fresh settings object).
 3. MCM reads this folder for the presets of AutoTrader, so the preset should show up in the preset
    dropdown of its page in Mod Options (restart the game if it does not).
@@ -170,10 +178,10 @@ To make your own profile as an MCM preset:
 AutoTrader writes a short log so a play session can be checked afterwards: `Documents\Mount and Blade II Bannerlord\Configs\AutoTrader.log`
 (the previous session stays as `AutoTrader.previous.log`; each file is capped at 20 MB).
 
-- **Proof log** (on by default in a source build, off in the public release package; MCM: Diagnostics -> Proof log): one short line per trade, held good, cash floor decision, daily summary and
-  click in the trade report window, plus the mod version and all MCM values at the start of each game. It contains no user name and
+- **Proof log** (on by default in a source build, off in the public release package; "ProofLog" in the fine-tuning file): one short line per trade, held good, cash floor decision, daily summary and
+  click in the trade report window, plus the mod version and all settings at the start of each game. It contains no user name and
   does not slow trading down. Errors are always logged, whatever the switches say.
-- **Debug logging** (off by default, MCM: Diagnostics -> Debug logging): the verbose trace of every filter check. It slows trading down; switch it on only to track down a problem.
+- **Debug logging** (off by default, "DebugMode" in the fine-tuning file): the verbose trace of every filter check. It slows trading down; switch it on only to track down a problem.
 
 The line formats are listed in [docs/SPEC-GRAIN-RESERVE.md](docs/SPEC-GRAIN-RESERVE.md#proof-log).
 

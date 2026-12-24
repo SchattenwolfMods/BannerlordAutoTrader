@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- The menu has 10 settings instead of 60. All other values are in `Configs\SchattenwolfMods\AutoTraderSpeed.json`; values you had changed are taken over once. A file that cannot be read stops all selling until it is fixed.
+- Removed: the four built-in presets, the "Fixed thresholds" price mode and switching "Only prices you know" off.
+- Fewer chat messages; warehouse sales are summed up in one line per game day.
+- The trade report summary shows net gold, realised profit and speed; the unit price column and the corner close button are gone.
 - Fixed: while waiting in a town, other food is now bought at once when the grain sells out or gets too dear. Before, this waited for the next try a day later.
 - Fixed: while your gold is comfortable, food is no longer sold below the food days target. Before, it was sold and then bought back, often dearer, in the same town.
 - Fixed: large parties can now reach the food days target. The grain limit was raised only to what the grain reserve needs, so the top-up stopped early.
