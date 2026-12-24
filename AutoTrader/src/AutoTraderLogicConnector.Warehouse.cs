@@ -65,7 +65,8 @@ namespace AutoTrader
                 if (shownKey != _shownQuestWarning)
                 {
                     _shownQuestWarning = shownKey;
-                    AutoTraderHelpers.PrintMessage(questWarning);
+                    // The error behind it was logged where the quests were read.
+                    AutoTraderHelpers.PrintMessage(QuestsUnreadableText());
                 }
                 AutoTraderHelpers.LogMessage(" - [warehouse] quests unreadable, nothing is sold or loaded from " + settlement.Name);
             }
@@ -307,7 +308,7 @@ namespace AutoTrader
                 if (failed > 0)
                 {
                     AutoTraderHelpers.PrintMessage(
-                        new TextObject("{=AutoTrader_Msg_WarehouseUndoFailed}Warehouse: {COUNT} stored items could not be taken back out of the warehouse after the reset, so they may now be in your party and in the warehouse. Check them under Keep, Open stash.")
+                        new TextObject("{=AutoTrader_Msg_WarehouseUndoFailed}Warehouse: {COUNT} items may be duplicated. Check Keep, Open stash.")
                             .SetTextVariable("COUNT", failed.ToString()).ToString());
                 }
             }

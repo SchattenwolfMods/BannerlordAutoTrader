@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace SpeedTradingTests
@@ -97,8 +98,12 @@ namespace SpeedTradingTests
             string body = Between(Source("AutoTraderLogic.cs"), "catch ( Exception e)", "private TradeRunReport CloseReport(");
 
             Assert.Contains("AutoTraderHelpers.LogErrorText(e.ToString())", body);
-            Assert.Contains("RunChatLine.FailureDetail(e)", body);
+            Assert.Contains("_chatLine = RunChatLine.Aborted(", body);
+            Assert.Single(Regex.Matches(body, @"PrintMessage\("));
             Assert.DoesNotContain("+ e.ToString()", body);
+            // The chat says that it failed, the log says why.
+            Assert.DoesNotContain("e.Message", body);
+            Assert.Contains("AutoTraderHelpers.LogError(\"AutoTraderLogic.PerformAutoTrade\", e)", body);
         }
 
         [Fact]

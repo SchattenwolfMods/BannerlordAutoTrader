@@ -42,14 +42,14 @@ namespace AutoTrader
 
 			if (!version.Equals(AutoTraderConfig.AutoTraderGameVersion))
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_VersionMismatch}You are using AutoTrader for {MOD_VERSION} with Bannerlord {GAME_VERSION}. If you encounter issues please check the mod page for a fitting version.")
+				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_VersionMismatch}AutoTrader is built for {MOD_VERSION}, game is {GAME_VERSION}. Check the mod page.")
 					.SetTextVariable("MOD_VERSION", AutoTraderConfig.AutoTraderGameVersion)
 					.SetTextVariable("GAME_VERSION", version).ToString());
 			}
 
 			if (AutoTraderConfig.DebugMode)
 			{
-				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_DebugActive}WARNING: AutoTrader Debug logging is on. This will make autotrading drastically slower.").ToString());
+				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_DebugActive}AutoTrader debug logging is on: autotrading is much slower.").ToString());
 			}
 		}
 

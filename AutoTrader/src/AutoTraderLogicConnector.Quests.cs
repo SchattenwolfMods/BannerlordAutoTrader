@@ -59,6 +59,12 @@ namespace AutoTrader
             }
         }
 
+        /// <summary>The chat wording; the error itself is only in the log.</summary>
+        internal static string QuestsUnreadableText()
+        {
+            return new TextObject("{=AutoTrader_Msg_ChatQuestsUnreadable}Quest goods unprotected.").ToString();
+        }
+
         private static string QuestReadWarning(string error)
         {
             return new TextObject("{=AutoTrader_Msg_QuestReadFailed}Quest goods are not protected this run, the quests could not be read:").ToString()

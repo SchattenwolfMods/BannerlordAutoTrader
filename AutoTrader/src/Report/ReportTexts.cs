@@ -55,8 +55,8 @@ namespace AutoTrader.Report
         public const string OpenButton = "{=AutoTrader_Report_OpenButton}Trade report";
         public const string McmShowAfterRunName = "{=AutoTrader_Mcm_ShowTradeReport_Name}Show the trade report after each run";
         public const string McmShowAfterRunHint = "{=AutoTrader_Mcm_ShowTradeReport_Hint}Opens the trade report window when 'Automatically trade wares' is done. Off: the chat line only; open the report with the Trade report button in the trade screen or with 'Trade report' in the town menu.";
-        public const string ChatSuffix = "{=AutoTrader_Report_ChatSuffix}Details: Trade report button in the trade screen.";
-        public const string ChatSuffixTown = "{=AutoTrader_Report_ChatSuffixTown}Details: 'Trade report' in the town menu.";
+        public const string ChatSuffix = "{=AutoTrader_Report_ChatSuffix}Details: Trade report";
+        public const string ChatSuffixTown = "{=AutoTrader_Report_ChatSuffixTown}Details: Trade report (town menu)";
         public const string PendingNote = "{=AutoTrader_Report_Pending}Applied when you press Done in the trade screen. Cancel there discards it.";
         public const string OpenFailed = "{=AutoTrader_Msg_ReportFailed}The trade report could not be opened.";
         public const string Done = "{=AutoTrader_Report_Done}Done";

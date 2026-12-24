@@ -167,7 +167,7 @@ namespace AutoTrader
             AutoTraderHelpers.ProofLine(ProofLines.WaitRestock(settlement.Name?.ToString() ?? "?", foodDays, after, threshold));
             if (_waitRestock.Finished(after, threshold, WaitRestockGate.WarningFloor(AutoTraderConfig.KeepGrainDaysValue)))
             {
-                string message = new TextObject("{=AutoTrader_Msg_WaitFoodShort}AutoTrader: could not buy enough food while waiting ({DAYS} days left). This market has too little, or your gold is not enough.")
+                string message = new TextObject("{=AutoTrader_Msg_WaitFoodShort}Trade: not enough food while waiting ({DAYS} days left).")
                     .SetTextVariable("DAYS", after.ToString()).ToString();
                 AutoTraderHelpers.Proof("chat", ProofLines.Flatten(message));
                 AutoTraderHelpers.PrintMessage(message, coveredByProofLog: true);

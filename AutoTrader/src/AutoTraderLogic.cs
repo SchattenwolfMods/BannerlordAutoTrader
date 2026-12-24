@@ -115,9 +115,11 @@ namespace AutoTrader
         private int _mountsSold;
         // Pieces of the run's one chat line (PrintRunLine), and the stored goods for the proof log.
         private string _storedList;
-        private string _storedNames;
         private string _releaseNote;
         private string _fleetWarning;
+        // Texts that reach the mod log once each: inside the chat line where it carries them, else on their own.
+        private readonly List<string> _logNotes = new List<string>();
+        private string _chatLine;
         private int _storedUnits;
         private int _storedOverQuotaUnits;
 
@@ -277,6 +279,8 @@ namespace AutoTrader
             _storedList = null;
             _releaseNote = null;
             _fleetWarning = null;
+            _logNotes.Clear();
+            _chatLine = null;
             int startAvailableGold = _availablePlayerGold;
             _availableMerchantGold = _logicConnector.GetMerchantGold();
             UpdateAvailableInventoryCapacity();
@@ -316,7 +320,7 @@ namespace AutoTrader
                     aborted = true;
                     if (!_restockOnly)
                     {
-                        PrintRunLine(0, null, null);
+                        PrintRunLine(0, null, null, null);
                     }
                     return CloseReport(initialGold, startAvailableGold, aborted);
                 }
@@ -376,17 +380,17 @@ namespace AutoTrader
                     AutoTraderHelpers.AndMore);
                 if (heldNote != null)
                 {
-                    AutoTraderHelpers.LogMessage(heldNote);
+                    _logNotes.Add(heldNote);
                 }
                 string questNote = _restockOnly ? null : _logicConnector.GetQuestKeptNote();
                 if (questNote != null)
                 {
-                    AutoTraderHelpers.LogMessage(questNote);
+                    _logNotes.Add(questNote);
                 }
                 // A waiting run that bought nothing stays quiet: TradeBehavior reports a shortage once per visit.
                 if (!_restockOnly || _unitsBought > 0)
                 {
-                    PrintRunLine(_availablePlayerGold - startAvailableGold, new[] { _releaseNote, foodNote, heldNote, questNote }, questNote);
+                    PrintRunLine(_availablePlayerGold - startAvailableGold, foodNote, heldNote, questNote);
                 }
             } catch ( Exception e)
             {
@@ -395,11 +399,12 @@ namespace AutoTrader
                 // Without a screen nobody can Cancel a half-done run: take it back here (no-op once booked).
                 RunReverted = headless && _logicConnector.RevertHeadlessTrade();
                 AutoTraderHelpers.LogErrorText(e.ToString());
-                string failure = new TextObject("{=AutoTrader_Msg_RunFailed}My Lord! Something terrible happened to our autotraders: {ERROR} (details in AutoTrader.log)")
-                    .SetTextVariable("ERROR", AutoTraderHelpers.TextSafe(RunChatLine.FailureDetail(e))).ToString();
-                AutoTraderHelpers.PrintMessage(RunChatLine.Aborted(failure, _fleetWarning, _logicConnector.QuestReadFailure));
+                string failure = new TextObject("{=AutoTrader_Msg_RunFailed}AutoTrader: trading failed (details in AutoTrader.log).").ToString();
+                _chatLine = RunChatLine.Aborted(failure, _fleetWarning, QuestsUnreadableNote());
+                AutoTraderHelpers.PrintMessage(_chatLine);
             } finally
             {
+                LogUnshownNotes();
                 // Unset trading state
                 IsTradingActive = false;
                 _logicConnector.ReleaseRunCaches();
@@ -459,10 +464,8 @@ namespace AutoTrader
             // Catch some cases where the user got a wrong configuration.
             if (_fleetWarning == null && AutoTraderConfig.UseMaxFleetCapacityValue && MobileParty.MainParty.Ships.Count <= 0)
             {
-                _fleetWarning = new TextObject(
-                    "{=AutoTrader_Msg_NoFleet}My Lord! Your traders are at a loss, you specifically asked them to load the wares on our ships but we have no fleet! " +
-                    "I instructed to load them on our carts but you may want to rethink your orders.").ToString();
-                AutoTraderHelpers.LogMessage(_fleetWarning);
+                _fleetWarning = new TextObject("{=AutoTrader_Msg_NoFleet}No fleet: used carts.").ToString();
+                _logNotes.Add(_fleetWarning);
             }
         }
 
@@ -941,7 +944,7 @@ namespace AutoTrader
                 : new TextObject("{=AutoTrader_Msg_SoldToCoverWagesNoLoss}Sold {WHAT} to cover wages.")
                     .SetTextVariable("WHAT", what);
             _releaseNote = line.ToString();
-            AutoTraderHelpers.LogMessage(_releaseNote, coveredByProofLog: true);
+            _logNotes.Add(_releaseNote);
         }
 
         // The game's text language decides the number format, as in the trade report.
@@ -1463,7 +1466,6 @@ namespace AutoTrader
                 what += " " + AutoTraderHelpers.AndMore(stored.Count - 4);
             }
             _storedList = string.Join(", ", stored.ToArray());
-            _storedNames = what;
             AutoTraderHelpers.LogMessage(
                 new TextObject("{=AutoTrader_Msg_WarehouseStored}Warehouse: stored {WHAT}. It now holds {COUNT} items - see them under Keep, Open stash.")
                     .SetTextVariable("WHAT", AutoTraderHelpers.TextSafe(what))
@@ -1508,61 +1510,88 @@ namespace AutoTrader
             }
         }
 
-        // The run's one chat line (RunChatLine): the trade result without animal purchases, the investment, and only
-        // where the trade report cannot show them, the notes of the run.
-        private void PrintRunLine(int netGold, string[] notes, string questNote)
+        // The run's one chat line (RunChatLine): the trade result without animal purchases, what needs the player's
+        // attention and where the details are. Mounts and the investment are in the report and the log.
+        private void PrintRunLine(int netGold, string foodNote, string heldNote, string questNote)
         {
             System.Globalization.CultureInfo culture = GameCulture();
             long invested = _runBreakdown.Invested;
             var parts = new RunChatParts
             {
-                Summary = new TextObject("{=AutoTrader_Msg_TradeSummary}AutoTrader: sold {SOLD}, bought {BOUGHT} items, net {NET} gold.")
+                Summary = new TextObject("{=AutoTrader_Msg_TradeSummary}Trade: sold {SOLD}, bought {BOUGHT}, {NET} gold.")
                     .SetTextVariable("SOLD", _unitsSold.ToString("N0", culture))
                     .SetTextVariable("BOUGHT", _unitsBought.ToString("N0", culture))
                     .SetTextVariable("NET", TradeReportPresenter.Signed((int)(netGold + invested), culture).Text).ToString(),
-                NothingTraded = new TextObject("{=AutoTrader_Msg_NothingTraded}AutoTrader: nothing traded.").ToString(),
-                Hint = new TextObject(ReportTexts.ChatSuffix).ToString()
+                NothingTraded = new TextObject("{=AutoTrader_Msg_NothingTraded}Trade: nothing traded.").ToString(),
+                NoFleet = _fleetWarning,
+                QuestsUnreadable = QuestsUnreadableNote(),
+                Pointer = new TextObject(ReportTexts.ChatSuffix).ToString()
             };
             if (_mountsBought > 0 || _mountsSold > 0)
             {
-                parts.Summary += " " + new TextObject("{=AutoTrader_Msg_TradeSummaryMounts}Mounts +{BOUGHT}/-{SOLD}.")
+                _logNotes.Add(new TextObject("{=AutoTrader_Msg_TradeSummaryMounts}Mounts +{BOUGHT}/-{SOLD}.")
                     .SetTextVariable("BOUGHT", _mountsBought.ToString("N0", culture))
-                    .SetTextVariable("SOLD", _mountsSold.ToString("N0", culture)).ToString();
+                    .SetTextVariable("SOLD", _mountsSold.ToString("N0", culture)).ToString());
             }
             if (invested > 0)
             {
-                parts.Invested = new TextObject("{=AutoTrader_Msg_TradeSummaryInvested}Invested {GOLD} gold in animals.")
-                    .SetTextVariable("GOLD", invested.ToString("N0", culture)).ToString();
+                _logNotes.Add(new TextObject("{=AutoTrader_Msg_TradeSummaryInvested}Invested {GOLD} gold in animals.")
+                    .SetTextVariable("GOLD", invested.ToString("N0", culture)).ToString());
             }
             if (_storedUnits > 0)
             {
-                parts.Stored = new TextObject("{=AutoTrader_Msg_TradeSummaryStored}Stored {COUNT} in the warehouse (see Keep, Open stash).")
+                parts.Stored = new TextObject("{=AutoTrader_Msg_TradeSummaryStored}{COUNT} stored.")
                     .SetTextVariable("COUNT", _storedUnits.ToString("N0", culture)).ToString();
-                parts.StoredWithNames = new TextObject("{=AutoTrader_Msg_TradeSummaryStoredNames}Stored {WHAT} in the warehouse (see Keep, Open stash).")
-                    .SetTextVariable("WHAT", AutoTraderHelpers.TextSafe(_storedNames)).ToString();
-            }
-            if (notes != null)
-            {
-                parts.Details.AddRange(notes);
             }
             // No trade screen means nothing led the player to the report: what costs or withholds goods is said here,
-            // and the hint points to the town menu (runs without a screen happen only in towns).
+            // and the pointer leads to the town menu (runs without a screen happen only in towns).
             if (!TradeScreenOpened)
             {
-                parts.KeptInChat.Add(_releaseNote);
-                parts.KeptInChat.Add(questNote);
-                parts.Hint = new TextObject(ReportTexts.ChatSuffixTown).ToString();
+                parts.Pointer = new TextObject(ReportTexts.ChatSuffixTown).ToString();
+                if (_releaseNote != null)
+                {
+                    parts.WageSale = new TextObject("{=AutoTrader_Msg_ChatWageSale}Sold for wages (-{LOSS}).")
+                        .SetTextVariable("LOSS", _releaseTally.LossGold.ToString("N0", culture)).ToString();
+                }
+                if (questNote != null)
+                {
+                    parts.QuestKept = new TextObject("{=AutoTrader_Msg_ChatQuestKept}Quest goods kept.").ToString();
+                }
             }
-            parts.Warnings.Add(_fleetWarning);
-            parts.Warnings.Add(_logicConnector.QuestReadFailure);
+            // Appended only without a report window; what a short piece already says is not repeated.
+            parts.Details.Add(parts.WageSale == null ? _releaseNote : null);
+            parts.Details.Add(foodNote);
+            parts.Details.Add(heldNote);
+            parts.Details.Add(parts.QuestKept == null ? questNote : null);
 
             // The window holds the details only when the run's report will be kept.
-            string line = RunChatLine.Compose(_unitsSold + _unitsBought > 0, !_reportGuard.Disabled && _report.HasLines, parts);
-            if (line != null)
+            bool windowHasDetails = !_reportGuard.Disabled && _report.HasLines;
+            _chatLine = RunChatLine.Compose(_unitsSold + _unitsBought > 0, windowHasDetails, parts);
+            if (_chatLine == null)
             {
-                AutoTraderHelpers.Proof("chat", ProofLines.Flatten(line));
-                AutoTraderHelpers.PrintMessage(line, coveredByProofLog: true);
+                return;
             }
+            if (windowHasDetails)
+            {
+                _logNotes.Add(parts.Pointer);
+            }
+            AutoTraderHelpers.Proof("chat", ProofLines.Flatten(_chatLine));
+            AutoTraderHelpers.PrintMessage(_chatLine, coveredByProofLog: true);
+        }
+
+        private string QuestsUnreadableNote()
+        {
+            return _logicConnector.QuestReadFailure == null ? null : AutoTraderLogicConnector.QuestsUnreadableText();
+        }
+
+        // Whatever the chat line does not carry is written here, with the proof log on or off.
+        private void LogUnshownNotes()
+        {
+            foreach (string note in RunChatLine.Unshown(_chatLine, _logNotes))
+            {
+                AutoTraderHelpers.LogMessage(note);
+            }
+            _logNotes.Clear();
         }
 
         // Returns false when the game refused the transfer; then nothing is booked.
@@ -1724,7 +1753,7 @@ namespace AutoTrader
                 }
                 if (note != null)
                 {
-                    AutoTraderHelpers.LogMessage(note, coveredByProofLog: true);
+                    _logNotes.Add(note);
                 }
             }
             catch (Exception e)

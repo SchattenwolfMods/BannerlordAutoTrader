@@ -98,13 +98,13 @@ namespace AutoTrader.UI
             }
         }
 
-        // Visible to the player and in the log whatever the debug setting is (PrintMessage always writes the log line).
+        // The chat gets the plain sentence; the reason is in the log whatever the settings are.
         internal static void ReportOpenFailed(string reason)
         {
-            AutoTraderHelpers.Proof("ui", "report open failed: " + reason);
+            AutoTraderHelpers.LogErrorText("report open failed: " + reason);
             try
             {
-                AutoTraderHelpers.PrintMessage(new TextObject(ReportTexts.OpenFailed).ToString() + " (" + reason + ")");
+                AutoTraderHelpers.PrintMessage(new TextObject(ReportTexts.OpenFailed).ToString());
             }
             catch (Exception swallowed)
             {

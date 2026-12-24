@@ -160,7 +160,7 @@ namespace AutoTrader.Warehouse
             if (loadedUnits > 0)
             {
                 AutoTraderHelpers.PrintMessage(
-                    new TextObject("{=AutoTrader_Msg_WarehouseLoaded}Warehouse ({TOWN}): {PARTY} loaded {COUNT} items for {GOLD} gold, {LEFT} left.")
+                    new TextObject("{=AutoTrader_Msg_WarehouseLoaded}Warehouse {TOWN}: {PARTY} loaded {COUNT} for {GOLD} gold, {LEFT} left.")
                         .SetTextVariable("TOWN", AutoTraderHelpers.TextSafe(settlement.Name.ToString()))
                         .SetTextVariable("PARTY", AutoTraderHelpers.TextSafe(party.Name.ToString()))
                         .SetTextVariable("COUNT", loadedUnits.ToString())
@@ -229,7 +229,7 @@ namespace AutoTrader.Warehouse
             if (soldUnits > 0)
             {
                 AutoTraderHelpers.PrintMessage(
-                    new TextObject("{=AutoTrader_Msg_WarehouseConsigned}Warehouse ({TOWN}): consigned {COUNT} items for {GOLD} gold, {LEFT} left.")
+                    new TextObject("{=AutoTrader_Msg_WarehouseConsigned}Warehouse {TOWN}: consigned {COUNT} for {GOLD} gold, {LEFT} left.")
                         .SetTextVariable("TOWN", AutoTraderHelpers.TextSafe(settlement.Name.ToString()))
                         .SetTextVariable("COUNT", soldUnits.ToString())
                         .SetTextVariable("GOLD", earned.ToString())
