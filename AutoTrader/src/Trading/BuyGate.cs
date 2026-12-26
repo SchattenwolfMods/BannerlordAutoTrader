@@ -100,13 +100,17 @@ namespace AutoTrader.Trading
         /// <summary>Highest weapon or armour tier the sell pass may sell.</summary>
         public readonly int SellUpToTier;
 
+        /// <summary>False: nothing goes on to the price check, only the rule buys above it (supplies, pack animals).</summary>
+        public readonly bool BuyForResale;
+
         public BuySettings(bool buyPackAnimals, bool speedAwareMounts, bool fleetCargoMode,
             bool buyWeapons, bool collectSmeltFodder, bool buyHardwoodDirectly, int hardwoodCount,
             int carriedHardwoodYield, int hardwoodTarget, int hardwoodUnitValue, bool restockFood,
             int foodDaysRemaining, int grainDays, int keepGrainDays, int keepFoodDays, bool comfortable, double dailyFoodUse,
-            bool grainOnSale, int keepGrainsMax, int keepConsumablesMax, int sellUpToTier, int charcoalAsWood = 0)
+            bool grainOnSale, int keepGrainsMax, int keepConsumablesMax, int sellUpToTier, int charcoalAsWood = 0, bool buyForResale = true)
         {
             SellUpToTier = sellUpToTier;
+            BuyForResale = buyForResale;
             BuyPackAnimals = buyPackAnimals;
             SpeedAwareMounts = speedAwareMounts;
             FleetCargoMode = fleetCargoMode;
@@ -318,6 +322,11 @@ namespace AutoTrader.Trading
                         return new BuyDecision(BuyVerdict.Buy, "no grain on sale: topping up the food", code: ReportReason.FoodReserveRestock);
                     }
                 }
+            }
+
+            if (!s.BuyForResale)
+            {
+                return new BuyDecision(BuyVerdict.Skip, "buying for resale is off");
             }
 
             return new BuyDecision(BuyVerdict.CheckPrice, "no rule applies");

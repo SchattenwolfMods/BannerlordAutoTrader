@@ -41,7 +41,12 @@
         // Buy-back buffer: percent band that keeps buy and sell targets from meeting at one number.
         public static int TradeBufferPercentValue { get; set; } = 10;
         public static int KeepWagesValue { get; set; } = 3;
-        // Cash floor (Trading.CashFloor): sell held goods when the gold is below wages plus the grain reserve.
+        // Days of clan expenses the income does not cover that purchases leave untouched (Trading.CashFloor.ReserveFor);
+        // KeepWagesValue is the covered horizon.
+        public static int KeepUncoveredDaysValue { get; set; } = 7;
+        // False only while a settings file is broken: nothing is bought to sell it again.
+        public static bool BuyForResaleValue { get; set; } = true;
+        // Cash floor (Trading.CashFloor): sell held goods when the gold is below S, the covered expenses plus the grain reserve.
         public static bool SellHeldGoodsWhenShortValue { get; set; } = true;
         public static int SearchRadiusValue { get; set; } = 300;
         // Loss floor: do not sell below the purchase price while a nearby town pays at least that

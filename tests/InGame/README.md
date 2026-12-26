@@ -7,7 +7,7 @@
 It exists for the test rig only. It is not part of the shipped mod, not in the normal mod build
 and not in any solution; never install it for normal play.
 
-**Settings in scenarios.** `ScenarioSettings` is the one place a scenario reads and sets values: the ten menu
+**Settings in scenarios.** `ScenarioSettings` is the one place a scenario reads and sets values: the eleven menu
 settings, the values of the fine-tuning file (changed in memory only, never written) and the fixed threshold and
 known prices switches that players no longer have. `autotrader.trade-report-ui` runs at 5120x1440 (32:9) and
 restores the old size; its screenshots (German and English) stay under 20 per run. There is no scenario for the

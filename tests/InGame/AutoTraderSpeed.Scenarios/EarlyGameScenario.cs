@@ -31,7 +31,7 @@ namespace AutoTraderSpeed.Scenarios
     /// floor C): pottery is released, gold ends at 2C or more, exactly one "to cover wages" log line, a report line with reason
     /// SoldToCoverWages, food days at least 5, gold stays at or above C over two campaign days (the harness lets days pass).
     /// C (500 gold, 40 surplus food): observation plus no forced-sale line. D (50,000 gold, Comfortable, seeds as A): pottery
-    /// held, no forced-sale line, no "[buy] Skip: cash floor" line, at least one hardwood bought (the market is topped up to 20 hardwood first; restored with the town market).
+    /// held, no forced-sale line, no "[buy] Skip: cash floor" line other than the income rule's, at least one hardwood bought if the clan has income, else no hardwood and no riding mount (T-0789; the market is topped up to 20 hardwood first; restored with the town market).
     /// C is read from the first "cash floor: start W=.. F=.. C=.." line of each run's mod log (the in-run value). Per variant the
     /// scenario also logs gold, TotalWage, food days, the party delta and the verdict lines of every seeded stack.
     /// Gold, party items, troops, MCM values, purchase records and the town's gold, market and stash are restored in the
@@ -49,6 +49,9 @@ namespace AutoTraderSpeed.Scenarios
         private const int ObservedDays = 2;
         private const string ForcedSaleMarker = "to cover wages";
         private const string CashFloorSkipMarker = "[buy] Skip: cash floor";
+        private const string NoIncomeSkipMarker = "[buy] Skip: cash floor, without income";
+        // The daily clan income the run read ("cash floor: start .. E=.. I=.. R=..").
+        private static readonly Regex IncomeInFloorLine = new Regex(@"cash floor: start .*\bI=(\d+) R=", RegexOptions.CultureInvariant);
 
         private const int LootCount = 3;
         private const int TradeGoodCount = 15;
@@ -128,6 +131,9 @@ namespace AutoTraderSpeed.Scenarios
                 ctx.Log("settings: all values set to the defaults of a fresh AutoTraderMcmSettings, then DebugMode = true."
                     + " Values of the savegame's settings that differed (saved -> default): " + differing);
                 SettingsValues.Write(settings, defaults);
+                // R = S = C: these checks are about the cash floor C, and the trap takes it from CashFloorApi, which
+                // returns R (T-0789). The uncovered-expense horizon is covered by the unit tests.
+                settings.KeepUncoveredDays = 0;
                 settings.DebugMode = true;
                 AutoTraderMcmSettings.Apply();
                 ctx.Log("effective: KeepWages " + settings.KeepWages + ", KeepFoodDays " + settings.KeepFoodDays
@@ -346,14 +352,24 @@ namespace AutoTraderSpeed.Scenarios
                 case "d":
                     CheckNotReleased(ctx, tag, items, log, potteryBefore, potteryAfter);
                     ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
-                    int skips = CountLines(log, CashFloorSkipMarker);
-                    ctx.Check(tag + ".no-cash-floor-skips", skips == 0, "no '" + CashFloorSkipMarker + "' line in this run's log", skips + " line(s)");
+                    int incomeSkips = CountLines(log, NoIncomeSkipMarker);
+                    int skips = CountLines(log, CashFloorSkipMarker) - incomeSkips;
+                    ctx.Check(tag + ".no-cash-floor-skips", skips == 0, "no '" + CashFloorSkipMarker + "' line in this run's log besides the income rule", skips + " line(s)");
+                    Match income = IncomeInFloorLine.Match(log);
                     HashSet<string> purposeNames = PurposeNames(items);
                     List<string> purpose = boughtNames.Where(purposeNames.Contains).ToList();
                     // The market was seeded with hardwood (Seed), and AT targets 100 hardwood at stock 0, so hardwood must be bought;
                     // a riding mount bought in addition is fine, but no longer enough on its own.
                     string hardwoodName = HardwoodName();
                     int hardwoodBought = hardwoodName == null ? 0 : boughtNames.Count(n => n == hardwoodName);
+                    if (income.Success && int.Parse(income.Groups[1].Value) == 0)
+                    {
+                        ctx.Check(tag + ".no-comfort-buys-without-income", purpose.Count == 0 && incomeSkips > 0,
+                            "clan income 0: no hardwood and no riding mount bought, and the log says why",
+                            "purpose buys: " + (purpose.Count == 0 ? "none" : string.Join(", ", purpose)) + "; '" + NoIncomeSkipMarker + "' lines " + incomeSkips);
+                        break;
+                    }
+
                     ctx.Check(tag + ".purpose-buys-unchanged", hardwoodBought > 0,
                         "at least one hardwood bought (market seeded with " + HardwoodSeedCount + " hardwood, Comfortable band; a riding mount in addition is fine)",
                         hardwoodBought == 0

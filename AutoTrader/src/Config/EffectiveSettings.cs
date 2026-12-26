@@ -14,6 +14,7 @@ namespace AutoTrader.Config
         public int WeaponSellPolicy { get; set; } = 1;
         public int ArmorMode { get; set; } = MergedModes.ArmorSell;
         public int KeepWages { get; set; } = 3;
+        public int KeepUncoveredDays { get; set; } = 7;
         public int KeepFoodDays { get; set; } = 14;
         public int HardwoodSupply { get; set; } = 3;
         public int MountManagement { get; set; } = 1;
@@ -62,6 +63,15 @@ namespace AutoTrader.Config
                 // An unreadable menu file is not merged; the loader reports it.
                 return false;
             }
+        }
+
+        /// <summary>
+        /// The old values to merge into the menu, or null. A repeated takeover delivers them again, but only an old
+        /// menu file may still be changed (see <see cref="IsOldMenuFile"/>).
+        /// </summary>
+        public static JObject ValuesToMerge(bool menuFileIsOld, JObject takeover)
+        {
+            return menuFileIsOld ? takeover : null;
         }
 
         /// <summary>One log line for each old setting that is dropped.</summary>
@@ -143,6 +153,7 @@ namespace AutoTrader.Config
             AutoTraderConfig.SellHeldGoodsWhenShortValue = file.SellHeldGoodsWhenShort;
 
             AutoTraderConfig.KeepWagesValue = menu.KeepWages;
+            AutoTraderConfig.KeepUncoveredDaysValue = menu.KeepUncoveredDays;
             AutoTraderConfig.UseInventorySpaceValue = file.MaxTotalCapacity;
             AutoTraderConfig.MaxCapacityValue = file.MaxSharePerGood;
             AutoTraderConfig.UseMaxFleetCapacityValue = file.CargoBasis == 1;
@@ -168,6 +179,7 @@ namespace AutoTrader.Config
         private static void ApplySupplies(MenuValues menu, AutoTraderTuning file)
         {
             AutoTraderConfig.BuyConsumablesValue = file.BuyConsumables;
+            AutoTraderConfig.BuyForResaleValue = true;
             AutoTraderConfig.SellConsumablesValue = file.SellConsumables;
             AutoTraderConfig.ResupplyValue = file.Resupply;
             AutoTraderConfig.KeepFoodDaysValue = menu.KeepFoodDays;
@@ -213,6 +225,8 @@ namespace AutoTrader.Config
             AutoTraderConfig.BuyLivestockValue = false;
             AutoTraderConfig.TradeLivestockValue = false;
             AutoTraderConfig.BuyHorsesValue = false;
+            // Food is still bought for the stocks, but no unit of it to sell it again.
+            AutoTraderConfig.BuyForResaleValue = false;
             AutoTraderConfig.SellGoodsValue = false;
             AutoTraderConfig.SellWeaponsValue = false;
             AutoTraderConfig.BuyWeaponsValue = false;

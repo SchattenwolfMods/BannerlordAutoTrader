@@ -383,7 +383,6 @@ namespace SpeedTradingTests
             CashBand now = CashFloor.RunBand(start, false);
 
             Assert.Equal(CashBand.Comfortable, now);
-            Assert.False(CashFloor.SkipsDiscretionary(now));               // even if the gold later drops below 2C
             Assert.False(CashFloor.FoodFirst(3, 3, 5, now, true));
         }
 
@@ -392,7 +391,6 @@ namespace SpeedTradingTests
         {
             CashBand now = CashFloor.RunBand(CashBand.Comfortable, true);
             Assert.Equal(CashBand.Short, now);
-            Assert.True(CashFloor.SkipsDiscretionary(now));
             Assert.True(CashFloor.FoodFirst(4, 4, 5, now, true));
         }
 
@@ -410,7 +408,6 @@ namespace SpeedTradingTests
             CashBand band = CashFloor.RunBand(start, true);
 
             Assert.True(CashFloor.FoodFirst(3, 3, 5, band, true));                           // food days 3 is not < 3, but the run is Short and the grain is short
-            Assert.True(CashFloor.SkipsDiscretionary(band));                        // no horse, no hardwood
             Assert.Equal(1117 - 642, CashFloor.AfterReleaseBudget(goldAfterRelease, floor));
             // Short band: no top-up to KeepFoodDays (only Comfortable tops up), the reserve is 5 grain days.
             Assert.False(FoodReserve.TopUpWanted(true, band == CashBand.Comfortable, 6, 14));
@@ -639,9 +636,8 @@ namespace SpeedTradingTests
         [Fact]
         public void AtOrAboveTwiceTheFloorWithFoodDaysAtLeastThree_NothingChanges()
         {
-            // Food first off, discretionary buys allowed, no food-only mode: the ranking of before the cash floor.
+            // Food first off and no food-only mode: the ranking of before the cash floor.
             Assert.False(CashFloor.FoodFirst(3, 3, 5, 200, 100, true));
-            Assert.False(CashFloor.SkipsDiscretionary(CashFloor.BandOf(200, 100)));
             Assert.False(CashFloor.FoodOnly(200, 0, 60, true));
         }
 
@@ -718,15 +714,6 @@ namespace SpeedTradingTests
         public void Discretionary_ReasonsAreHardwoodAndSpeedMounts(ReportReason reason, bool expected)
         {
             Assert.Equal(expected, CashFloor.IsDiscretionary(reason));
-        }
-
-        [Theory]
-        [InlineData(CashBand.Short, true)]
-        [InlineData(CashBand.Recovering, true)]
-        [InlineData(CashBand.Comfortable, false)]
-        public void DiscretionaryBuys_WaitBelowTwiceTheFloor(CashBand band, bool skipped)
-        {
-            Assert.Equal(skipped, CashFloor.SkipsDiscretionary(band));
         }
 
         // --- never deadlock ----------------------------------------------------

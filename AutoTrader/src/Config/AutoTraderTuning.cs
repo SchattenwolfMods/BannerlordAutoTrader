@@ -109,7 +109,7 @@ namespace AutoTrader.Config
                     "{=AutoTrader_Mcm_MinResaleProfitPercent_Hint}The same floor as a share of your available gold, so a rich party skips small deals. Off (0) by default; the larger of the two floors counts, and 0 and 0 turn the rule off.")),
                 UserConfigKey.Bool(nameof(SellHeldGoodsWhenShort), d.SellHeldGoodsWhenShort, about(
                     "{=AutoTrader_Mcm_SellHeldGoodsWhenShort_Name}Sell held goods when cash is short",
-                    "{=AutoTrader_Mcm_SellHeldGoodsWhenShort_Hint}If gold is still below the cash floor (wages for the days you keep, plus the grain missing for the grain reserve) after the normal sales, goods you hold are sold, even at a loss, until you have twice the floor. The grain reserve is never sold. Off: nothing held is sold for this reason.")),
+                    "{=AutoTrader_Mcm_SellHeldGoodsWhenShort_Hint}If gold is still below the cash floor (your clan's expenses for the days of the expense reserve, plus the grain missing for the grain reserve) after the normal sales, goods you hold are sold, even at a loss, until you have twice the floor. The grain reserve is never sold. Off: nothing held is sold for this reason.")),
 
                 UserConfigKey.Int(nameof(MaxTotalCapacity), d.MaxTotalCapacity, 0, 100, about(
                     "{=AutoTrader_Mcm_MaxTotalCapacity_Name}Max total capacity used (%)",

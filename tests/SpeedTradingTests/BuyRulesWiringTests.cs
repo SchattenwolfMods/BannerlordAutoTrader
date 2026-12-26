@@ -79,7 +79,7 @@ namespace SpeedTradingTests
             string logic = Source("AutoTraderLogic.cs");
 
             Assert.Contains("hardwoodCount, _carriedHardwoodYield + _charcoalAsWood, hardwoodTarget", logic);
-            Assert.Matches(@"EffectiveSellUpToTier\(\),\s*_charcoalAsWood\);", logic);
+            Assert.Matches(@"EffectiveSellUpToTier\(\),\s*_charcoalAsWood,\s*AutoTraderConfig\.BuyForResaleValue\);", logic);
         }
 
         [Fact]

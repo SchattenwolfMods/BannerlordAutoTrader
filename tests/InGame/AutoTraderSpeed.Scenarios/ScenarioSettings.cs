@@ -56,6 +56,7 @@ namespace AutoTraderSpeed.Scenarios
         public Dropdown<string> WeaponSellPolicy { get { return Menu.WeaponSellPolicy; } }
         public Dropdown<string> ArmorMode { get { return Menu.ArmorMode; } }
         public int KeepWages { get { return Menu.KeepWages; } set { Menu.KeepWages = value; } }
+        public int KeepUncoveredDays { get { return Menu.KeepUncoveredDays; } set { Menu.KeepUncoveredDays = value; } }
         public int KeepFoodDays { get { return Menu.KeepFoodDays; } set { Menu.KeepFoodDays = value; } }
         public Dropdown<string> HardwoodSupply { get { return Menu.HardwoodSupply; } }
         public Dropdown<string> MountManagement { get { return Menu.MountManagement; } }

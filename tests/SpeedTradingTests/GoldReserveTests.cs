@@ -1,0 +1,265 @@
+using System;
+using System.Collections.Generic;
+using AutoTrader;
+using AutoTrader.Config;
+using AutoTrader.Report;
+using AutoTrader.Trading;
+using Xunit;
+
+namespace SpeedTradingTests
+{
+    /// <summary>
+    /// The gold reserve rule of T-0789: no automation may bankrupt the player. E = daily clan expenses, I = daily
+    /// running clan income, U = max(0, E - I), R = max(7*U, 3*E) + missing food cost, S = 3*E + missing food cost.
+    /// The table is shared verbatim by every Schattenwolf mod; each mod computes R itself.
+    ///
+    /// | # | E | I | missingFood | R | S | comfort allowed |
+    /// | T1 | 40 | 0 | 0 | 280 | 120 | no |
+    /// | T2 | 40 | 0 | 50 | 330 | 170 | no |
+    /// | T3 | 2000 | 2500 | 0 | 6000 | 6000 | yes |
+    /// | T4 | 2000 | 1000 | 0 | 7000 | 6000 | yes |
+    /// | T5 | 2000 | 2000 | 0 | 6000 | 6000 | yes |
+    /// | T6 | 0 | 0 | 0 | 0 | 0 | no |
+    /// | T7 | 40 | 30 | 0 | 120 | 120 | yes |
+    /// | T8 | 100 | 40 | 0 | 420 | 300 | yes |
+    /// | T9 | -5 | -5 | -5 | 0 | 0 | no |
+    ///
+    /// "Comfort allowed" is the income gate; the gold-above-R check applies on top.
+    /// </summary>
+    public class GoldReserveTests
+    {
+        private const int Covered = 3;
+        private const int Uncovered = 7;
+
+        private static GoldReserve Reserve(int expenses, int income, int missingFood = 0)
+        {
+            return CashFloor.ReserveFor(expenses, income, missingFood, Covered, Uncovered);
+        }
+
+        /// <summary>The gold one automatic purchase of this kind may spend; urgent food opens the whole gold.</summary>
+        private static int Spendable(ReportReason reason, long gold, GoldReserve reserve, bool equipment = false)
+        {
+            return CashFloor.SpendableGold(CashFloor.SpendKindOf(reason, equipment), gold, reserve);
+        }
+
+        [Theory]
+        [InlineData("T1", 40, 0, 0, 280, 120, false)]
+        [InlineData("T2", 40, 0, 50, 330, 170, false)]
+        [InlineData("T3", 2000, 2500, 0, 6000, 6000, true)]
+        [InlineData("T4", 2000, 1000, 0, 7000, 6000, true)]
+        [InlineData("T5", 2000, 2000, 0, 6000, 6000, true)]
+        [InlineData("T6", 0, 0, 0, 0, 0, false)]
+        [InlineData("T7", 40, 30, 0, 120, 120, true)]
+        [InlineData("T8", 100, 40, 0, 420, 300, true)]
+        [InlineData("T9", -5, -5, -5, 0, 0, false)]
+        public void SharedTable(string row, int expenses, int income, int missingFood, int reserve, int floor, bool comfort)
+        {
+            GoldReserve result = Reserve(expenses, income, missingFood);
+
+            Assert.Equal((row, reserve, floor, comfort), (row, result.Reserve, result.EmergencyFloor, result.HasIncome));
+        }
+
+        [Fact]
+        public void HugeValues_Saturate()
+        {
+            GoldReserve result = CashFloor.ReserveFor(int.MaxValue, 0, int.MaxValue, 30, 30);
+
+            Assert.Equal(int.MaxValue, result.Reserve);
+            Assert.Equal(int.MaxValue, result.EmergencyFloor);
+        }
+
+        [Fact]
+        public void TheHorizonsAreThePlayersSettings()
+        {
+            GoldReserve result = CashFloor.ReserveFor(100, 40, 0, 5, 10);
+
+            Assert.Equal(600, result.Reserve);          // max(10 x 60, 5 x 100)
+            Assert.Equal(500, result.EmergencyFloor);   // 5 x 100
+        }
+
+        // --- which gold a purchase may spend ----------------------------------
+
+        [Theory]
+        [InlineData(ReportReason.HardwoodForSmithing, false, SpendKind.Comfort)]   // hardwood and smelting weapons
+        [InlineData(ReportReason.RidingMountForSpeed, false, SpendKind.Comfort)]
+        [InlineData(ReportReason.None, true, SpendKind.Comfort)]                   // equipment, also bought for resale
+        [InlineData(ReportReason.None, false, SpendKind.Earning)]                  // trade goods
+        [InlineData(ReportReason.LivestockForTrade, false, SpendKind.Earning)]
+        [InlineData(ReportReason.LivestockForHerd, false, SpendKind.Earning)]
+        [InlineData(ReportReason.PackAnimalForCargo, false, SpendKind.Earning)]
+        [InlineData(ReportReason.GrainReserve, false, SpendKind.Food)]
+        [InlineData(ReportReason.FoodStopgap, false, SpendKind.Food)]
+        [InlineData(ReportReason.FoodReserveRestock, false, SpendKind.Food)]
+        public void EveryBuyHasOneSpendKind(ReportReason reason, bool equipment, SpendKind expected)
+        {
+            Assert.Equal(expected, CashFloor.SpendKindOf(reason, equipment));
+        }
+
+        [Fact]
+        public void WithoutIncome_NoComfortPurchase_HoweverRichTheParty()
+        {
+            GoldReserve reserve = Reserve(40, 0);
+
+            Assert.Equal(0, Spendable(ReportReason.HardwoodForSmithing, 50000, reserve));
+            Assert.Equal(0, Spendable(ReportReason.RidingMountForSpeed, 50000, reserve));
+            Assert.Equal(0, Spendable(ReportReason.None, 50000, reserve, equipment: true));
+            Assert.Equal(49720, Spendable(ReportReason.None, 50000, reserve));
+        }
+
+        // --- report cases, early game: E = 40, I = 0, so R = 280 and S = 120 --
+
+        [Fact]
+        public void F1_Gold500_GoodsForAtMost220_NoHardwoodNoRidingHorse()
+        {
+            GoldReserve reserve = Reserve(40, 0);
+
+            Assert.Equal(220, Spendable(ReportReason.None, 500, reserve));
+            Assert.Equal(0, Spendable(ReportReason.HardwoodForSmithing, 500, reserve));
+            Assert.Equal(0, Spendable(ReportReason.RidingMountForSpeed, 500, reserve));
+        }
+
+        [Fact]
+        public void F2_Gold250_NoGoodsAndNoEmergencySale()
+        {
+            GoldReserve reserve = Reserve(40, 0);
+
+            Assert.Equal(0, Spendable(ReportReason.None, 250, reserve));
+            Assert.False(CashFloor.ReleaseNeeded(true, 250, 0, reserve.EmergencyFloor));
+        }
+
+        [Fact]
+        public void F3_Gold100_WithGoods_EmergencySaleUpTo240()
+        {
+            GoldReserve reserve = Reserve(40, 0);
+            var hold = new Hold { Gold = 100, Units = 20, UnitPrice = 25 };
+
+            Assert.True(CashFloor.ReleaseNeeded(true, hold.Gold, 0, reserve.EmergencyFloor));
+            Sell(hold, reserve.EmergencyFloor);
+
+            Assert.InRange(hold.Gold, 240, 264);
+        }
+
+        [Fact]
+        public void F4_Gold60_TwoFoodDays_FoodIsBought()
+        {
+            Assert.True(CashFloor.WageReserveSpendable(false, ReportReason.GrainReserve, 2, 5, 2));
+        }
+
+        [Fact]
+        public void FoodThatIsNotUrgent_KeepsTheCoveredExpenses()
+        {
+            // As before the rule: the food part of S is what food buys spend, the covered expenses stay.
+            Assert.Equal(380, Spendable(ReportReason.GrainReserve, 500, Reserve(40, 0, 50)));
+            Assert.Equal(0, Spendable(ReportReason.GrainReserve, 100, Reserve(40, 0, 50)));
+        }
+
+        [Fact]
+        public void F7_TenDaysWithoutIncome_WagesArePaid_AndNoPurchaseCrossesTheReserve()
+        {
+            const int wage = 40;
+            var hold = new Hold { Gold = 500, UnitPrice = 9 };
+            int foodDays = 4;
+
+            for (int day = 1; day <= 10; day++)
+            {
+                GoldReserve reserve = Reserve(wage, 0);
+                if (CashFloor.ReleaseNeeded(true, hold.Gold, 0, reserve.EmergencyFloor))
+                {
+                    Sell(hold, reserve.EmergencyFloor);
+                }
+
+                // One town visit: comfort first, then goods for as long as the automation may.
+                Buy(hold, reserve, ReportReason.HardwoodForSmithing, 30);
+                Buy(hold, reserve, ReportReason.RidingMountForSpeed, 200);
+                while (Buy(hold, reserve, ReportReason.None, 10))
+                {
+                    hold.Units++;
+                }
+
+                if (foodDays < 3)
+                {
+                    hold.Gold -= 3 * 5;
+                    foodDays += 3;
+                }
+
+                Assert.True(hold.Gold >= wage, "day " + day + ": the wage cannot be paid from " + hold.Gold);
+                hold.Gold -= wage;
+                foodDays--;
+            }
+        }
+
+        // --- report cases, late game ------------------------------------------
+
+        [Theory]
+        [InlineData(2500, 20000, 6000, 14000)]  // E1
+        [InlineData(1000, 20000, 7000, 13000)]  // E2
+        [InlineData(2500, 5000, 6000, 0)]       // E3
+        public void E1ToE3_AutomationSpendsOnlyAboveTheReserve(int income, int gold, int reserveGold, int spendable)
+        {
+            GoldReserve reserve = Reserve(2000, income);
+
+            Assert.Equal(reserveGold, reserve.Reserve);
+            Assert.Equal(spendable, Spendable(ReportReason.None, gold, reserve));
+            Assert.Equal(spendable, Spendable(ReportReason.RidingMountForSpeed, gold, reserve));
+            Assert.Equal(spendable, Spendable(ReportReason.None, gold, reserve, equipment: true));
+        }
+
+        // --- the settings ------------------------------------------------------
+
+        [Fact]
+        public void TheHorizonsDefaultToThreeAndSevenDays_AndFollowTheMenu()
+        {
+            var menu = new MenuValues();
+            Assert.Equal((Covered, Uncovered), (menu.KeepWages, menu.KeepUncoveredDays));
+
+            menu.KeepWages = 4;
+            menu.KeepUncoveredDays = 12;
+            EffectiveSettings.Apply(menu, new AutoTraderTuning(), false);
+            Assert.Equal((4, 12), (AutoTraderConfig.KeepWagesValue, AutoTraderConfig.KeepUncoveredDaysValue));
+
+            EffectiveSettings.Apply(new MenuValues(), new AutoTraderTuning(), false);
+            Assert.Equal((Covered, Uncovered), (AutoTraderConfig.KeepWagesValue, AutoTraderConfig.KeepUncoveredDaysValue));
+        }
+
+        // --- a tiny trade screen ----------------------------------------------
+
+        /// <summary>One stack of held goods and the party's gold.</summary>
+        private sealed class Hold : CashFloor.IReleaseMarket
+        {
+            public long Gold { get; set; }
+            public int Units;
+            public long MerchantGold { get { return 100000; } }
+            public int Amount { get { return Units; } }
+            public int UnitPrice { get; set; }
+
+            public bool Select(string stackKey)
+            {
+                return true;
+            }
+
+            public bool SellUnit(string stackKey, int price)
+            {
+                Units--;
+                Gold += price;
+                return true;
+            }
+        }
+
+        private static void Sell(Hold hold, int floor)
+        {
+            CashFloor.RunRelease(hold, new List<ReleaseCandidate> { new ReleaseCandidate("goods", hold.UnitPrice, 0, 1f) }, floor);
+        }
+
+        // The engine's rule: a unit is bought while it costs less than what this kind may spend.
+        private static bool Buy(Hold hold, GoldReserve reserve, ReportReason reason, int price)
+        {
+            if (price >= Spendable(reason, hold.Gold, reserve))
+            {
+                return false;
+            }
+            hold.Gold -= price;
+            Assert.True(hold.Gold >= reserve.Reserve, reason + " left " + hold.Gold + " below R=" + reserve.Reserve);
+            return true;
+        }
+    }
+}

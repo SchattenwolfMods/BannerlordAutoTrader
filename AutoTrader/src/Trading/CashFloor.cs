@@ -4,6 +4,47 @@ using AutoTrader.Report;
 
 namespace AutoTrader.Trading
 {
+    /// <summary>What an automatic purchase is: it decides which gold it may spend (see <see cref="GoldReserve"/>).</summary>
+    public enum SpendKind
+    {
+        /// <summary>Earns gold or carries goods: trade goods, livestock, pack animals. Only gold above R.</summary>
+        Earning,
+
+        /// <summary>Riding horses, hardwood, smelting weapons, equipment. Only with income, and only gold above R.</summary>
+        Comfort,
+
+        /// <summary>The food reserve. Keeps the covered expenses, unless food is urgent.</summary>
+        Food
+    }
+
+    /// <summary>
+    /// The gold automation keeps, so that it cannot bankrupt the player. With E = daily clan expenses, I = daily
+    /// running clan income, U = max(0, E - I) and F = missing food cost: R = max(uncovered days x U,
+    /// covered days x E) + F, S = covered days x E + F.
+    /// </summary>
+    public struct GoldReserve
+    {
+        /// <summary>R: no automatic purchase other than food lowers the gold below it.</summary>
+        public readonly int Reserve;
+
+        /// <summary>S: below it held goods are sold (the "C" of the logs and of <see cref="CashBand"/>).</summary>
+        public readonly int EmergencyFloor;
+
+        /// <summary>S without the food cost: what a food buy keeps.</summary>
+        public readonly int CoveredExpenses;
+
+        /// <summary>I above zero. Without it no automation buys comfort goods.</summary>
+        public readonly bool HasIncome;
+
+        public GoldReserve(int reserve, int emergencyFloor, int coveredExpenses, bool hasIncome)
+        {
+            Reserve = reserve;
+            EmergencyFloor = emergencyFloor;
+            CoveredExpenses = coveredExpenses;
+            HasIncome = hasIncome;
+        }
+    }
+
     /// <summary>Where the party's gold stands against its cash floor C.</summary>
     public enum CashBand
     {
@@ -111,10 +152,10 @@ namespace AutoTrader.Trading
     }
 
     /// <summary>
-    /// The cash floor (T-0628): the gold the party must not fall below, <c>C = W + F</c> with W the
-    /// wage need and F the cost of the grain missing for the grain reserve (KeepGrainDays, SPEC-GRAIN-RESERVE.md). Decides the band
-    /// the gold is in, which held goods are sold to climb out of Short and in which order, and when
-    /// food outranks everything else. Engine-free; AutoTraderLogic feeds it the live figures.
+    /// The cash floor (T-0628, T-0789): what the automation may spend, see <see cref="GoldReserve"/>. Purchases keep R;
+    /// the floor C is S (covered days of clan expenses plus the grain missing for the grain reserve, KeepGrainDays,
+    /// SPEC-GRAIN-RESERVE.md): it decides the band the gold is in, which held goods are sold to climb out of Short and
+    /// in which order, and when food outranks everything else. Engine-free; AutoTraderLogic feeds it the live figures.
     /// </summary>
     public static class CashFloor
     {
@@ -139,10 +180,46 @@ namespace AutoTrader.Trading
             return Clamp(Math.Ceiling(missingDays * dailyFoodUse * unitPrice));
         }
 
-        /// <summary>C = W + F, never negative.</summary>
+        /// <summary>A gold need plus the missing food cost F (S = covered expenses + F), never negative.</summary>
         public static int Compute(int wageNeed, int foodNeed)
         {
             return Clamp((double)Math.Max(0, wageNeed) + Math.Max(0, foodNeed));
+        }
+
+        /// <summary>R and S, see <see cref="GoldReserve"/>. Negative inputs count as 0, large ones saturate.</summary>
+        public static GoldReserve ReserveFor(int expenses, int income, int missingFoodCost, int coveredDays, int uncoveredDays)
+        {
+            long dailyExpenses = Math.Max(0, expenses);
+            long dailyIncome = Math.Max(0, income);
+            long dailyUncovered = Math.Max(0, dailyExpenses - dailyIncome);
+            int covered = Clamp((double)dailyExpenses * Math.Max(0, coveredDays));
+            int uncovered = Clamp((double)dailyUncovered * Math.Max(0, uncoveredDays));
+            return new GoldReserve(Compute(Math.Max(covered, uncovered), missingFoodCost), Compute(covered, missingFoodCost),
+                covered, dailyIncome > 0);
+        }
+
+        /// <param name="isEquipment">A weapon or armor, whatever it is bought for.</param>
+        public static SpendKind SpendKindOf(ReportReason buyReason, bool isEquipment)
+        {
+            if (IsFoodReserveBuy(buyReason))
+            {
+                return SpendKind.Food;
+            }
+            return isEquipment || IsDiscretionary(buyReason) ? SpendKind.Comfort : SpendKind.Earning;
+        }
+
+        /// <summary>
+        /// The gold one automatic purchase of this kind may spend, never negative. Urgent food is not asked here:
+        /// it may use the whole gold (<see cref="WageReserveSpendable"/>).
+        /// </summary>
+        public static int SpendableGold(SpendKind kind, long gold, GoldReserve reserve)
+        {
+            if (kind == SpendKind.Comfort && !reserve.HasIncome)
+            {
+                return 0;
+            }
+            long kept = kind == SpendKind.Food ? reserve.CoveredExpenses : reserve.Reserve;
+            return (int)Math.Max(0, Math.Min(gold - kept, int.MaxValue));
         }
 
         public static CashBand BandOf(long gold, int floor)
@@ -289,17 +366,12 @@ namespace AutoTrader.Trading
 
         /// <summary>
         /// Purchases made for convenience rather than need: hardwood restock, smelt fodder, riding mounts for
-        /// speed. They wait until the gold is back at 2C. Pack animals (overload rule), livestock (herd and trade) and resale stay as they are.
+        /// speed. Pack animals (overload rule), livestock (herd and trade) and trade goods earn instead; equipment
+        /// is comfort too, see <see cref="SpendKindOf"/>.
         /// </summary>
         public static bool IsDiscretionary(ReportReason buyReason)
         {
             return buyReason == ReportReason.HardwoodForSmithing || buyReason == ReportReason.RidingMountForSpeed;
-        }
-
-        /// <summary>Discretionary buys are skipped in every band below Comfortable.</summary>
-        public static bool SkipsDiscretionary(CashBand band)
-        {
-            return band != CashBand.Comfortable;
         }
 
         /// <summary>Whether a finished transaction adds to the run's non-food spending: a buy of anything not consumable food.</summary>

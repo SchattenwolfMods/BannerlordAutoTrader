@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- The menu has 10 settings instead of 60. All other values are in `Configs\SchattenwolfMods\AutoTraderSpeed.json`; values you had changed are taken over once. A file that cannot be read stops all selling until it is fixed.
+- The menu has 11 settings instead of 60. All other values are in `Configs\SchattenwolfMods\AutoTraderSpeed.json`; values you had changed are taken over once. A file that cannot be read stops all selling and all buying for resale until it is fixed; food is still restocked. A damaged menu file of an older version is taken over once its copy is repaired or deleted.
+- Changed: automatic purchases can no longer bankrupt you. Everything but food only spends gold above a reserve based on your clan's daily expenses and income: 7 days of the expenses your income does not cover (new setting "Reserve for uncovered expenses (days)"), at least 3 days of all expenses, plus the missing grain. "Keep wages (days)" is now "Expense reserve (days)"; your value is kept. Without income (caravans, workshops, fiefs, mercenary pay) no riding horses, hardwood, smelting weapons or equipment are bought automatically. The sale of held goods when gold runs short now counts clan expenses instead of troop wages only. Other mods reading `CashFloorApi.CurrentCashFloorGold` now get this reserve.
 - Removed: the four built-in presets, the "Fixed thresholds" price mode and switching "Only prices you know" off.
 - Fewer chat messages; warehouse sales are summed up in one line per game day.
 - The trade report summary shows net gold, realised profit and speed; the unit price column and the corner close button are gone.

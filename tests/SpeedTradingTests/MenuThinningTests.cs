@@ -270,6 +270,12 @@ namespace SpeedTradingTests
                 AutoTraderConfig.BuyLivestockValue, AutoTraderConfig.TradeLivestockValue, AutoTraderConfig.BuyHorsesValue
             });
             Assert.True(AutoTraderConfig.ResupplyValue);
+            // T-0808: the stocks are still refilled, so food stays a buy, but nothing is bought to resell.
+            Assert.True(AutoTraderConfig.BuyConsumablesValue);
+            Assert.False(AutoTraderConfig.BuyForResaleValue);
+
+            EffectiveSettings.Apply(menu, tuning, false);
+            Assert.True(AutoTraderConfig.BuyForResaleValue);
         }
 
         [Theory]
@@ -287,6 +293,40 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void ARepeatedTakeover_DoesNotMergeTheOldChoicesOverTheMenuAgain()
+        {
+            // First takeover: the old menu file is merged.
+            Put(McmPath, PlayedMenuFile);
+            bool menuFileIsOld = MergedModes.IsOldMenuFile(McmPath);
+            UserConfigFile first = Load();
+            Assert.NotNull(MergedModes.ValuesToMerge(menuFileIsOld, first.TakeoverValues));
+            Assert.True(first.Write("header"));
+
+            // The menu file now has the merged choices. With both new files deleted the takeover runs again
+            // from the copy of the old file, which must not overwrite those choices.
+            Put(McmPath, "{ \"GoodsMode\": 0, \"KeepWages\": 3 }");
+            File.Delete(UserPath);
+            File.Delete(Path.Combine(_configs, "SchattenwolfMods", "Vorlagen", "AutoTraderSpeed.json"));
+            menuFileIsOld = MergedModes.IsOldMenuFile(McmPath);
+            UserConfigFile again = Load();
+
+            Assert.NotNull(again.TakeoverValues);
+            Assert.Null(MergedModes.ValuesToMerge(menuFileIsOld, again.TakeoverValues));
+            // The game side decides through this rule.
+            Assert.Contains("MergedModes.ValuesToMerge(_menuFileIsOld, _file.TakeoverValues)",
+                File.ReadAllText(RepoFile("AutoTrader", "src", "Config", "AutoTraderSettingsFile.cs")));
+        }
+
+        private static string RepoFile(params string[] parts)
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "AutoTrader", "src")))
+                directory = directory.Parent;
+            Assert.NotNull(directory);
+            return Path.Combine(new[] { directory.FullName }.Concat(parts).ToArray());
+        }
+
+        [Fact]
         public void DroppedOldSettings_GetOneLogLineEach()
         {
             string[] lines = MergedModes.DescribeRemoved(JObject.Parse("{ 'PricingMode': 1, 'OnlyKnownPrices': false, 'KeepWages': 3 }"));
@@ -299,7 +339,7 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void TheMenu_HasTheseTenSettingsAndNoPresets()
+        public void TheMenu_HasTheseElevenSettingsAndNoPresets()
         {
             string source = File.ReadAllText(Path.Combine(RepoRoot(), "AutoTrader", "src", "AutoTraderMcmSettings.cs"));
 
@@ -308,10 +348,10 @@ namespace SpeedTradingTests
 
             Assert.Equal(new[]
             {
-                "TradeOnTownEntry", "GoodsMode", "WeaponSellPolicy", "ArmorMode", "KeepWages",
+                "TradeOnTownEntry", "GoodsMode", "WeaponSellPolicy", "ArmorMode", "KeepWages", "KeepUncoveredDays",
                 "KeepFoodDays", "HardwoodSupply", "MountManagement", "LivestockMode", "WarehouseMode"
             }, declared);
-            Assert.Equal(10, Regex.Matches(source, @"\[SettingProperty(Bool|Integer|Dropdown)\(").Count);
+            Assert.Equal(11, Regex.Matches(source, @"\[SettingProperty(Bool|Integer|Dropdown)\(").Count);
             Assert.DoesNotContain("GetBuiltInPresets", source);
         }
 

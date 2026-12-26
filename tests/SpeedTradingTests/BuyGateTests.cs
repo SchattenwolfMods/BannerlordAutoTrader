@@ -11,12 +11,26 @@ namespace SpeedTradingTests
             int carriedYield = 0, int hardwoodTarget = 0, int hardwoodUnitValue = 10, bool restockFood = true,
             int foodDays = 30, int grainDays = 30, int keepGrainDays = 5, int keepFoodDays = 14, bool comfortable = false,
             double dailyUse = 1.0, bool grainOnSale = true, int keepGrainsMax = 100, int keepConsumablesMax = 20,
-            int sellUpToTier = 6, int charcoalAsWood = 0)
+            int sellUpToTier = 6, int charcoalAsWood = 0, bool buyForResale = true)
         {
             return new BuySettings(buyPack, speedAware, fleet, buyWeapons, collectFodder, buyHardwood,
                 hardwoodCount, carriedYield, hardwoodTarget, hardwoodUnitValue, restockFood,
                 foodDays, grainDays, keepGrainDays, keepFoodDays, comfortable, dailyUse, grainOnSale,
-                keepGrainsMax, keepConsumablesMax, sellUpToTier, charcoalAsWood);
+                keepGrainsMax, keepConsumablesMax, sellUpToTier, charcoalAsWood, buyForResale);
+        }
+
+        // T-0808: with a broken settings file food is bought for the reserve only; whatever would go on to the price
+        // check is a buy for resale and is declined.
+        [Fact]
+        public void WithoutBuyingForResale_TheGrainReserveIsRefilled_AndNothingElseReachesThePriceCheck()
+        {
+            BuySettings settings = Settings(grainDays: 3, buyForResale: false);
+            BuySettings stocked = Settings(buyForResale: false);
+
+            Assert.Equal(ReportReason.GrainReserve, BuyGate.Evaluate(Food(grain: true), settings, default, 0).Code);
+            Assert.Equal(BuyVerdict.Buy, BuyGate.Evaluate(Food(grain: true), settings, default, 0).Verdict);
+            Assert.Equal(BuyVerdict.Skip, BuyGate.Evaluate(Food(grain: true), stocked, default, 0).Verdict);
+            Assert.Equal(BuyVerdict.Skip, BuyGate.Evaluate(Food(), stocked, default, 0).Verdict);
         }
 
         private static ItemView Gear(bool armor, int tier)

@@ -15,8 +15,9 @@ namespace AutoTrader
     public static class CashFloorApi
     {
         /// <summary>
-        /// The cash floor C (wages for the configured days plus the grain missing for the grain reserve days) of the main
-        /// party right now, computed with the same formula as a trade run (<see cref="CashFloor"/>).
+        /// The reserve R (T-0789: clan expenses for the covered and uncovered days plus the grain missing for the grain
+        /// reserve days) of the main party right now, computed with the same formula as a trade run
+        /// (<see cref="CashFloor.ReserveFor"/>).
         /// 0 when there is no campaign or main party; never throws. Outside a trade screen the food price is
         /// the cheapest food in the current town's market, else the cheapest food item's base value.
         /// The result is cached per in-game hour (<see cref="CampaignTime"/>), because finding the cheapest food
@@ -40,12 +41,12 @@ namespace AutoTrader
                         return _cachedFloor;
                     }
 
-                    int wageNeed = AutoTraderConfig.KeepWagesValue * party.TotalWage;
                     double dailyFoodUse = Math.Max(0.0, -(double)party.FoodChange);
                     int grainDays = FoodReserve.GrainDays(party.ItemRoster.GetItemNumber(DefaultItems.Grain), dailyFoodUse);
                     int foodNeed = CashFloor.FoodNeed(AutoTraderConfig.KeepGrainDaysValue, grainDays, dailyFoodUse,
                         FoodReserve.ReservePrice(GrainPrice(party), CheapestFoodPrice(party)));
-                    int floor = CashFloor.Compute(wageNeed, foodNeed);
+                    int floor = CashFloor.ReserveFor(ClanFinances.DailyExpenses(party.TotalWage), ClanFinances.DailyIncome(),
+                        foodNeed, AutoTraderConfig.KeepWagesValue, AutoTraderConfig.KeepUncoveredDaysValue).Reserve;
                     _cachedHour = hour;
                     _cachedParty = party;
                     _cachedFloor = floor;

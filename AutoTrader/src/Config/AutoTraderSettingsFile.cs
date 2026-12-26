@@ -50,7 +50,7 @@ namespace AutoTrader.Config
             _stored = true;
 
             // The menu choices are merged only while the menu file is still the old one.
-            JObject old = _menuFileIsOld ? _file.TakeoverValues : null;
+            JObject old = MergedModes.ValuesToMerge(_menuFileIsOld, _file.TakeoverValues);
             AutoTraderMcmSettings menu = AutoTraderMcmSettings.Instance;
             if (old != null && menu == null)
             {

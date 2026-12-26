@@ -370,18 +370,35 @@ namespace SpeedTradingTests
         }
 
         [Fact]
-        public void Takeover_UnreadableMcmContent_IsReportedAsBroken_AndTheFileIsStillCreated()
+        public void Takeover_BrokenMcmFile_IsDeferredEverySessionUntilTheCopyIsRepaired()
         {
             Put(McmPath, "{ \"MaxValue\": ");
 
             UserConfigFile config = Load();
 
-            Assert.Equal(McmPath, config.BrokenFile);
+            Assert.Equal(BackupPath, config.BrokenFile);
             Assert.Null(config.TakeoverValues);
             AssertDefaults(config);
-            Assert.True(config.Write(Header));
-            Assert.True(File.Exists(UserPath));
+            Assert.False(config.Write(Header));
+            Assert.False(File.Exists(UserPath));
+            Assert.False(File.Exists(TemplatePath));
             Assert.Equal("{ \"MaxValue\": ", File.ReadAllText(McmPath));
+
+            // MCM replaces a file it cannot parse with its defaults; the copy still holds the player's text.
+            Put(McmPath, "{ \"MaxValue\": 0 }");
+            UserConfigFile second = Load();
+
+            Assert.Equal(BackupPath, second.BrokenFile);
+            Assert.False(second.Write(Header));
+            Assert.False(File.Exists(UserPath));
+
+            Put(BackupPath, "{ \"MaxValue\": 10000 }");
+            UserConfigFile repaired = Load();
+
+            Assert.Null(repaired.BrokenFile);
+            Assert.Equal(10000, repaired.GetInt("MaxValue"));
+            Assert.True(repaired.Write(Header));
+            Assert.Equal(10000, (int)Json(UserPath)["MaxValue"]);
         }
 
         [Fact]

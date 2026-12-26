@@ -26,6 +26,8 @@ namespace AutoTrader
         string GetCurrentStackKey();
         int GetInitialGold();
         int GetTroopWage();
+        int GetDailyExpenses();
+        int GetDailyIncome();
         float GetCurrentWeight();
         float GetInventoryCapacity();
         /// <summary>Land cargo capacity one pack animal adds for this party, perks included.</summary>

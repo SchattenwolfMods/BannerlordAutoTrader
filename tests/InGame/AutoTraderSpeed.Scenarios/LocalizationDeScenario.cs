@@ -36,7 +36,7 @@ namespace AutoTraderSpeed.Scenarios
         private static readonly Sample[] Samples =
         {
             new Sample { Key = "AutoTrader_Mcm_GoodsMode_Name", English = "Trade goods" },
-            new Sample { Key = "AutoTrader_Mcm_KeepWages_Name", English = "Keep wages (days)" },
+            new Sample { Key = "AutoTrader_Mcm_KeepWages_Name", English = "Expense reserve (days)" },
             new Sample { Key = "AutoTrader_Mcm_SearchRadius_Name", English = "Search radius" },
             new Sample { Key = "AutoTrader_Mcm_GoodsMode_Hint", English = "Goods such as grain, wool or wine. 'Sell only' sells what you carry and buys nothing for resale." },
             new Sample { Key = "AutoTrader_Mcm_Group_Trade", English = "Trade" },

@@ -100,6 +100,7 @@ namespace AutoTraderSpeed.Scenarios
             int originalPolicy = settings.LivestockPolicy.SelectedIndex;
             int originalBuffer = settings.TradeBufferPercent;
             int originalWages = settings.KeepWages;
+            int originalUncovered = settings.KeepUncoveredDays;
             int originalMountMode = settings.MountManagement.SelectedIndex;
             bool originalReserve = settings.ReserveUpgradeMounts;
             bool originalBuyPack = settings.BuyPackAnimals;
@@ -113,10 +114,11 @@ namespace AutoTraderSpeed.Scenarios
                 troops = FixedTroops.Add(FixedTroops.DefaultCount);
                 ctx.Log("added " + troops.Added + " x " + troops.TroopId);
 
-                // No wage reserve, so the gold the pass sees is the gold the scenario set. Mount management
+                // No expense reserve, so the gold the pass sees is the gold the scenario set. Mount management
                 // off, no upgrade reserve and no pack-animal buying keep mounts and the herd out of the
                 // plan, so the livestock cap below is exactly members - band - pack animals.
                 settings.KeepWages = 0;
+                settings.KeepUncoveredDays = 0;
                 settings.MountManagement.SelectedIndex = MountManagementOffIndex;
                 settings.ReserveUpgradeMounts = false;
                 settings.BuyPackAnimals = false;
@@ -223,6 +225,7 @@ namespace AutoTraderSpeed.Scenarios
                 settings.LivestockPolicy.SelectedIndex = originalPolicy;
                 settings.TradeBufferPercent = originalBuffer;
                 settings.KeepWages = originalWages;
+                settings.KeepUncoveredDays = originalUncovered;
                 settings.MountManagement.SelectedIndex = originalMountMode;
                 settings.ReserveUpgradeMounts = originalReserve;
                 settings.BuyPackAnimals = originalBuyPack;

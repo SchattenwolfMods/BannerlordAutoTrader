@@ -271,6 +271,7 @@
     <Compile Include="Trading\LivestockTrade.cs" />
     <Compile Include="Trading\FoodRunLog.cs" />
     <Compile Include="CashFloorApi.cs" />
+    <Compile Include="ClanFinances.cs" />
     <Compile Include="Config\UserConfigFile.cs" />
     <Compile Include="Config\AutoTraderTuning.cs" />
     <Compile Include="Config\EffectiveSettings.cs" />

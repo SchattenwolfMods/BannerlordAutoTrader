@@ -71,13 +71,18 @@ Each item links to its spec, which has the details and the acceptance results.
   entry or while waiting open no trade screen). While the run's own trade screen is still open, the
   report already lists that run with a note that it is applied with Done (Cancel discards it). "OpenTradeReportAfterRun" in the fine-tuning file opens it after each run
   (off by default). [SPEC-REPORT-ON-DEMAND](docs/SPEC-REPORT-ON-DEMAND.md), [SPEC-TRADE-REPORT-UI](docs/SPEC-TRADE-REPORT-UI.md).
-- **Cash floor first**: each run works out a cash floor C = wages for the "Keep wages" days plus the cost of the
-  grain missing for the grain reserve. If your gold is still below C after the normal
-  sales, goods you hold (price too low, held for a better market) are sold, smallest relative loss first, until you
-  have twice C; the report ("Sold to cover wages") says what went and what it cost. With "Resupply" on, food ranks first below three days of food and may then use the gold kept for wages (with it off, no food is bought for the cash
-  floor and food buying is as before); below twice C hardwood, smelt fodder and riding mounts wait. Switch
-  the selling off with "SellHeldGoodsWhenShort" in the fine-tuning file (on by default); the food rules follow "Resupply".
-  Other mods can read the figure through `AutoTrader.CashFloorApi.CurrentCashFloorGold`.
+- **Gold reserve, so automation cannot bankrupt you**: E is your clan's daily expenses, I its daily running income
+  (caravans, workshops, fiefs, mercenary pay; own trading does not count). Automatic purchases other than food only
+  spend gold above the reserve R: the larger of "Reserve for uncovered expenses" days (default 7) of the expenses
+  income does not cover and "Expense reserve" days (default 3) of all expenses, plus the cost of the grain missing for
+  the grain reserve. Without any income no riding horses, hardwood, smelting weapons or equipment are bought
+  automatically (buying by hand works as before). The cash floor C is the narrower figure: "Expense reserve" days of
+  expenses plus the missing grain. If your gold is below C after the normal sales, goods you hold (price too low, held
+  for a better market) are sold, smallest relative loss first, until you have twice C; the report ("Sold to cover
+  wages") says what went and what it cost. With "Resupply" on, food ranks first below three days of food and may then
+  use the whole gold (with it off, no food is bought for the cash floor and food buying is as before). Switch the
+  selling off with "SellHeldGoodsWhenShort" in the fine-tuning file (on by default); the food rules follow "Resupply".
+  Other mods can read R through `AutoTrader.CashFloorApi.CurrentCashFloorGold`.
   Save note: the trade report history is now saved in a new format. Older saves load fine, and removing the mod
   stays safe, but downgrading to an earlier version of this mod empties the trade report history.
   [SPEC-CASH-FLOOR](docs/SPEC-CASH-FLOOR.md).
@@ -87,7 +92,7 @@ Each item links to its spec, which has the details and the acceptance results.
   that is never undercut; grain above it is an ordinary trade good. Other food is ordinary resale, but never sold if
   that would leave the party with less than the reserve days of food. While your gold is comfortable, no food at all
   is sold if that would leave less than the "Food days (top-up)". A town without grain gets one exception: a small stopgap of other
-  food, cheapest first, and only up to the shortfall. The cash floor holds back the gold for the missing grain days,
+  food, cheapest first, and only up to the shortfall. The gold reserve holds back the gold for the missing grain days,
   the trade report summary shows "Grain reserve (days)", and the report rows say when the reserve was bought or a
   stopgap was needed. Save note: the trade report history format changed again; older saves load fine, but
   downgrading empties the history. [SPEC-GRAIN-RESERVE](docs/SPEC-GRAIN-RESERVE.md).
@@ -118,26 +123,30 @@ Further setup notes: [CONTRIBUTING.md](CONTRIBUTING.md). To get the original mod
 
 ## Configuration
 
-Open Mod Options (MCM) and pick "AutoTrader". The page holds the ten everyday choices, in three groups:
+Open Mod Options (MCM) and pick "AutoTrader". The page holds the eleven everyday choices, in three groups:
 
 - **Trade:** Trade automatically when entering a town (off by default; hides the town menu option while on),
-  Trade goods, Sell weapons, Armor, Keep wages (days).
+  Trade goods, Sell weapons, Armor, Expense reserve (days), Reserve for uncovered expenses (days).
 - **Supplies and animals:** Food days (top-up), Hardwood supply, Mount management, Livestock.
 - **Warehouse:** Warehouse.
 
-"Keep wages" is the gold reserve; other mods can read the resulting cash floor (`AutoTrader.CashFloorApi.CurrentCashFloorGold`).
+The two reserve settings decide what purchases leave untouched; other mods can read the resulting reserve
+(`AutoTrader.CashFloorApi.CurrentCashFloorGold`). "Expense reserve" is the setting formerly called "Keep wages"; a
+stored value is kept.
 
 All other values are in a text file, created once at the first start:
 `%USERPROFILE%\Documents\Mount and Blade II Bannerlord\Configs\SchattenwolfMods\AutoTraderSpeed.json`.
 Every line in it is commented out; remove the two slashes to change a value, then restart the game.
 `Vorlagen\AutoTraderSpeed.json` next to it always lists every key with its current default. Values you had
 changed in the menu of an older version are taken over once. If the file cannot be read, the chat says so
-and nothing is sold or bought for resale until it is fixed; food is still restocked. A German translation is included.
+and nothing is sold or bought for resale until it is fixed; food is still restocked. If the menu file of an older
+version cannot be read, the takeover waits: repair or delete `Vorlagen\AutoTraderSpeed.mcm-alt.json` (the copy of
+that file), then restart. A German translation is included.
 
 ## Custom profiles
 
 AutoTrader does not have its own profile system; its menu settings live in Mod Configuration Menu (MCM).
-Profiles cover the ten menu settings only, not the fine-tuning file.
+Profiles cover the menu settings only, not the fine-tuning file.
 
 - The active values are stored globally, not in a savegame: one file per mod under
   `%USERPROFILE%\Documents\Mount and Blade II Bannerlord\Configs\ModSettings\Global\AutoTraderSpeed\`.

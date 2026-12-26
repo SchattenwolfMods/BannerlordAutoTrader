@@ -109,6 +109,8 @@ namespace AutoTraderSpeed.Scenarios
             int originalPricing = settings.PricingMode.SelectedIndex;
             int originalBuy = settings.BuyThreshold;
             int originalWages = settings.KeepWages;
+            int originalUncovered = settings.KeepUncoveredDays;
+            int originalGrainDays = settings.KeepGrainDays;
             bool originalDebug = settings.DebugMode;
             bool originalNoLoss = settings.NoLossSales;
             bool originalTradeLivestock = settings.TradeLivestock;
@@ -124,11 +126,13 @@ namespace AutoTraderSpeed.Scenarios
                     + ", capacity " + MobileParty.MainParty.InventoryCapacity);
 
                 // A high buy threshold lets nearly every good pass the price gate, so the town's own
-                // price level does not decide how many candidates there are. No wage reserve, so the
-                // gold the pass sees is the gold the scenario set.
+                // price level does not decide how many candidates there are. No expense reserve and no grain
+                // reserve (its missing grain is held back too), so the gold the pass sees is the gold the scenario set.
                 settings.PricingMode.SelectedIndex = FixedThresholdsIndex;
                 settings.BuyThreshold = BuyThreshold;
                 settings.KeepWages = 0;
+                settings.KeepUncoveredDays = 0;
+                settings.KeepGrainDays = 0;
                 settings.DebugMode = true;
                 // The pass may sell between its buy rounds; keep the loss floor out of the way.
                 settings.NoLossSales = false;
@@ -206,6 +210,8 @@ namespace AutoTraderSpeed.Scenarios
                 settings.PricingMode.SelectedIndex = originalPricing;
                 settings.BuyThreshold = originalBuy;
                 settings.KeepWages = originalWages;
+                settings.KeepUncoveredDays = originalUncovered;
+                settings.KeepGrainDays = originalGrainDays;
                 settings.DebugMode = originalDebug;
                 settings.NoLossSales = originalNoLoss;
                 settings.TradeLivestock = originalTradeLivestock;

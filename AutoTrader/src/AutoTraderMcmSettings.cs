@@ -8,7 +8,7 @@ using MCM.Common;
 namespace AutoTrader
 {
     /// <summary>
-    /// The Mod Configuration Menu (MCM) page of AutoTrader: the ten choices a player makes in game. The expert
+    /// The Mod Configuration Menu (MCM) page of AutoTrader: the eleven choices a player makes in game. The expert
     /// values live in AutoTraderSpeed.json (<see cref="AutoTraderTuning"/>). <see cref="AutoTraderConfig"/> stays
     /// the effective configuration the trading logic reads, and <see cref="Apply"/> combines both into it.
     ///
@@ -76,15 +76,22 @@ namespace AutoTrader
         [SettingPropertyGroup(TradeGroup, GroupOrder = 0)]
         public Dropdown<string> ArmorMode { get; set; } = Choice(ArmorModes, MergedModes.ArmorSell);
 
-        [SettingPropertyInteger("{=AutoTrader_Mcm_KeepWages_Name}Keep wages (days)", 0, 30, "0", Order = 4, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_KeepWages_Hint}Gold kept back for this many days of troop wages (part of the cash floor). Only the food restock may use it, when the party is about to run out of food.")]
+        [SettingPropertyInteger("{=AutoTrader_Mcm_KeepWages_Name}Expense reserve (days)", 0, 30, "0", Order = 4, RequireRestart = false,
+            HintText = "{=AutoTrader_Mcm_KeepWages_Hint}Automatic purchases always keep this many days of your clan's daily expenses (plus food for the grain reserve), even if your income covers them. " +
+                "If your gold falls below that, held goods are sold. Only the food restock may use this gold, when the party is about to run out of food.")]
         [SettingPropertyGroup(TradeGroup, GroupOrder = 0)]
         public int KeepWages { get; set; } = 3;
+
+        [SettingPropertyInteger("{=AutoTrader_Mcm_KeepUncoveredDays_Name}Reserve for uncovered expenses (days)", 0, 30, "0", Order = 5, RequireRestart = false,
+            HintText = "{=AutoTrader_Mcm_KeepUncoveredDays_Hint}Automatic purchases also keep this many days of the expenses your daily income (caravans, workshops, fiefs, mercenary pay) does not cover; " +
+                "the larger of the two reserves counts. Food purchases only keep the expense reserve. Without any such income no riding horses, hardwood, smelting weapons or equipment are bought automatically.")]
+        [SettingPropertyGroup(TradeGroup, GroupOrder = 0)]
+        public int KeepUncoveredDays { get; set; } = 7;
 
         // --- Supplies and animals --------------------------------------------
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepFoodDays_Name}Food days (top-up)", 0, 60, "0", Order = 0, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_KeepFoodDays_Hint}Top-up target for all food together. Only while your gold is comfortable (at least twice the cash floor): " +
+            HintText = "{=AutoTrader_Mcm_KeepFoodDays_Hint}Top-up target for all food together. Only while your gold is comfortable (at least twice the expense reserve plus the grain reserve): " +
                 "the cheapest food, grain first, is bought until the food lasts this many days, and food other than grain is not sold below it. With less gold only the grain reserve applies.")]
         [SettingPropertyGroup(SuppliesGroup, GroupOrder = 1)]
         public int KeepFoodDays { get; set; } = 14;
@@ -133,6 +140,7 @@ namespace AutoTrader
                 WeaponSellPolicy = WeaponSellPolicy.SelectedIndex,
                 ArmorMode = ArmorMode.SelectedIndex,
                 KeepWages = KeepWages,
+                KeepUncoveredDays = KeepUncoveredDays,
                 KeepFoodDays = KeepFoodDays,
                 HardwoodSupply = HardwoodSupply.SelectedIndex,
                 MountManagement = MountManagement.SelectedIndex,

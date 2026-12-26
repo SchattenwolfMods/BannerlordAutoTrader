@@ -141,11 +141,17 @@ namespace AutoTrader
         private float _lastWeight;
         private float _lastCapacity;
 
-        // Cash floor of the running run (Trading.CashFloor, SPEC-CASH-FLOOR.md): C = W + F, computed once
-        // at the start. _wageNeed is the part of the gold the buy budget already holds back.
-        private int _wageNeed;
+        // Gold rule of the running run (Trading.CashFloor, T-0789): purchases keep R (_reserve.Reserve), while _cashFloor
+        // is S, which decides the bands and the emergency sale. _heldBack is the R of the start, which the buy ledger
+        // _availablePlayerGold holds back.
+        private int _dailyExpenses;
+        private int _dailyIncome;
+        private GoldReserve _reserve;
+        private int _heldBack;
         private int _foodNeed;
         private int _cashFloor;
+        // What the buy being checked is, so which gold it may spend.
+        private SpendKind _spendKind;
         // True once an AT run of this session has computed the cash floor (the workshop shadow band needs one).
         private bool _cashFloorKnown;
         // Workshop output share, shadow mode (T-0629 slice 1).
@@ -238,11 +244,11 @@ namespace AutoTrader
             _logicConnector.IsCaravan = isCaravan;
             AutoTraderHelpers.PrintDebugMessage(" - isCaravan: " + isCaravan);
             int initialGold = _logicConnector.GetInitialGold();
-            int troopWage = _logicConnector.GetTroopWage();
-            _wageNeed = AutoTraderConfig.KeepWagesValue * troopWage;
-            _availablePlayerGold = initialGold - _wageNeed;
-            _foodNeed = 0;
-            _cashFloor = _wageNeed;
+            _dailyExpenses = _logicConnector.GetDailyExpenses();
+            _dailyIncome = _logicConnector.GetDailyIncome();
+            UpdateReserve(0);
+            _heldBack = _reserve.Reserve;
+            _availablePlayerGold = initialGold - _heldBack;
             // The workshop band needs a floor computed by THIS run: unknown again until ComputeCashFloor succeeds.
             _cashFloorKnown = false;
             _foodOnly = false;
@@ -497,18 +503,20 @@ namespace AutoTrader
                 + " share=" + AutoTraderConfig.ConsignmentSharePercentValue + "%");
         }
 
-        // The party's gold as the cash floor sees it: what the owner holds, the wage reserve included
-        // (_availablePlayerGold is the budget after that reserve).
+        // The party's gold as the cash floor sees it: what the owner holds, the reserve included
+        // (_availablePlayerGold is the budget after the reserve of the run's start).
         private long CurrentGold()
         {
-            return (long)_availablePlayerGold + _wageNeed;
+            return (long)_availablePlayerGold + _heldBack;
         }
 
-        // Gold the buy side may spend: the wage reserve is off limits, except for reserve food in food-only mode or
-        // while the food is urgent (CashFloor.WageReserveSpendable).
+        // Gold the buy being checked may spend (CashFloor.SpendableGold by _spendKind), except for reserve food in
+        // food-only mode or while the food is urgent (CashFloor.WageReserveSpendable): then the whole gold.
         private int BuyGold()
         {
-            return _useWageReserve ? _availablePlayerGold + _wageNeed : _availablePlayerGold;
+            return _useWageReserve
+                ? (int)Math.Min(CurrentGold(), int.MaxValue)
+                : CashFloor.SpendableGold(_spendKind, CurrentGold(), _reserve);
         }
 
         // The gold the ranking sees: the whole gold when the food restock may spend it (food-only mode or urgent food).
@@ -516,7 +524,7 @@ namespace AutoTrader
         {
             bool urgent = AutoTraderConfig.ResupplyValue
                 && CashFloor.FoodIsUrgent(foodDays, grainDays, AutoTraderConfig.KeepGrainDaysValue);
-            return _foodOnly || urgent ? _availablePlayerGold + _wageNeed : _availablePlayerGold;
+            return _foodOnly || urgent ? (int)Math.Min(CurrentGold(), int.MaxValue) : _availablePlayerGold;
         }
 
         // After a release every buy except food up to MinFoodDays may spend only gold above 2C (CashFloor.AllowedAfterRelease).
@@ -577,6 +585,7 @@ namespace AutoTrader
                 int grainDays = GrainDaysNow();
                 AutoTraderHelpers.ProofLine(ProofLines.RunStart(_logicConnector.GetTradePlaceName(), CurrentGold(), _startBand.ToString(),
                     _cashFloor, grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, ProofDay()));
+                AutoTraderHelpers.ProofLine(ProofLines.Reserve(_reserve.Reserve, _cashFloor, _dailyExpenses, _dailyIncome, CurrentGold()));
             }
             catch (Exception e)
             {
@@ -734,7 +743,16 @@ namespace AutoTrader
             _reportGuard.Run("cash floor", () => _report.SetCashFloor(floor));
         }
 
-        // False when the food need could not be read and the floor fell back to the wage need.
+        // R and S with this food need; the floor the bands and the emergency sale use is S.
+        private void UpdateReserve(int foodNeed)
+        {
+            _foodNeed = foodNeed;
+            _reserve = CashFloor.ReserveFor(_dailyExpenses, _dailyIncome, foodNeed, AutoTraderConfig.KeepWagesValue,
+                AutoTraderConfig.KeepUncoveredDaysValue);
+            _cashFloor = _reserve.EmergencyFloor;
+        }
+
+        // False when the food need could not be read and the floor was computed without it.
         private bool RefreshCashFloor(bool initial)
         {
             try
@@ -759,11 +777,11 @@ namespace AutoTrader
                 }
                 int grainDays = GrainDaysNow();
                 int reservePrice = FoodReserve.ReservePrice(_logicConnector.GetGrainPrice(), _logicConnector.GetCheapestFoodPrice());
-                _foodNeed = CashFloor.FoodNeed(AutoTraderConfig.KeepGrainDaysValue, grainDays, _dailyFoodUse, reservePrice);
-                _cashFloor = CashFloor.Compute(_wageNeed, _foodNeed);
-                AutoTraderHelpers.PrintDebugMessage("cash floor: " + (initial ? "start" : "recomputed") + " W=" + _wageNeed + " F=" + _foodNeed
+                UpdateReserve(CashFloor.FoodNeed(AutoTraderConfig.KeepGrainDaysValue, grainDays, _dailyFoodUse, reservePrice));
+                AutoTraderHelpers.PrintDebugMessage("cash floor: " + (initial ? "start" : "recomputed") + " W=" + _reserve.CoveredExpenses + " F=" + _foodNeed
                     + " C=" + _cashFloor + " band=" + CashFloor.BandOf(CurrentGold(), _cashFloor) + " gold=" + CurrentGold() + " foodDays=" + foodDays
-                    + " grainDays=" + grainDays + " grainPrice=" + reservePrice);
+                    + " grainDays=" + grainDays + " grainPrice=" + reservePrice
+                    + " E=" + _dailyExpenses + " I=" + _dailyIncome + " R=" + _reserve.Reserve);
                 return true;
             }
             catch (Exception e)
@@ -771,8 +789,7 @@ namespace AutoTrader
                 AutoTraderHelpers.LogError("AutoTraderLogic.RefreshCashFloor", e);
                 if (initial)
                 {
-                    _foodNeed = 0;
-                    _cashFloor = _wageNeed;
+                    UpdateReserve(0);
                 }
                 AutoTraderHelpers.PrintDebugMessage("cash floor: food need could not be read, using C=" + _cashFloor + ": " + e.ToString());
                 return false;
@@ -1768,6 +1785,7 @@ namespace AutoTrader
             _pendingReason = ReportReason.None;
             _pendingTradeDetail = null;
             _useWageReserve = false;
+            _spendKind = SpendKind.Earning;
             // TODO: Refactor, too many return statements
 
             // Retrieve price
@@ -1792,11 +1810,11 @@ namespace AutoTrader
                 _lastBuyVerdict = BuyVerdict.Skip;
                 return false;
             }
-            if (decision.Verdict == BuyVerdict.Buy && CashFloor.IsDiscretionary(decision.Code)
-                && CashFloor.SkipsDiscretionary(RunBand()))
+            _spendKind = CashFloor.SpendKindOf(decision.Code, item.IsWeapon || item.IsArmor);
+            if (decision.Verdict != BuyVerdict.Skip && _spendKind == SpendKind.Comfort && !_reserve.HasIncome)
             {
-                AutoTraderHelpers.PrintDebugMessage(" - [buy] Skip: cash floor, " + decision.Reason + " waits until gold is back at 2C (gold="
-                    + CurrentGold() + " C=" + _cashFloor + ")");
+                AutoTraderHelpers.PrintDebugMessage(" - [buy] Skip: cash floor, without income no " + decision.Reason
+                    + " (E=" + _dailyExpenses + " I=" + _dailyIncome + ")");
                 _lastBuyVerdict = BuyVerdict.Skip;
                 return false;
             }
@@ -2097,7 +2115,7 @@ namespace AutoTrader
                 AutoTraderConfig.MaxCapacityValue, ownAmount);
             MinProfitCheck check = MinResaleProfit.Check(ReportReason.ResaleProfit,
                 AutoTraderConfig.MinResaleProfitGoldValue, AutoTraderConfig.MinResaleProfitPercentValue,
-                averagePrice, buyoutPrice, amount, _availablePlayerGold, unitWeight,
+                averagePrice, buyoutPrice, amount, BuyGold(), unitWeight,
                 _availableInventoryCapacity, shareRoom);
             if (check.Skip)
             {
@@ -2158,7 +2176,8 @@ namespace AutoTrader
                 AutoTraderConfig.KeepGrainsMaxValue,
                 AutoTraderConfig.KeepConsumablesMaxValue,
                 EffectiveSellUpToTier(),
-                _charcoalAsWood);
+                _charcoalAsWood,
+                AutoTraderConfig.BuyForResaleValue);
         }
 
         private void ConsumeBuyBudget(BuyBudget budget)

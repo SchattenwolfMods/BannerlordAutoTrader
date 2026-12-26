@@ -36,6 +36,16 @@ namespace AutoTrader
             return PartyBase.MainParty.MobileParty.TotalWage;
         }
 
+        public int GetDailyExpenses()
+        {
+            return ClanFinances.DailyExpenses(GetTroopWage());
+        }
+
+        public int GetDailyIncome()
+        {
+            return ClanFinances.DailyIncome();
+        }
+
         /// <summary>
         /// Decides once whether the fleet figures apply, and returns both together.
         ///

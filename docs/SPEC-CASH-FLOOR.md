@@ -5,6 +5,13 @@ Evidence that motivated it: rig job `20261215-150746-4b03` (scenario `autotrader
 
 Legend: `[V-SRC]` verified in code, `[A]` assumption to verify while implementing.
 
+## Gold rule (T-0789, supersedes the W and budget statements below)
+- `E` = daily clan expenses (`ClanFinanceModel.CalculateClanExpenses`, absolute value, no withdrawals; without a model the party wage). `I` = daily running clan income (`CalculateClanIncome` without the call-to-war wallet share, a one-off pot); own trading does not count. Both are read in `ClanFinances`.
+- `U = max(0, E - I)`, `R = max(uncovered days x U, covered days x E) + F`, `S = covered days x E + F`. Settings: "KeepUncoveredDays" (default 7) and "KeepWages" (covered days, default 3). Negative inputs count as 0, large ones saturate (`CashFloor.ReserveFor`).
+- `C` in the rest of this document is `S`: bands, release trigger and release target (2S) use it, never `R`.
+- Automatic purchases (`CashFloor.SpendKindOf`, `CashFloor.SpendableGold`): trade goods, livestock and pack animals spend only gold above `R`. Riding horses, hardwood, smelting weapons and any weapon or armor additionally need income (`I > 0`); this replaces the skip below 2C. Food reserve buys keep only the covered expenses and may use the whole gold while food is urgent.
+- `CashFloorApi.CurrentCashFloorGold` returns `R`.
+
 ## Quantities (per trade run, computed once at the start, engine-free)
 - `W` = wage need = `TotalWage x KeepWagesValue` (existing; `AutoTraderLogic.cs` ~:123 already subtracts it from the buy budget) `[V-SRC]`.
 - `F` = food need = cost of the food missing to reach `MinFoodDays` = 5 (constant): `max(0, MinFoodDays - foodDays) x dailyFoodUse x cheapestFoodPriceHere`. `dailyFoodUse` from the party's daily food consumption `[A]` (e.g. `MobileParty.MainParty.FoodChange`, negative; verify by decompile), `cheapestFoodPriceHere` = lowest local buy price of a food item in this market `[A]`.

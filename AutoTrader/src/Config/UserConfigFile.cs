@@ -1,4 +1,4 @@
-// UserConfigFile, version 1. The player's fine tuning file of the Schattenwolf mods.
+// UserConfigFile, version 2. The player's fine tuning file of the Schattenwolf mods.
 // Engine-free (System.* and Newtonsoft.Json), C# 7.3. One copy per mod: rename only the namespace.
 //
 // Files below <Configs>\SchattenwolfMods:
@@ -437,7 +437,14 @@ namespace AutoTrader.Config
             }
             JObject old;
             if (!TryParse(text, source, out old))
+            {
+                // Not done until the old values were read: no new file, or the defaults in it would stand for good.
+                // MCM overwrites a file it cannot parse, so the copy is what a later start reads and the player repairs.
+                _takeoverDeferred = true;
+                BrokenFile = File.Exists(_backupPath) ? _backupPath : source;
+                Log("the old values are taken over at a later start, once " + BrokenFile + " is repaired or deleted");
                 return;
+            }
 
             TakeoverValues = old;
             bool hasInGameFile = File.Exists(_inGamePath);
