@@ -75,8 +75,9 @@ Each item links to its spec, which has the details and the acceptance results.
   (caravans, workshops, fiefs, mercenary pay; own trading does not count). Automatic purchases, the food top-up
   included, only spend gold above the reserve R (buying the grain reserve itself, or other food while no grain is on
   sale, keeps only the "Expense reserve" part). R is the larger of "Reserve for uncovered expenses" days (default 7) of the expenses
-  income does not cover and "Expense reserve" days (default 3) of all expenses, plus the cost of the grain missing for
-  the grain reserve. Without any income no riding horses, hardwood, smelting weapons or equipment are bought
+  income does not cover and "Expense reserve" days (default 3) of all expenses, plus the gold the game still takes once to
+  fill up caravans, clan parties and garrisons that are below 5000 (kept in full, not counted as a daily expense), plus
+  the cost of the grain missing for the grain reserve. Without any income no riding horses, hardwood, smelting weapons or equipment are bought
   automatically (buying by hand works as before). The cash floor C is the narrower figure: "Expense reserve" days of
   expenses plus the missing grain. If your gold is below C after the normal sales, goods you hold (price too low, held
   for a better market) are sold, smallest relative loss first, until you have twice C; the report ("Sold to cover

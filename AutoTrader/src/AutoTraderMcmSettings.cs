@@ -84,7 +84,8 @@ namespace AutoTrader
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepUncoveredDays_Name}Reserve for uncovered expenses (days)", 0, 30, "0", Order = 5, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_KeepUncoveredDays_Hint}Automatic purchases also keep this many days of the expenses your daily income (caravans, workshops, fiefs, mercenary pay) does not cover; " +
-                "the larger of the two reserves counts. Buying the grain reserve (or other food while no grain is on sale) only keeps the expense reserve; the food top-up keeps this reserve too. Without any such income no riding horses, hardwood, smelting weapons or equipment are bought automatically.")]
+                "the larger of the two reserves counts. Buying the grain reserve (or other food while no grain is on sale) only keeps the expense reserve; the food top-up keeps this reserve too. Without any such income no riding horses, hardwood, smelting weapons or equipment are bought automatically. " +
+                "One-off gold the game still takes to fill up your caravans, clan parties and garrisons is kept on top.")]
         [SettingPropertyGroup(TradeGroup, GroupOrder = 0)]
         public int KeepUncoveredDays { get; set; } = 7;
 

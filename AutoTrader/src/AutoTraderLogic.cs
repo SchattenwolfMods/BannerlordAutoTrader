@@ -144,7 +144,7 @@ namespace AutoTrader
         // Gold rule of the running run (Trading.CashFloor, T-0789): purchases keep R (_reserve.Reserve), while _cashFloor
         // is S, which decides the bands and the emergency sale. _heldBack is the R of the start, which the buy ledger
         // _availablePlayerGold holds back.
-        private int _dailyExpenses;
+        private ClanExpenses _expenses;
         private int _dailyIncome;
         private GoldReserve _reserve;
         private int _heldBack;
@@ -244,7 +244,7 @@ namespace AutoTrader
             _logicConnector.IsCaravan = isCaravan;
             AutoTraderHelpers.PrintDebugMessage(" - isCaravan: " + isCaravan);
             int initialGold = _logicConnector.GetInitialGold();
-            _dailyExpenses = _logicConnector.GetDailyExpenses();
+            _expenses = _logicConnector.GetDailyExpenses();
             _dailyIncome = _logicConnector.GetDailyIncome();
             UpdateReserve(0);
             _heldBack = _reserve.Reserve;
@@ -585,7 +585,7 @@ namespace AutoTrader
                 int grainDays = GrainDaysNow();
                 AutoTraderHelpers.ProofLine(ProofLines.RunStart(_logicConnector.GetTradePlaceName(), CurrentGold(), _startBand.ToString(),
                     _cashFloor, grainDays, AutoTraderConfig.KeepGrainDaysValue, foodDays, ProofDay()));
-                AutoTraderHelpers.ProofLine(ProofLines.Reserve(_reserve.Reserve, _cashFloor, _dailyExpenses, _dailyIncome, CurrentGold()));
+                AutoTraderHelpers.ProofLine(ProofLines.Reserve(_reserve.Reserve, _cashFloor, _expenses.Daily, _expenses.PendingTopUp, _dailyIncome, CurrentGold()));
             }
             catch (Exception e)
             {
@@ -747,8 +747,8 @@ namespace AutoTrader
         private void UpdateReserve(int foodNeed)
         {
             _foodNeed = foodNeed;
-            _reserve = CashFloor.ReserveFor(_dailyExpenses, _dailyIncome, foodNeed, AutoTraderConfig.KeepWagesValue,
-                AutoTraderConfig.KeepUncoveredDaysValue);
+            _reserve = CashFloor.ReserveFor(_expenses.Daily, _expenses.PendingTopUp, _dailyIncome, foodNeed,
+                AutoTraderConfig.KeepWagesValue, AutoTraderConfig.KeepUncoveredDaysValue);
             _cashFloor = _reserve.EmergencyFloor;
         }
 
@@ -781,7 +781,7 @@ namespace AutoTrader
                 AutoTraderHelpers.PrintDebugMessage("cash floor: " + (initial ? "start" : "recomputed") + " W=" + _reserve.CoveredExpenses + " F=" + _foodNeed
                     + " C=" + _cashFloor + " band=" + CashFloor.BandOf(CurrentGold(), _cashFloor) + " gold=" + CurrentGold() + " foodDays=" + foodDays
                     + " grainDays=" + grainDays + " grainPrice=" + reservePrice
-                    + " E=" + _dailyExpenses + " I=" + _dailyIncome + " R=" + _reserve.Reserve);
+                    + " E=" + _expenses.Daily + " T=" + _expenses.PendingTopUp + " I=" + _dailyIncome + " R=" + _reserve.Reserve);
                 return true;
             }
             catch (Exception e)
@@ -1814,7 +1814,7 @@ namespace AutoTrader
             if (decision.Verdict != BuyVerdict.Skip && _spendKind == SpendKind.Comfort && !_reserve.HasIncome)
             {
                 AutoTraderHelpers.PrintDebugMessage(" - [buy] Skip: cash floor, without income no " + decision.Reason
-                    + " (E=" + _dailyExpenses + " I=" + _dailyIncome + ")");
+                    + " (E=" + _expenses.Daily + " I=" + _dailyIncome + ")");
                 _lastBuyVerdict = BuyVerdict.Skip;
                 return false;
             }

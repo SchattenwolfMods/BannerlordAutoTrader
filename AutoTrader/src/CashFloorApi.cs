@@ -16,7 +16,7 @@ namespace AutoTrader
     {
         /// <summary>
         /// The reserve R (T-0789: clan expenses for the covered and uncovered days plus the grain missing for the grain
-        /// reserve days) of the main party right now, computed with the same formula as a trade run
+        /// reserve days, plus the pending one-off party top-up) of the main party right now, computed with the same formula as a trade run
         /// (<see cref="CashFloor.ReserveFor"/>).
         /// 0 when there is no campaign or main party; never throws. Outside a trade screen the food price is
         /// the cheapest food in the current town's market, else the cheapest food item's base value.
@@ -45,7 +45,8 @@ namespace AutoTrader
                     int grainDays = FoodReserve.GrainDays(party.ItemRoster.GetItemNumber(DefaultItems.Grain), dailyFoodUse);
                     int foodNeed = CashFloor.FoodNeed(AutoTraderConfig.KeepGrainDaysValue, grainDays, dailyFoodUse,
                         FoodReserve.ReservePrice(GrainPrice(party), CheapestFoodPrice(party)));
-                    int floor = CashFloor.ReserveFor(ClanFinances.DailyExpenses(party.TotalWage), ClanFinances.DailyIncome(),
+                    ClanExpenses expenses = ClanFinances.DailyExpenses(party.TotalWage);
+                    int floor = CashFloor.ReserveFor(expenses.Daily, expenses.PendingTopUp, ClanFinances.DailyIncome(),
                         foodNeed, AutoTraderConfig.KeepWagesValue, AutoTraderConfig.KeepUncoveredDaysValue).Reserve;
                     _cachedHour = hour;
                     _cachedParty = party;

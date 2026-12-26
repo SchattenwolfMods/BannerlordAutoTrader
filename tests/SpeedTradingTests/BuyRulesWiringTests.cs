@@ -71,7 +71,7 @@ namespace SpeedTradingTests
         [InlineData("_logicConnector.GetDailyExpenses();", "_availablePlayerGold = initialGold - _heldBack;",
             @"_dailyIncome = _logicConnector\.GetDailyIncome\(\);\s*UpdateReserve\(0\);\s*_heldBack = _reserve\.Reserve;")]
         [InlineData("private void UpdateReserve(", "private bool RefreshCashFloor(",
-            @"CashFloor\.ReserveFor\(_dailyExpenses, _dailyIncome, foodNeed, AutoTraderConfig\.KeepWagesValue,\s*AutoTraderConfig\.KeepUncoveredDaysValue\)")]
+            @"CashFloor\.ReserveFor\(_expenses\.Daily, _expenses\.PendingTopUp, _dailyIncome, foodNeed,\s*AutoTraderConfig\.KeepWagesValue, AutoTraderConfig\.KeepUncoveredDaysValue\)")]
         public void Purchases_ArePaidFromTheGoldAboveTheReserve(string from, string to, string wiring)
         {
             Assert.Matches(wiring, Between(Source("AutoTraderLogic.cs"), from, to));
@@ -87,6 +87,27 @@ namespace SpeedTradingTests
             Assert.Matches(@"float running = income\.ResultNumber;\s*string oneOff = GameTexts\.FindText\(CallToWarIncomeText\)", body);
             Assert.Matches(@"if \(line\.name == oneOff\)\s*\{\s*running -= line\.number;", body);
             Assert.Contains("return Math.Max(0, (int)Math.Round(running));", body);
+        }
+
+        // T mirrors DefaultClanFinanceModel.AddExpensesFromPartiesAndGarrisons: the same parties and filters.
+        [Fact]
+        public void TheTopUp_IsReadFromThePartiesVanillaTopsUp()
+        {
+            string body = Between(Source("ClanFinances.cs"), "private static List<int> ChargedPartyGold(Clan clan)", "private static void AddCharged(");
+
+            Assert.Matches(@"foreach \(Hero lord in clan\.AliveLords\)[^;]*?foreach \(CaravanPartyComponent caravan in lord\.OwnedCaravans\)[^;]*?if \(caravan\.MobileParty\.IsActive && caravan\.MobileParty\.LeaderHero != clan\.Leader\)", body);
+            Assert.Matches(@"foreach \(Hero companion in clan\.Companions\)\s*\{\s*foreach \(CaravanPartyComponent caravan in companion\.OwnedCaravans\)\s*\{\s*AddCharged\(", body);
+            Assert.Matches(@"foreach \(WarPartyComponent warParty in clan\.WarPartyComponents\)[^;]*?if \(warParty\.MobileParty\.IsActive && warParty\.MobileParty\.LeaderHero != clan\.Leader\)", body);
+            Assert.Matches(@"foreach \(Town fief in clan\.Fiefs\)[^;]*?if \(fief\.GarrisonParty != null && fief\.GarrisonParty\.IsActive\)", body);
+            Assert.Matches(@"catch \(Exception e\)[^}]*gold\.Clear\(\);", body);   // unreadable: T = 0, E unreduced
+            Assert.Contains("if (!(party.IsLordParty && party.LeaderHero == null))", Source("ClanFinances.cs"));
+            Assert.Contains("ClanExpenses.Split(total, ChargedPartyGold(Clan.PlayerClan), model.PartyGoldLowerThreshold)", Source("ClanFinances.cs"));
+        }
+
+        [Fact]
+        public void TheApi_CountsTheTopUp()
+        {
+            Assert.Matches(@"CashFloor\.ReserveFor\(expenses\.Daily, expenses\.PendingTopUp, ClanFinances\.DailyIncome\(\),", Source("CashFloorApi.cs"));
         }
 
         [Fact]

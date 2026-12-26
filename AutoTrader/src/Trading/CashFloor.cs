@@ -18,9 +18,9 @@ namespace AutoTrader.Trading
     }
 
     /// <summary>
-    /// The gold automation keeps, so that it cannot bankrupt the player. With E = daily clan expenses, I = daily
-    /// running clan income, U = max(0, E - I) and F = missing food cost: R = max(uncovered days x U,
-    /// covered days x E) + F, S = covered days x E + F.
+    /// The gold automation keeps, so that it cannot bankrupt the player. With E = daily clan expenses, T = pending
+    /// one-off party top-up (<see cref="ClanExpenses"/>), I = daily running clan income, U = max(0, E - I) and
+    /// F = missing food cost: R = max(uncovered days x U, covered days x E) + F + T, S = covered days x E + F.
     /// </summary>
     public struct GoldReserve
     {
@@ -42,6 +42,39 @@ namespace AutoTrader.Trading
             EmergencyFloor = emergencyFloor;
             CoveredExpenses = coveredExpenses;
             HasIncome = hasIncome;
+        }
+    }
+
+    /// <summary>
+    /// The daily clan expenses split into what recurs (E) and the one-off party top-up (T). Vanilla charges a caravan,
+    /// clan war party or garrison below the party gold threshold its wage plus the gap; the gap is paid only once, so
+    /// multiplying it by the reserve days would hold back many times the money actually due.
+    /// </summary>
+    public struct ClanExpenses
+    {
+        /// <summary>E: what is due every day.</summary>
+        public readonly int Daily;
+
+        /// <summary>T: what the parties below the threshold are still to be given.</summary>
+        public readonly int PendingTopUp;
+
+        public ClanExpenses(int daily, int pendingTopUp)
+        {
+            Daily = daily;
+            PendingTopUp = pendingTopUp;
+        }
+
+        /// <param name="expenses">The clan expenses as vanilla reports them, with either sign.</param>
+        /// <param name="partyTradeGold">The gold of the parties vanilla tops up; empty when it cannot be read.</param>
+        public static ClanExpenses Split(int expenses, IEnumerable<int> partyTradeGold, int threshold)
+        {
+            long topUp = 0;
+            foreach (int gold in partyTradeGold)
+            {
+                topUp = Math.Min(int.MaxValue, topUp + Math.Max(0L, (long)threshold - gold));
+            }
+            long daily = Math.Max(0L, Math.Abs((long)expenses) - topUp);
+            return new ClanExpenses((int)Math.Min(daily, int.MaxValue), (int)topUp);
         }
     }
 
@@ -186,16 +219,19 @@ namespace AutoTrader.Trading
             return Clamp((double)Math.Max(0, wageNeed) + Math.Max(0, foodNeed));
         }
 
-        /// <summary>R and S, see <see cref="GoldReserve"/>. Negative inputs count as 0, large ones saturate.</summary>
-        public static GoldReserve ReserveFor(int expenses, int income, int missingFoodCost, int coveredDays, int uncoveredDays)
+        /// <summary>
+        /// R and S, see <see cref="GoldReserve"/>. <paramref name="expenses"/> is E without the pending top-up.
+        /// Negative inputs count as 0, large ones saturate.
+        /// </summary>
+        public static GoldReserve ReserveFor(int expenses, int pendingTopUp, int income, int missingFoodCost, int coveredDays, int uncoveredDays)
         {
             long dailyExpenses = Math.Max(0, expenses);
             long dailyIncome = Math.Max(0, income);
             long dailyUncovered = Math.Max(0, dailyExpenses - dailyIncome);
             int covered = Clamp((double)dailyExpenses * Math.Max(0, coveredDays));
             int uncovered = Clamp((double)dailyUncovered * Math.Max(0, uncoveredDays));
-            return new GoldReserve(Compute(Math.Max(covered, uncovered), missingFoodCost), Compute(covered, missingFoodCost),
-                covered, dailyIncome > 0);
+            int reserve = Clamp((double)Compute(Math.Max(covered, uncovered), missingFoodCost) + Math.Max(0, pendingTopUp));
+            return new GoldReserve(reserve, Compute(covered, missingFoodCost), covered, dailyIncome > 0);
         }
 
         /// <param name="isEquipment">A weapon or armor, whatever it is bought for.</param>

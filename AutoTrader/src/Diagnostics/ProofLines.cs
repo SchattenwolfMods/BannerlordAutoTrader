@@ -87,9 +87,9 @@ namespace AutoTrader.Diagnostics
         /// left out for a negative <paramref name="day"/>.
         /// </summary>
         /// <summary>"[floor] reserve R=280 S=120 E=40 I=0 gold=500": what purchases keep (R) and the emergency floor (S).</summary>
-        public static string Reserve(int reserve, int emergencyFloor, int expenses, int income, long gold)
+        public static string Reserve(int reserve, int emergencyFloor, int expenses, int topUp, int income, long gold)
         {
-            return Tagged("floor", "reserve R=" + reserve + " S=" + emergencyFloor + " E=" + expenses + " I=" + income + " gold=" + gold);
+            return Tagged("floor", "reserve R=" + reserve + " S=" + emergencyFloor + " E=" + expenses + " T=" + topUp + " I=" + income + " gold=" + gold);
         }
 
         public static string RunStart(string town, long gold, string band, int cashFloor, int grainDays, int grainTarget, int foodDays,
@@ -109,7 +109,7 @@ namespace AutoTrader.Diagnostics
         {
             return new List<string>
             {
-                Tagged("legend", "C = cash floor S (covered clan expenses + food need; below it held goods are sold); R = gold that purchases other than food leave untouched; E / I = daily clan expenses / running income; band = Comfortable/Short/... = gold against C; grain=x/yd = grain days held / grain days wanted; food=Nd = days the party's total food lasts (- = eats nothing); day = campaign day"),
+                Tagged("legend", "C = cash floor S (covered clan expenses + food need; below it held goods are sold); R = gold that purchases other than food leave untouched; E / I = daily clan expenses / running income; T = one-off gold still due to clan parties and garrisons (in R, not in E); band = Comfortable/Short/... = gold against C; grain=x/yd = grain days held / grain days wanted; food=Nd = days the party's total food lasts (- = eats nothing); day = campaign day"),
                 Tagged("legend", "[run] end gold A->B is AutoTrader's own ledger (gold at run start + the run's net), not a read of your gold; [day] gold= is your real gold at the daily tick, so they differ by income and expenses outside AutoTrader"),
                 Tagged("legend", "[run] end stocked= is the gold the run spent on buys (kept as stock, not a loss); invested= is the part of it spent on animals for speed, cargo or the herd; margin=+G/Nu is sale price minus purchase price over the N sold units whose purchase price is known; a run reverted in the trade screen (Cancel/Reset) is logged as [run] reverted and not counted in [day]"),
             };

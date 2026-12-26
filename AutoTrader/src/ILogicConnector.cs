@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using AutoTrader.Trading;
 using TaleWorlds.Core;
 
 namespace AutoTrader
@@ -26,7 +27,7 @@ namespace AutoTrader
         string GetCurrentStackKey();
         int GetInitialGold();
         int GetTroopWage();
-        int GetDailyExpenses();
+        ClanExpenses GetDailyExpenses();
         int GetDailyIncome();
         float GetCurrentWeight();
         float GetInventoryCapacity();

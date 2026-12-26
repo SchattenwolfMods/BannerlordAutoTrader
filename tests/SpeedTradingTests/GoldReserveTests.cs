@@ -10,7 +10,8 @@ namespace SpeedTradingTests
 {
     /// <summary>
     /// The gold reserve rule of T-0789: no automation may bankrupt the player. E = daily clan expenses, I = daily
-    /// running clan income, U = max(0, E - I), R = max(7*U, 3*E) + missing food cost, S = 3*E + missing food cost.
+    /// running clan income, U = max(0, E - I), R = max(7*U, 3*E) + missing food cost + T, S = 3*E + missing food cost.
+    /// T is the pending one-off top-up of clan parties and garrisons; E is what recurs, without T.
     /// The table is shared verbatim by every Schattenwolf mod; each mod computes R itself.
     ///
     /// | # | E | I | missingFood | R | S | comfort allowed |
@@ -23,6 +24,8 @@ namespace SpeedTradingTests
     /// | T7 | 40 | 30 | 0 | 120 | 120 | yes |
     /// | T8 | 100 | 40 | 0 | 420 | 300 | yes |
     /// | T9 | -5 | -5 | -5 | 0 | 0 | no |
+    /// | T10 | 40 | 0 | 0 | 5280 | 120 | no | with T = 5000
+    /// | T11 | 2000 | 2500 | 0 | 11000 | 6000 | yes | with T = 5000
     ///
     /// "Comfort allowed" is the income gate; the gold-above-R check applies on top.
     /// </summary>
@@ -34,7 +37,7 @@ namespace SpeedTradingTests
 
         private static GoldReserve Reserve(int expenses, int income, int missingFood = 0)
         {
-            return CashFloor.ReserveFor(expenses, income, missingFood, Covered, Uncovered);
+            return CashFloor.ReserveFor(expenses, 0, income, missingFood, Covered, Uncovered);
         }
 
         /// <summary>The gold one automatic purchase of this kind may spend; urgent food opens the whole gold.</summary>
@@ -53,9 +56,11 @@ namespace SpeedTradingTests
         [InlineData("T7", 40, 30, 0, 120, 120, true)]
         [InlineData("T8", 100, 40, 0, 420, 300, true)]
         [InlineData("T9", -5, -5, -5, 0, 0, false)]
-        public void SharedTable(string row, int expenses, int income, int missingFood, int reserve, int floor, bool comfort)
+        [InlineData("T10", 40, 0, 0, 5280, 120, false, 5000)]
+        [InlineData("T11", 2000, 2500, 0, 11000, 6000, true, 5000)]
+        public void SharedTable(string row, int expenses, int income, int missingFood, int reserve, int floor, bool comfort, int topUp = 0)
         {
-            GoldReserve result = Reserve(expenses, income, missingFood);
+            GoldReserve result = CashFloor.ReserveFor(expenses, topUp, income, missingFood, Covered, Uncovered);
 
             Assert.Equal((row, reserve, floor, comfort), (row, result.Reserve, result.EmergencyFloor, result.HasIncome));
         }
@@ -63,16 +68,58 @@ namespace SpeedTradingTests
         [Fact]
         public void HugeValues_Saturate()
         {
-            GoldReserve result = CashFloor.ReserveFor(int.MaxValue, 0, int.MaxValue, 30, 30);
+            GoldReserve result = CashFloor.ReserveFor(int.MaxValue, 0, 0, int.MaxValue, 30, 30);
 
             Assert.Equal(int.MaxValue, result.Reserve);
             Assert.Equal(int.MaxValue, result.EmergencyFloor);
         }
 
         [Fact]
+        public void AHugeTopUp_Saturates_AndANegativeOneCountsAsNothing()
+        {
+            Assert.Equal(int.MaxValue, CashFloor.ReserveFor(100, int.MaxValue, 0, 50, Covered, Uncovered).Reserve);
+            Assert.Equal(700, CashFloor.ReserveFor(100, -5000, 0, 0, Covered, Uncovered).Reserve);
+        }
+
+        // The top-up is money vanilla will take once: purchases keep it, the emergency sale and food buys do not.
+        [Fact]
+        public void TheTopUp_HoldsBackPurchases_ButNeitherSellsNorStarves()
+        {
+            GoldReserve reserve = CashFloor.ReserveFor(40, 5000, 0, 0, Covered, Uncovered);
+
+            Assert.Equal(0, Spendable(ReportReason.None, 5280, reserve));
+            Assert.Equal(1, Spendable(ReportReason.None, 5281, reserve));
+            Assert.Equal(880, Spendable(ReportReason.GrainReserve, 1000, reserve));
+            Assert.Equal(120, reserve.EmergencyFloor);
+        }
+
+        // --- splitting what vanilla reports into E and T ----------------------
+
+        [Theory]
+        [InlineData(-12040, new[] { 0, 4000, 9000 }, 6040, 6000)]   // vanilla reports expenses as a negative number
+        [InlineData(12040, new[] { 0, 4000, 9000 }, 6040, 6000)]
+        [InlineData(-40, new int[0], 40, 0)]
+        [InlineData(-40, new[] { 5000, 20000 }, 40, 0)]             // nobody below the threshold
+        [InlineData(-3000, new[] { 0 }, 0, 5000)]                   // never below zero
+        public void Split_TakesTheTopUpOutOfTheExpenses(int expenses, int[] partyGold, int daily, int topUp)
+        {
+            ClanExpenses split = ClanExpenses.Split(expenses, partyGold, 5000);
+
+            Assert.Equal((daily, topUp), (split.Daily, split.PendingTopUp));
+        }
+
+        [Fact]
+        public void Split_Saturates()
+        {
+            ClanExpenses split = ClanExpenses.Split(int.MinValue, new[] { int.MinValue, int.MinValue }, int.MaxValue);
+
+            Assert.Equal((1, int.MaxValue), (split.Daily, split.PendingTopUp));   // |MinValue| is one above MaxValue
+        }
+
+        [Fact]
         public void TheHorizonsAreThePlayersSettings()
         {
-            GoldReserve result = CashFloor.ReserveFor(100, 40, 0, 5, 10);
+            GoldReserve result = CashFloor.ReserveFor(100, 0, 40, 0, 5, 10);
 
             Assert.Equal(600, result.Reserve);          // max(10 x 60, 5 x 100)
             Assert.Equal(500, result.EmergencyFloor);   // 5 x 100

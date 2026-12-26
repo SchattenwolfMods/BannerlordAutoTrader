@@ -36,7 +36,7 @@ namespace AutoTrader
             return PartyBase.MainParty.MobileParty.TotalWage;
         }
 
-        public int GetDailyExpenses()
+        public ClanExpenses GetDailyExpenses()
         {
             return ClanFinances.DailyExpenses(GetTroopWage());
         }
