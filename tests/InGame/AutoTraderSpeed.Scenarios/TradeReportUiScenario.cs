@@ -93,7 +93,7 @@ namespace AutoTraderSpeed.Scenarios
         }
 
         // The whole scenario runs at 5120x1440 (32:9), so every screenshot shows that size. The harness falls back to
-        // 2560x720 when the screen cannot reach it, and restores the old size when the scenario ends early.
+        // 2560x720 when the screen cannot reach it, and restores the old settings at the end.
         public IEnumerable<ScenarioStep> Run(IScenarioContext ctx)
         {
             using (DisplaySession display = ctx.Display())
@@ -108,7 +108,8 @@ namespace AutoTraderSpeed.Scenarios
                     yield return step;
                 }
 
-                foreach (ScenarioStep step in display.Restore())
+                // The test PC cannot give the old size back after 32:9; the strict restore would skip the rest of the suite.
+                foreach (ScenarioStep step in display.RestoreIfPossible())
                 {
                     yield return step;
                 }

@@ -44,6 +44,8 @@ namespace AutoTraderSpeed.Scenarios
         private const int GoldA = 500;
         private const int GoldD = 50000;
         private const int HardwoodSeedCount = 20;
+        private const int SupplyStep = 5;
+        private const int MaxSupplySteps = 200;
         private const int ObservedDays = 2;
         private const string ForcedSaleMarker = "to cover wages";
         private const string CashFloorSkipMarker = "[buy] Skip: cash floor";
@@ -586,6 +588,13 @@ namespace AutoTraderSpeed.Scenarios
                     cargo.AddToCounts(loot, LootCount);
                     records.Put(loot, null);
                 }
+            }
+
+            // A dear market would rightly sell the loss good at once. How dear it is depends on what ran before,
+            // so supply is added until the price is back at the item value.
+            for (int step = 0; step < MaxSupplySteps && LocalPrice(town, items.LossGood) > items.LossGood.Value; step++)
+            {
+                town.ItemRoster.AddToCounts(items.LossGood, SupplyStep);
             }
 
             int lossPrice = LocalPrice(town, items.LossGood);

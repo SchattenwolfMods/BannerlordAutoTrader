@@ -29,6 +29,10 @@ namespace AutoTraderSpeed.Scenarios
         private const int NearbyTownsScanIndex = 0;
         private const int WidestSearchRadius = 999;
         private const int HintTicks = 30;
+        // Few units in the town keep its price above the item value, so the run sells whatever ran before.
+        private const int ScarceTownStock = 2;
+        // The runs before drain the town's purse; a town that cannot pay buys nothing.
+        private const int RichTownGold = 100000;
 
         private static IEnumerable<ScenarioStep> KnownPricesPhase(IScenarioContext ctx, TradeBehavior trade,
             ScenarioSettings settings, Settlement town, ItemObject surplus, List<TradeRunReport> history)
@@ -38,6 +42,11 @@ namespace AutoTraderSpeed.Scenarios
             int originalRadius = settings.SearchRadius;
             // Later scenarios use the same town: its stock goes back to what it was.
             int townStock = town.ItemRoster.GetItemNumber(surplus);
+            void ReadyMarket()
+            {
+                town.ItemRoster.AddToCounts(surplus, ScarceTownStock - town.ItemRoster.GetItemNumber(surplus));
+                town.Town.ChangeGold(RichTownGold - town.Town.Gold);
+            }
             try
             {
                 Settlement other = TownFixture.FindTown(s => s != town && s.OwnerClan != Clan.PlayerClan
@@ -55,6 +64,7 @@ namespace AutoTraderSpeed.Scenarios
 
                 // ---- A. before the visit: only towns with a rumour, else the note ----
                 Dictionary<string, TradeRumor> before = RumorsByTownName(surplus, town);
+                ReadyMarket();
                 KnownRun first = new KnownRun();
                 foreach (ScenarioStep step in EntryRun(settings, town, surplus, history, first))
                 {
@@ -100,6 +110,7 @@ namespace AutoTraderSpeed.Scenarios
                     yield break;
                 }
 
+                ReadyMarket();
                 KnownRun second = new KnownRun();
                 foreach (ScenarioStep step in EntryRun(settings, town, surplus, history, second))
                 {
@@ -143,7 +154,7 @@ namespace AutoTraderSpeed.Scenarios
                 settings.OnlyKnownPrices = false;
                 AutoTraderMcmSettings.Apply();
                 // The two sales above flooded the town: take them out again, or the price is too low to sell.
-                town.ItemRoster.AddToCounts(surplus, townStock - town.ItemRoster.GetItemNumber(surplus));
+                ReadyMarket();
                 KnownRun off = new KnownRun();
                 foreach (ScenarioStep step in EntryRun(settings, town, surplus, history, off))
                 {
