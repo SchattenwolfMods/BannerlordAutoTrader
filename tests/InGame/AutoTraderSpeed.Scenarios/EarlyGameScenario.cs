@@ -25,12 +25,14 @@ namespace AutoTraderSpeed.Scenarios
     /// autotrader.early-game: checks of the cash floor (docs/SPEC-CASH-FLOOR.md, section Verification). It reproduces
     /// an early-game party (little gold, 20 unmounted troops of tier 2-3 with a realistic wage bill, little food,
     /// sellable stock) in one town visit and runs the live <c>autotrader_town</c> option four times with the shipped
-    /// default settings (a fresh <see cref="AutoTraderMcmSettings"/>) except DebugMode on, each from the same re-seeded state:
-    /// A (500 gold, loot + salt + pottery + 4 grain): ordinary sales cover the floor, so pottery stays held, no forced-sale
-    /// chat line, food bought before any hardwood. B, the trap (only pottery + 4 grain, gold set after seeding to half of the
-    /// floor C): pottery is released, gold ends at 2C or more, exactly one "to cover wages" log line, a report line with reason
-    /// SoldToCoverWages, food days at least 5, gold stays at or above C over two campaign days (the harness lets days pass).
-    /// C (500 gold, 40 surplus food): observation plus no forced-sale line. D (50,000 gold, Comfortable, seeds as A): pottery
+    /// default settings (a fresh <see cref="AutoTraderMcmSettings"/>) except DebugMode on, each from the same re-seeded state.
+    /// The gold of A, B and C is derived after seeding from the floor C the API reports (<see cref="EarlyGameSeed"/>):
+    /// A (short, loot + salt + pottery + 4 grain; gold below C by half of what salt and loot are expected to bring): ordinary
+    /// sales cover the floor, so pottery stays held, no forced-sale chat line, food bought before any hardwood. B, the trap
+    /// (only pottery + 4 grain, half of C in gold, enough pottery to reach 2C at falling prices): pottery is released, gold
+    /// ends at 2C or more, exactly one "to cover wages" log line, a report line with reason SoldToCoverWages, food days at
+    /// least 5, gold stays at or above C over two campaign days (the harness lets days pass). C (gold as A, 40 surplus food):
+    /// observation plus no forced-sale line. D (50,000 gold, Comfortable, seeds as A): pottery
     /// held, no forced-sale line, no "[buy] Skip: cash floor" line other than the income rule's, at least one hardwood bought if the clan has income, else no hardwood and no riding mount (T-0789; the market is topped up to 20 hardwood first; restored with the town market).
     /// C is read from the first "cash floor: start W=.. F=.. C=.." line of each run's mod log (the in-run value). Per variant the
     /// scenario also logs gold, TotalWage, food days, the party delta and the verdict lines of every seeded stack.
@@ -41,7 +43,6 @@ namespace AutoTraderSpeed.Scenarios
     {
         private const string TownOptionId = "autotrader_town";
         private const int TroopCount = 20;
-        private const int GoldA = 500;
         private const int GoldD = 50000;
         private const int HardwoodSeedCount = 20;
         private const int SupplyStep = 5;
@@ -163,9 +164,9 @@ namespace AutoTraderSpeed.Scenarios
                 var results = new List<VariantResult>();
                 foreach (Variant variant in new[]
                 {
-                    new Variant("a", GoldA, false, false),
-                    new Variant("b", 0, false, true),
-                    new Variant("c", GoldA, true, false),
+                    new Variant("a", null, false, false),
+                    new Variant("b", null, false, true),
+                    new Variant("c", null, true, false),
                     new Variant("d", GoldD, false, false)
                 })
                 {
@@ -202,14 +203,15 @@ namespace AutoTraderSpeed.Scenarios
         private sealed class Variant
         {
             public readonly string Key;
-            public readonly int Gold;
+            // Null: derived from the floor after seeding.
+            public readonly int? FixedGold;
             public readonly bool FoodSurplus;
             public readonly bool Trap;
 
-            public Variant(string key, int gold, bool foodSurplus, bool trap)
+            public Variant(string key, int? fixedGold, bool foodSurplus, bool trap)
             {
                 Key = key;
-                Gold = gold;
+                FixedGold = fixedGold;
                 FoodSurplus = foodSurplus;
                 Trap = trap;
             }
@@ -227,7 +229,8 @@ namespace AutoTraderSpeed.Scenarios
         {
             string tag = "early." + variant.Key;
             result.Key = variant.Key;
-            ctx.Log("===== variant " + variant.Key.ToUpperInvariant() + (variant.Trap ? ": trap (only pottery + grain), gold set to half of C after seeding" : ": gold " + variant.Gold)
+            ctx.Log("===== variant " + variant.Key.ToUpperInvariant() + (variant.Trap ? ": trap (only pottery + grain), gold set to half of C after seeding"
+                    : variant.FixedGold.HasValue ? ": gold " + variant.FixedGold.Value : ": short of C, the ordinary sales cover it")
                 + (variant.FoodSurplus ? ", with food surplus" : ", no food surplus") + " =====");
 
             // The same starting state for every variant: town as captured, party cargo and gold re-seeded.
@@ -332,6 +335,7 @@ namespace AutoTraderSpeed.Scenarios
             switch (variant.Key)
             {
                 case "a":
+                    CheckShortAtStart(ctx, tag, runFloor, goldBefore);
                     CheckHeld(ctx, tag, items, potteryBefore, potteryAfter);
                     ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
                     CheckFoodBeforeHardwood(ctx, tag, boughtNames, grainDaysAfter, keepGrainDays);
@@ -346,6 +350,7 @@ namespace AutoTraderSpeed.Scenarios
                     break;
 
                 case "c":
+                    CheckShortAtStart(ctx, tag, runFloor, goldBefore);
                     ctx.Check(tag + ".no-forced-sale", forcedLines == 0, "no log line containing '" + ForcedSaleMarker + "'", forcedLines + " line(s)");
                     break;
 
@@ -377,6 +382,13 @@ namespace AutoTraderSpeed.Scenarios
                             : "hardwood x" + hardwoodBought + "; purpose buys: " + string.Join(", ", purpose.GroupBy(n => n).Select(g => g.Key + " x" + g.Count())));
                     break;
             }
+        }
+
+        // The premise of A, B and C: the run starts below C, so only its sales can lift it above.
+        private static void CheckShortAtStart(IScenarioContext ctx, string tag, int floor, int goldBefore)
+        {
+            ctx.Check(tag + ".premise", floor > 0 && goldBefore < floor, "gold at the start (" + goldBefore + ") below the run's C",
+                "gold " + goldBefore + ", C " + floor);
         }
 
         private static void CheckHeld(IScenarioContext ctx, string tag, SeedItems items, int before, int after)
@@ -438,8 +450,7 @@ namespace AutoTraderSpeed.Scenarios
             int floor, int decisionFloor, int goldBefore, int goldAfter, int potteryBefore, int potteryAfter, int grainDaysAfter, int keepGrainDays, int forcedLines, MobileParty party,
             string log)
         {
-            ctx.Check(tag + ".premise", floor > 0 && goldBefore < floor, "gold at the start (" + goldBefore + ") below the run's C",
-                "gold " + goldBefore + ", C " + floor);
+            CheckShortAtStart(ctx, tag, floor, goldBefore);
             ctx.Check(tag + ".pottery-released", potteryAfter < potteryBefore, items.LossGood.StringId + " released at least partly (count falls)",
                 potteryBefore + " -> " + potteryAfter);
             CheckGoldAt2C(ctx, tag, decisionFloor, goldAfter, log);
@@ -569,8 +580,9 @@ namespace AutoTraderSpeed.Scenarios
             town.Town.ChangeGold(gold - town.Town.Gold);
         }
 
-        // Seeds the party for a variant; returns the gold set. The trap variant (only pottery + grain, no loot, no salt)
-        // sets its gold AFTER seeding to half of the cash floor the API reports in town (floor 0 reported as probeFloor).
+        // Seeds the party for a variant; returns the gold set. Unless the variant fixes it, the gold is set AFTER seeding from
+        // the cash floor the API reports in town (probeFloor); the trap (only pottery + grain, no loot, no salt) then gets as
+        // much pottery as the release needs to reach 2C.
         private static int Seed(IScenarioContext ctx, Variant variant, Settlement town, SeedItems items, PurchaseRecords records, out int probeFloor)
         {
             ItemRoster cargo = MobileParty.MainParty.ItemRoster;
@@ -640,7 +652,28 @@ namespace AutoTraderSpeed.Scenarios
 
             // The floor with the seeded food and the real wage bill; the in-run value (cash floor log line) decides the checks.
             probeFloor = CashFloorApi.CurrentCashFloorGold;
-            int gold = variant.Trap ? Math.Max(1, probeFloor / 2) : variant.Gold;
+            int gold;
+            if (variant.Trap)
+            {
+                gold = Math.Max(1, probeFloor / 2);
+                int units = EarlyGameSeed.TrapUnits(probeFloor, gold, lossPrice, TradeGoodCount);
+                cargo.AddToCounts(items.LossGood, units - TradeGoodCount);
+                // The record covers every unit, so the whole stack stays above the market price for the normal sell pass.
+                records.Set(items.LossGood, lossAverage, Math.Max(RecordCount, units));
+                ctx.Log("seeded trap: " + units + " " + items.LossGood.StringId + " for C " + probeFloor + " and gold " + gold);
+            }
+            else if (variant.FixedGold.HasValue)
+            {
+                gold = variant.FixedGold.Value;
+            }
+            else
+            {
+                // What the sell pass takes without the cash floor: the below-record good and the loot (surplus food not counted).
+                int sales = LocalPrice(town, items.GainGood) * TradeGoodCount + items.Loot.Sum(l => LocalPrice(town, l) * LootCount);
+                gold = EarlyGameSeed.ShortGold(probeFloor, sales);
+                ctx.Log("seeded short: gold " + gold + " for C " + probeFloor + " and about " + sales + " from ordinary sales");
+            }
+
             Hero.MainHero.ChangeHeroGold(gold - Hero.MainHero.Gold);
             return gold;
         }

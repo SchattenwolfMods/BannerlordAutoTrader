@@ -98,6 +98,7 @@
     <Compile Include="HealthScenario.cs" />
     <Compile Include="ModLogFile.cs" />
     <Compile Include="AfterReleaseGold.cs" />
+    <Compile Include="EarlyGameSeed.cs" />
     <Compile Include="SummaryLines.cs" />
     <Compile Include="DeltaText.cs" />
     <Compile Include="TradeStateBackup.cs" />
