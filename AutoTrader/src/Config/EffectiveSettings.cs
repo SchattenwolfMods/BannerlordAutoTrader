@@ -75,12 +75,13 @@ namespace AutoTrader.Config
             return menu["GoodsMode"] == null;
         }
 
-        public static JObject ValuesToMerge(bool menuFileIsOld, bool resumedTakeover, JObject takeover)
+        public static JObject ValuesToMerge(bool menuFileIsOld, bool resumedTakeover, bool written, JObject takeover)
         {
             if (takeover == null)
                 return null;
-            // A resumed takeover reads the copy, while MCM may have written the menu file anew in the meantime.
-            return menuFileIsOld || (resumedTakeover && IsOldShape(takeover)) ? takeover : null;
+            // A resumed takeover reads the copy, while MCM may have written the menu file anew in the meantime. Its
+            // old values count only once the new file is written, or every failed start would undo later menu changes.
+            return menuFileIsOld || (written && resumedTakeover && IsOldShape(takeover)) ? takeover : null;
         }
 
         /// <summary>One log line for each old setting that is dropped.</summary>

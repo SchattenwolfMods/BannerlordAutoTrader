@@ -223,6 +223,9 @@ namespace AutoTrader.Config
         /// </summary>
         public bool ResumedTakeover { get; private set; }
 
+        /// <summary>Set while a takeover without a copy waits for the player to delete the marker.</summary>
+        public string MarkerToDelete { get; private set; }
+
         /// <summary>
         /// "Key=value" for old menu values of keys that are new since the file was created. The file is not changed,
         /// so name them in the chat once.
@@ -439,6 +442,7 @@ namespace AutoTrader.Config
             {
                 _takeoverDeferred = true;
                 BrokenFile = _markerPath;
+                MarkerToDelete = _markerPath;
                 Log("the old values could not be copied and " + oldMcmPath + " does not hold them any more; delete " +
                     _markerPath + " to continue with the values in the menu");
                 return;

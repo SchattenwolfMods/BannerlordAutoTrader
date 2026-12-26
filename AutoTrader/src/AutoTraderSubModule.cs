@@ -55,8 +55,14 @@ namespace AutoTrader
 					.SetTextVariable("GAME_VERSION", version).ToString());
 			}
 
+			string waiting = AutoTrader.Config.AutoTraderSettingsFile.MarkerToDelete;
 			string brokenFile = AutoTrader.Config.AutoTraderSettingsFile.BrokenFile;
-			if (brokenFile != null)
+			if (waiting != null)
+			{
+				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_TakeoverWaits}AutoTrader: your old settings could not be taken over, selling and buying for resale are off. To keep the values now in the menu, delete {FILE} and restart the game.")
+					.SetTextVariable("FILE", waiting).ToString());
+			}
+			else if (brokenFile != null)
 			{
 				AutoTraderHelpers.PrintMessage(new TextObject("{=AutoTrader_Msg_ConfigBroken}AutoTrader: {FILE} is broken, selling and buying for resale are off. See AutoTrader.log.")
 					.SetTextVariable("FILE", System.IO.Path.GetFileName(brokenFile)).ToString());

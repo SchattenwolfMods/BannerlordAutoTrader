@@ -28,6 +28,12 @@ namespace AutoTrader.Config
             get { return _file == null ? null : _file.BrokenFile; }
         }
 
+        /// <summary>The marker the player has to delete before the old values are given up, or null.</summary>
+        public static string MarkerToDelete
+        {
+            get { return _file == null ? null : _file.MarkerToDelete; }
+        }
+
         /// <summary>In OnSubModuleLoad: MCM reads and may rewrite its file later.</summary>
         public static void Load()
         {
@@ -52,14 +58,17 @@ namespace AutoTrader.Config
 
             // The menu choices are merged only while the menu file is still the old one, or an unfinished takeover
             // still has the old values.
-            JObject old = MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, _file.TakeoverValues);
             AutoTraderMcmSettings menu = AutoTraderMcmSettings.Instance;
-            if (old != null && menu == null)
+            if (menu == null && MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, true, _file.TakeoverValues) != null)
             {
                 // Nothing is written, so the takeover runs again at the next start.
                 AutoTraderHelpers.LogMessage("config: the menu is not registered, the old values are taken over at a later start");
                 return;
             }
+
+            bool written = _file.Write(Localize(Header));
+            LogLines();
+            JObject old = MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, written, _file.TakeoverValues);
             if (old != null)
             {
                 menu.TakeOver(MergedModes.FromOld(old));
@@ -68,9 +77,6 @@ namespace AutoTrader.Config
                     AutoTraderHelpers.LogMessage(line);
                 }
             }
-
-            bool written = _file.Write(Localize(Header));
-            LogLines();
             // Saving drops the old keys from the menu file, so only once the new file holds them.
             if (written && old != null && BaseSettingsProvider.Instance != null)
             {

@@ -26,6 +26,7 @@ namespace SpeedTradingTests
     ///
     /// "Comfort allowed" is the income gate; the gold-above-R check applies on top.
     /// </summary>
+    [Collection("AutoTraderConfig")]   // writes the static settings
     public class GoldReserveTests
     {
         private const int Covered = 3;

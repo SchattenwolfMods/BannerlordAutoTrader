@@ -15,6 +15,7 @@ namespace SpeedTradingTests
     /// Ten settings stay in the game menu, the expert values move to AutoTraderSpeed.json. Covers the one-time
     /// takeover of an existing menu file, the merged choices and what the trader finally reads.
     /// </summary>
+    [Collection("AutoTraderConfig")]   // writes the static settings
     public sealed class MenuThinningTests : IDisposable
     {
         // The shape of a real AutoTraderSpeed_v3.json written by the menu with 60 settings.
@@ -300,7 +301,7 @@ namespace SpeedTradingTests
             Put(McmPath, PlayedMenuFile);
             bool menuFileIsOld = MergedModes.IsOldMenuFile(McmPath);
             UserConfigFile first = Load();
-            Assert.NotNull(MergedModes.ValuesToMerge(menuFileIsOld, first.ResumedTakeover, first.TakeoverValues));
+            Assert.NotNull(MergedModes.ValuesToMerge(menuFileIsOld, first.ResumedTakeover, true, first.TakeoverValues));
             Assert.True(first.Write("header"));
 
             // The menu file now has the merged choices. With both new files deleted the takeover runs again
@@ -312,9 +313,9 @@ namespace SpeedTradingTests
             UserConfigFile again = Load();
 
             Assert.NotNull(again.TakeoverValues);
-            Assert.Null(MergedModes.ValuesToMerge(menuFileIsOld, again.ResumedTakeover, again.TakeoverValues));
+            Assert.Null(MergedModes.ValuesToMerge(menuFileIsOld, again.ResumedTakeover, true, again.TakeoverValues));
             // The game side decides through this rule.
-            Assert.Contains("MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, _file.TakeoverValues)",
+            Assert.Contains("MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, written, _file.TakeoverValues)",
                 File.ReadAllText(RepoFile("AutoTrader", "src", "Config", "AutoTraderSettingsFile.cs")));
         }
 
@@ -332,8 +333,8 @@ namespace SpeedTradingTests
         {
             bool menuFileIsOld = MergedModes.IsOldMenuFile(McmPath);
             config = Load();
-            JObject old = MergedModes.ValuesToMerge(menuFileIsOld, config.ResumedTakeover, config.TakeoverValues);
             written = config.Write("header");
+            JObject old = MergedModes.ValuesToMerge(menuFileIsOld, config.ResumedTakeover, written, config.TakeoverValues);
             return old == null ? null : MergedModes.FromOld(old);
         }
 
@@ -351,6 +352,7 @@ namespace SpeedTradingTests
             MergedModes modes = Start(out UserConfigFile repaired, out written);
 
             Assert.NotNull(modes);
+            Assert.Null(repaired.MarkerToDelete);
             Assert.Equal((MergedModes.GoodsSell, MergedModes.ArmorKeep), (modes.GoodsMode, modes.ArmorMode));
             Assert.True(written);
             Assert.False(File.Exists(MarkerPath));
@@ -390,6 +392,7 @@ namespace SpeedTradingTests
                 Assert.Null(Start(out UserConfigFile config, out written));
                 Assert.False(written);
                 Assert.Equal(MarkerPath, config.BrokenFile);
+                Assert.Equal(MarkerPath, config.MarkerToDelete);
                 Assert.False(File.Exists(UserPath));
                 // A folder that works again must not turn the menu defaults into "the copy".
                 File.Delete(Path.Combine(SharedRoot, "Vorlagen"));
@@ -400,6 +403,38 @@ namespace SpeedTradingTests
             Assert.Null(Start(out UserConfigFile accepted, out written));
             Assert.True(written);
             Assert.True(File.Exists(UserPath));
+        }
+
+        [Fact]
+        public void WhileTheNewFileCannotBeWritten_LaterMenuChoicesAreNotOverwritten()
+        {
+            Put(McmPath, OldChoices);
+            Directory.CreateDirectory(UserPath + ".tmp");   // the write fails at every start
+            Assert.NotNull(Start(out UserConfigFile config, out bool written));
+            Assert.False(written);
+            // The menu has saved its file since: new shape, with the player's later choices.
+            Put(McmPath, MenuDefaults);
+
+            for (int start = 2; start <= 3; start++)
+            {
+                Assert.Null(Start(out config, out written));
+                Assert.False(written);
+            }
+
+            Directory.Delete(UserPath + ".tmp");
+            Assert.NotNull(Start(out config, out written));
+            Assert.True(written);
+        }
+
+        // The "broken file" line would name a marker that is not broken; the player has to delete it.
+        [Fact]
+        public void AWaitingTakeover_HasItsOwnChatLine()
+        {
+            string module = File.ReadAllText(RepoFile("AutoTrader", "src", "AutoTraderSubModule.cs"));
+
+            Assert.Matches(@"if \(waiting != null\)\s*\{\s*AutoTraderHelpers\.PrintMessage\(new TextObject\(""\{=AutoTrader_Msg_TakeoverWaits\}", module);
+            Assert.Matches(@"else if \(brokenFile != null\)", module);
+            Assert.Contains("string waiting = AutoTrader.Config.AutoTraderSettingsFile.MarkerToDelete;", module);
         }
 
         [Fact]
