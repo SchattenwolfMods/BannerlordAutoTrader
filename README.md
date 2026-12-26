@@ -103,8 +103,9 @@ Each item links to its spec, which has the details and the acceptance results.
 
 ## Installation
 
-This fork is not on Steam Workshop or Nexus Mods; those pages belong to the original AutoTrader. To use this
-fork, build it from source:
+Download this fork from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15811). It is not
+on the public Steam Workshop yet; the Workshop page linked below belongs to the original AutoTrader. To build from
+source instead:
 
 1. Install the MSBuild toolchain with the .NET Framework 4.8 targeting pack (for example Visual Studio or
    the Visual Studio Build Tools), the game, and MCM v5 and UIExtenderEx from the Steam Workshop (the build

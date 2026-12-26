@@ -1,17 +1,34 @@
 [h1]AutoTrader[/h1]
-Your party trades for you. One option in town sells and buys, and you stay fast.
-[list]
-[*]Sells and buys in one step, with a report of what happened and why
-[*]Optional: trade on each town entry (menu option hidden; villages keep it)
-[*]Won't sell below what you paid while a nearby town pays more
-[*]Warehouse sales skip locked, quest and forge goods and never take mounts
-[*]Minds party speed, food and wages; settings in English and German
-[/list]
-Needs: Bannerlord v1.5.7, Harmony, ButterLib, UIExtenderEx and Mod Configuration Menu (MCM). War Sails is optional.
+[b]Your party trades for you, so you can get back to the road.[/b]
+Walk into town, pick one option, done. A short report shows what was sold, what was bought and why.
 
-[b]Good to know[/b]
+[h2]What you get[/h2]
 [list]
-[*]Don't run it together with the original AutoTrader.
-[*]Removing it mid-campaign is untested: keep a backup save.
+[*][b]One step:[/b] sell and buy without going through the market yourself
+[*][b]Fair prices:[/b] other towns only count if your party has heard their prices
+[*][b]Careful with your gold:[/b] purchases leave a reserve for your clan's expenses
+[*][b]No easy losses:[/b] it won't sell below what you paid while a nearby town pays more
+[*][b]A fed party:[/b] food is restocked, also while you wait in town
+[*][b]Fast on the road:[/b] it keeps an eye on party speed when trading animals
+[*][b]Your stuff stays yours:[/b] quest goods are kept, and by default so are weapons you crafted
+[*][b]Hands-free if you like:[/b] optionally trade each time you enter a town
 [/list]
-by Schattenwolf. Based on [url=https://github.com/Eskalior/BannerlordAutoTrader]AutoTrader by Eskalior[/url] (MIT License). Thank you!
+
+[h2]Getting started[/h2]
+[olist]
+[*]Enable AutoTrader in the launcher.
+[*]In a town, choose [b]Automatically trade wares[/b].
+[*]To change how it trades, for example to only sell, press [b]Esc → Mod Options → AutoTrader[/b].
+[/olist]
+
+[h2]Needs[/h2]
+Bannerlord 1.5.7, Harmony, ButterLib, UIExtenderEx, Mod Configuration Menu (MCM). War Sails is optional. English and German.
+
+[h2]Good to know[/h2]
+[list]
+[*]If your gold runs short of the reserve, goods you were holding are sold, even at a loss.
+[*]Don't run it together with the original AutoTrader.
+[*]Removing it mid-campaign is untested, so keep a backup save.
+[/list]
+
+By Schattenwolf. Based on [url=https://github.com/Eskalior/BannerlordAutoTrader]AutoTrader by Eskalior[/url] (MIT). Thank you!
