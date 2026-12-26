@@ -53,6 +53,42 @@ namespace SpeedTradingTests
             Assert.Contains(wiring, Between(Source("AutoTraderLogic.cs"), from, to));
         }
 
+        // T-0789: every automatic purchase is paid from the gold its kind may spend.
+        [Theory]
+        [InlineData("private bool CanBuy(", "private bool CanBuyTradeLivestock(",
+            @"_useWageReserve = false;\s*_spendKind = SpendKind\.Earning;")]
+        [InlineData("private bool CanBuy(", "private bool CanBuyTradeLivestock(",
+            @"_spendKind = CashFloor\.SpendKindOf\(decision\.Code, item\.IsWeapon \|\| item\.IsArmor\);")]
+        [InlineData("private bool CanBuy(", "private bool CanBuyTradeLivestock(",
+            @"_spendKind == SpendKind\.Comfort && !_reserve\.HasIncome\)\s*\{[^}]*return false;")]
+        [InlineData("private int BuyGold()", "private int RankGold(",
+            @": CashFloor\.SpendableGold\(_spendKind, CurrentGold\(\), _reserve\);")]
+        [InlineData("private bool CheckBasicBuyRequirements(", "return false;", @"if \(price >= BuyGold\(\)\)")]
+        [InlineData("private bool CanBuyTradeLivestock(", "private bool CheckBasicBuyRequirements(",
+            @"LivestockTrade\.PlanLot\(queue, buyoutPrice, room, amount, BuyGold\(\),")]
+        [InlineData("private bool IsBelowMinResaleProfit(", "if (check.Skip)",
+            @"averagePrice, buyoutPrice, amount, BuyGold\(\),")]
+        [InlineData("_logicConnector.GetDailyExpenses();", "_availablePlayerGold = initialGold - _heldBack;",
+            @"_dailyIncome = _logicConnector\.GetDailyIncome\(\);\s*UpdateReserve\(0\);\s*_heldBack = _reserve\.Reserve;")]
+        [InlineData("private void UpdateReserve(", "private bool RefreshCashFloor(",
+            @"CashFloor\.ReserveFor\(_dailyExpenses, _dailyIncome, foodNeed, AutoTraderConfig\.KeepWagesValue,\s*AutoTraderConfig\.KeepUncoveredDaysValue\)")]
+        public void Purchases_ArePaidFromTheGoldAboveTheReserve(string from, string to, string wiring)
+        {
+            Assert.Matches(wiring, Between(Source("AutoTraderLogic.cs"), from, to));
+        }
+
+        // The share of a call-to-war wallet is a one-off pot, no income that would open comfort buys or shrink R.
+        [Fact]
+        public void DailyIncome_LeavesOutTheCallToWarShare()
+        {
+            string body = Between(Source("ClanFinances.cs"), "public static int DailyIncome()", "catch (Exception e)");
+
+            Assert.Contains("\"str_finance_call_to_war_incomes\"", Source("ClanFinances.cs"));
+            Assert.Matches(@"float running = income\.ResultNumber;\s*string oneOff = GameTexts\.FindText\(CallToWarIncomeText\)", body);
+            Assert.Matches(@"if \(line\.name == oneOff\)\s*\{\s*running -= line\.number;", body);
+            Assert.Contains("return Math.Max(0, (int)Math.Round(running));", body);
+        }
+
         [Fact]
         public void UpgradeReserve_ReadsTheRequirementOfTheUpgradeTargets()
         {

@@ -72,8 +72,9 @@ Each item links to its spec, which has the details and the acceptance results.
   report already lists that run with a note that it is applied with Done (Cancel discards it). "OpenTradeReportAfterRun" in the fine-tuning file opens it after each run
   (off by default). [SPEC-REPORT-ON-DEMAND](docs/SPEC-REPORT-ON-DEMAND.md), [SPEC-TRADE-REPORT-UI](docs/SPEC-TRADE-REPORT-UI.md).
 - **Gold reserve, so automation cannot bankrupt you**: E is your clan's daily expenses, I its daily running income
-  (caravans, workshops, fiefs, mercenary pay; own trading does not count). Automatic purchases other than food only
-  spend gold above the reserve R: the larger of "Reserve for uncovered expenses" days (default 7) of the expenses
+  (caravans, workshops, fiefs, mercenary pay; own trading does not count). Automatic purchases, the food top-up
+  included, only spend gold above the reserve R (buying the grain reserve itself, or other food while no grain is on
+  sale, keeps only the "Expense reserve" part). R is the larger of "Reserve for uncovered expenses" days (default 7) of the expenses
   income does not cover and "Expense reserve" days (default 3) of all expenses, plus the cost of the grain missing for
   the grain reserve. Without any income no riding horses, hardwood, smelting weapons or equipment are bought
   automatically (buying by hand works as before). The cash floor C is the narrower figure: "Expense reserve" days of
@@ -141,7 +142,8 @@ Every line in it is commented out; remove the two slashes to change a value, the
 changed in the menu of an older version are taken over once. If the file cannot be read, the chat says so
 and nothing is sold or bought for resale until it is fixed; food is still restocked. If the menu file of an older
 version cannot be read, the takeover waits: repair or delete `Vorlagen\AutoTraderSpeed.mcm-alt.json` (the copy of
-that file), then restart. A German translation is included.
+that file), then restart. If no copy could be made, the chat names `AutoTraderSpeed.takeover-pending`; delete that file
+to go on with the values in the menu. A German translation is included.
 
 ## Custom profiles
 

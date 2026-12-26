@@ -55,7 +55,8 @@ namespace SpeedTradingTests
 
         private UserConfigFile Load()
         {
-            return UserConfigFile.Load(_configs, "AutoTraderSpeed", AutoTraderTuning.Keys(t => t), McmPath);
+            return UserConfigFile.Load(_configs, "AutoTraderSpeed", AutoTraderTuning.Keys(t => t), McmPath,
+                MergedModes.IsOldShape);
         }
 
         // The default lines are commented out, so this is exactly what the player's file sets.
@@ -299,7 +300,7 @@ namespace SpeedTradingTests
             Put(McmPath, PlayedMenuFile);
             bool menuFileIsOld = MergedModes.IsOldMenuFile(McmPath);
             UserConfigFile first = Load();
-            Assert.NotNull(MergedModes.ValuesToMerge(menuFileIsOld, first.TakeoverValues));
+            Assert.NotNull(MergedModes.ValuesToMerge(menuFileIsOld, first.ResumedTakeover, first.TakeoverValues));
             Assert.True(first.Write("header"));
 
             // The menu file now has the merged choices. With both new files deleted the takeover runs again
@@ -311,10 +312,110 @@ namespace SpeedTradingTests
             UserConfigFile again = Load();
 
             Assert.NotNull(again.TakeoverValues);
-            Assert.Null(MergedModes.ValuesToMerge(menuFileIsOld, again.TakeoverValues));
+            Assert.Null(MergedModes.ValuesToMerge(menuFileIsOld, again.ResumedTakeover, again.TakeoverValues));
             // The game side decides through this rule.
-            Assert.Contains("MergedModes.ValuesToMerge(_menuFileIsOld, _file.TakeoverValues)",
+            Assert.Contains("MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, _file.TakeoverValues)",
                 File.ReadAllText(RepoFile("AutoTrader", "src", "Config", "AutoTraderSettingsFile.cs")));
+        }
+
+        // What MCM leaves behind after it could not parse its file.
+        private const string MenuDefaults = "{ \"GoodsMode\": 2, \"ArmorMode\": 2, \"LivestockMode\": 2 }";
+
+        private const string OldChoices = "{ \"SellArmor\": false, \"BuyGoods\": false }";
+
+        private string SharedRoot => Path.Combine(_configs, "SchattenwolfMods");
+        private string BackupPath => Path.Combine(SharedRoot, "Vorlagen", "AutoTraderSpeed.mcm-alt.json");
+        private string MarkerPath => Path.Combine(SharedRoot, "AutoTraderSpeed.takeover-pending");
+
+        // One game start up to the main menu, as AutoTraderSettingsFile runs it. Returns what goes into the menu.
+        private MergedModes Start(out UserConfigFile config, out bool written)
+        {
+            bool menuFileIsOld = MergedModes.IsOldMenuFile(McmPath);
+            config = Load();
+            JObject old = MergedModes.ValuesToMerge(menuFileIsOld, config.ResumedTakeover, config.TakeoverValues);
+            written = config.Write("header");
+            return old == null ? null : MergedModes.FromOld(old);
+        }
+
+        [Fact]
+        public void ABrokenMenuFile_BringsTheOldChoicesBack_OnceItsCopyIsRepaired()
+        {
+            Put(McmPath, "{ \"SellArmor\": false, \"BuyGoods\": ");
+            Assert.Null(Start(out UserConfigFile broken, out bool written));
+            Assert.False(written);
+            Put(McmPath, MenuDefaults);
+            Assert.Null(Start(out broken, out written));
+            Assert.False(written);
+
+            Put(BackupPath, OldChoices);
+            MergedModes modes = Start(out UserConfigFile repaired, out written);
+
+            Assert.NotNull(modes);
+            Assert.Equal((MergedModes.GoodsSell, MergedModes.ArmorKeep), (modes.GoodsMode, modes.ArmorMode));
+            Assert.True(written);
+            Assert.False(File.Exists(MarkerPath));
+        }
+
+        [Fact]
+        public void ABrokenMenuFile_WhoseCopyThePlayerDeletes_KeepsTheMenuChoices()
+        {
+            Put(McmPath, "{ broken");
+            Start(out UserConfigFile config, out bool written);
+            Put(McmPath, MenuDefaults);
+            File.Delete(BackupPath);
+
+            Assert.Null(Start(out config, out written));
+            Assert.Null(config.BrokenFile);
+            Assert.True(written);
+        }
+
+        [Theory]
+        [InlineData("{ broken")]
+        [InlineData(null)]   // readable, but the new file cannot be written
+        public void WithoutACopyOfTheOldFile_MenuDefaultsNeverCompleteTheTakeover(string brokenText)
+        {
+            // A file where the folder belongs: the copy of the old file fails.
+            Put(Path.Combine(SharedRoot, "Vorlagen"), "");
+            Put(McmPath, brokenText ?? OldChoices);
+            if (brokenText == null)
+                Directory.CreateDirectory(UserPath + ".tmp");
+            Start(out UserConfigFile first, out bool written);
+            Assert.False(written);
+            if (brokenText == null)
+                Directory.Delete(UserPath + ".tmp");
+
+            Put(McmPath, MenuDefaults);
+            for (int start = 2; start <= 3; start++)
+            {
+                Assert.Null(Start(out UserConfigFile config, out written));
+                Assert.False(written);
+                Assert.Equal(MarkerPath, config.BrokenFile);
+                Assert.False(File.Exists(UserPath));
+                // A folder that works again must not turn the menu defaults into "the copy".
+                File.Delete(Path.Combine(SharedRoot, "Vorlagen"));
+            }
+
+            // The player accepts the values in the menu.
+            File.Delete(MarkerPath);
+            Assert.Null(Start(out UserConfigFile accepted, out written));
+            Assert.True(written);
+            Assert.True(File.Exists(UserPath));
+        }
+
+        [Fact]
+        public void WithoutACopyOfTheOldFile_TheStillOldMenuFileIsTakenOverLater()
+        {
+            Put(McmPath, OldChoices);
+            using (new FileStream(McmPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                Start(out UserConfigFile locked, out bool lockedWritten);
+                Assert.False(lockedWritten);
+            }
+
+            MergedModes modes = Start(out UserConfigFile config, out bool written);
+
+            Assert.Equal(MergedModes.ArmorKeep, modes.ArmorMode);
+            Assert.True(written);
         }
 
         private static string RepoFile(params string[] parts)

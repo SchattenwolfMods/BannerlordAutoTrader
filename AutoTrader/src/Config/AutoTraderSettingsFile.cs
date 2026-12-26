@@ -35,7 +35,8 @@ namespace AutoTrader.Config
             string oldMenuFile = Path.Combine(configs, "ModSettings", "Global", ModuleId, "AutoTraderSpeed_v3.json");
             // Asked now: MCM rewrites the file in the new shape later.
             _menuFileIsOld = MergedModes.IsOldMenuFile(oldMenuFile);
-            _file = UserConfigFile.Load(configs, ModuleId, AutoTraderTuning.Keys(Localize), oldMenuFile);
+            _file = UserConfigFile.Load(configs, ModuleId, AutoTraderTuning.Keys(Localize), oldMenuFile,
+                MergedModes.IsOldShape);
             AutoTraderTuning.Current = AutoTraderTuning.From(_file);
             LogLines();
         }
@@ -49,8 +50,9 @@ namespace AutoTrader.Config
             }
             _stored = true;
 
-            // The menu choices are merged only while the menu file is still the old one.
-            JObject old = MergedModes.ValuesToMerge(_menuFileIsOld, _file.TakeoverValues);
+            // The menu choices are merged only while the menu file is still the old one, or an unfinished takeover
+            // still has the old values.
+            JObject old = MergedModes.ValuesToMerge(_menuFileIsOld, _file.ResumedTakeover, _file.TakeoverValues);
             AutoTraderMcmSettings menu = AutoTraderMcmSettings.Instance;
             if (old != null && menu == null)
             {

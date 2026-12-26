@@ -7,13 +7,13 @@ namespace AutoTrader.Trading
     /// <summary>What an automatic purchase is: it decides which gold it may spend (see <see cref="GoldReserve"/>).</summary>
     public enum SpendKind
     {
-        /// <summary>Earns gold or carries goods: trade goods, livestock, pack animals. Only gold above R.</summary>
+        /// <summary>Trade goods, livestock, pack animals and the food top-up. Only gold above R.</summary>
         Earning,
 
         /// <summary>Riding horses, hardwood, smelting weapons, equipment. Only with income, and only gold above R.</summary>
         Comfort,
 
-        /// <summary>The food reserve. Keeps the covered expenses, unless food is urgent.</summary>
+        /// <summary>Food is short: the grain reserve and its stand-in. Keeps the covered expenses, unless food is urgent.</summary>
         Food
     }
 
@@ -201,7 +201,8 @@ namespace AutoTrader.Trading
         /// <param name="isEquipment">A weapon or armor, whatever it is bought for.</param>
         public static SpendKind SpendKindOf(ReportReason buyReason, bool isEquipment)
         {
-            if (IsFoodReserveBuy(buyReason))
+            // Not IsFoodReserveBuy: the top-up is bought while there is food enough, so it keeps R like any purchase.
+            if (buyReason == ReportReason.GrainReserve || buyReason == ReportReason.FoodStopgap)
             {
                 return SpendKind.Food;
             }

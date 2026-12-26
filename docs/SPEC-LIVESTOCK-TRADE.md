@@ -131,7 +131,7 @@ Ranking unchanged (None tier, `BuyProcess` :968-981). The cap bounds the spend: 
 | Policy Keep / Sell all (junk) | Trade buying off, old behaviour. |
 | "Buy-back buffer (%)" | `stopAt = men - band`; 0 = fill to exactly `men`. |
 
-**Cash floor.** (Since T-0789 buys keep the reserve R instead of W, see SPEC-CASH-FLOOR.md "Gold rule".) `LivestockForTrade` is not discretionary (like resale, allowed in every band); buys spend `BuyGold()` = gold minus W (wage reserve never spendable, `WageReserveSpendable` is food only); after a release only gold above 2C (`AllowedAfterRelease`); food-only mode blocks it; counted as non-food spend (`CountsAsNonFoodSpend`, animals are not consumable). No change in `CashFloor.cs` except a comment.
+**Cash floor.** (Reserve R: SPEC-CASH-FLOOR.md "Gold rule".) `LivestockForTrade` is not discretionary (like resale, allowed in every band); buys spend `BuyGold()` = gold above R (`SpendKind.Earning`; the reserve is never spendable, `WageReserveSpendable` is food only); after a release only gold above 2C (`AllowedAfterRelease`); food-only mode blocks it; counted as non-food spend (`CountsAsNonFoodSpend`, animals are not consumable). No change in `CashFloor.cs` except a comment.
 
 **Grain reserve.** No change in `FoodReserve`, the `BuyGate` food branches or the `CashFloor` food figures. Livestock is not food for them (`IsFood` false, `GrainDays` counts grain). Known side effect, unchanged from today: vanilla total food days include livestock meat, so the top-up and stopgap (`foodDays`) trigger later with a herd; the grain reserve `R` itself does not.
 

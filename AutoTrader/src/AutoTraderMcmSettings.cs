@@ -84,14 +84,14 @@ namespace AutoTrader
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepUncoveredDays_Name}Reserve for uncovered expenses (days)", 0, 30, "0", Order = 5, RequireRestart = false,
             HintText = "{=AutoTrader_Mcm_KeepUncoveredDays_Hint}Automatic purchases also keep this many days of the expenses your daily income (caravans, workshops, fiefs, mercenary pay) does not cover; " +
-                "the larger of the two reserves counts. Food purchases only keep the expense reserve. Without any such income no riding horses, hardwood, smelting weapons or equipment are bought automatically.")]
+                "the larger of the two reserves counts. Buying the grain reserve (or other food while no grain is on sale) only keeps the expense reserve; the food top-up keeps this reserve too. Without any such income no riding horses, hardwood, smelting weapons or equipment are bought automatically.")]
         [SettingPropertyGroup(TradeGroup, GroupOrder = 0)]
         public int KeepUncoveredDays { get; set; } = 7;
 
         // --- Supplies and animals --------------------------------------------
 
         [SettingPropertyInteger("{=AutoTrader_Mcm_KeepFoodDays_Name}Food days (top-up)", 0, 60, "0", Order = 0, RequireRestart = false,
-            HintText = "{=AutoTrader_Mcm_KeepFoodDays_Hint}Top-up target for all food together. Only while your gold is comfortable (at least twice the expense reserve plus the grain reserve): " +
+            HintText = "{=AutoTrader_Mcm_KeepFoodDays_Hint}Top-up target for all food together. Only while your gold is comfortable (at least twice the expense reserve plus the grain reserve) and only with gold above the automatic reserve: " +
                 "the cheapest food, grain first, is bought until the food lasts this many days, and food other than grain is not sold below it. With less gold only the grain reserve applies.")]
         [SettingPropertyGroup(SuppliesGroup, GroupOrder = 1)]
         public int KeepFoodDays { get; set; } = 14;

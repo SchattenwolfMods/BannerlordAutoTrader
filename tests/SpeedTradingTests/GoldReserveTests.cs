@@ -89,7 +89,7 @@ namespace SpeedTradingTests
         [InlineData(ReportReason.PackAnimalForCargo, false, SpendKind.Earning)]
         [InlineData(ReportReason.GrainReserve, false, SpendKind.Food)]
         [InlineData(ReportReason.FoodStopgap, false, SpendKind.Food)]
-        [InlineData(ReportReason.FoodReserveRestock, false, SpendKind.Food)]
+        [InlineData(ReportReason.FoodReserveRestock, false, SpendKind.Earning)]  // the top-up: not "food short"
         public void EveryBuyHasOneSpendKind(ReportReason reason, bool equipment, SpendKind expected)
         {
             Assert.Equal(expected, CashFloor.SpendKindOf(reason, equipment));
@@ -154,21 +154,40 @@ namespace SpeedTradingTests
         }
 
         [Fact]
+        public void TheFoodTopUp_KeepsTheWholeReserve_WhileTheGrainReserveKeepsOnlyTheExpenses()
+        {
+            // E = 40, I = 0: R = 280, S = 120. Food for 5 days, gold 300.
+            GoldReserve reserve = Reserve(40, 0);
+            var item = new ItemView(6, 1, 1, false, false, false, 0, false, false, false, false, false, true, false, false);
+            var settings = new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, true, 5, 5, 5, 14,
+                true, 1.0, false, 100, 20, 6);
+
+            BuyDecision topUp = BuyGate.Evaluate(item, settings, new BuyBudgets(0, 0), 0);
+
+            Assert.Equal((BuyVerdict.Buy, ReportReason.FoodReserveRestock), (topUp.Verdict, topUp.Code));
+            Assert.Equal(20, Spendable(topUp.Code, 300, reserve));
+            Assert.Equal(180, Spendable(ReportReason.GrainReserve, 300, reserve));
+        }
+
+        [Fact]
         public void F7_TenDaysWithoutIncome_WagesArePaid_AndNoPurchaseCrossesTheReserve()
         {
             const int wage = 40;
+            const int foodPrice = 5;
             var hold = new Hold { Gold = 500, UnitPrice = 9 };
+            var restocked = new List<ReportReason>();
             int foodDays = 4;
 
             for (int day = 1; day <= 10; day++)
             {
-                GoldReserve reserve = Reserve(wage, 0);
+                GoldReserve reserve = Reserve(wage, 0, CashFloor.FoodNeed(5, foodDays, 1.0, foodPrice));
                 if (CashFloor.ReleaseNeeded(true, hold.Gold, 0, reserve.EmergencyFloor))
                 {
                     Sell(hold, reserve.EmergencyFloor);
                 }
 
-                // One town visit: comfort first, then goods for as long as the automation may.
+                // Waiting in town, then one visit: comfort first, then goods for as long as the automation may.
+                Restock(hold, reserve, ref foodDays, foodPrice, restocked);
                 Buy(hold, reserve, ReportReason.HardwoodForSmithing, 30);
                 Buy(hold, reserve, ReportReason.RidingMountForSpeed, 200);
                 while (Buy(hold, reserve, ReportReason.None, 10))
@@ -176,16 +195,13 @@ namespace SpeedTradingTests
                     hold.Units++;
                 }
 
-                if (foodDays < 3)
-                {
-                    hold.Gold -= 3 * 5;
-                    foodDays += 3;
-                }
-
                 Assert.True(hold.Gold >= wage, "day " + day + ": the wage cannot be paid from " + hold.Gold);
                 hold.Gold -= wage;
                 foodDays--;
             }
+
+            Assert.Contains(ReportReason.GrainReserve, restocked);
+            Assert.Contains(ReportReason.FoodReserveRestock, restocked);
         }
 
         // --- report cases, late game ------------------------------------------
@@ -248,6 +264,35 @@ namespace SpeedTradingTests
         private static void Sell(Hold hold, int floor)
         {
             CashFloor.RunRelease(hold, new List<ReleaseCandidate> { new ReleaseCandidate("goods", hold.UnitPrice, 0, 1f) }, floor);
+        }
+
+        // The hourly restock while waiting, as CanBuy runs it: only food reserve buys, urgent grain from the whole gold.
+        private static void Restock(Hold hold, GoldReserve reserve, ref int foodDays, int price, List<ReportReason> bought)
+        {
+            var grain = new ItemView(6, 1, 1, false, false, false, 0, false, false, false, false, false, true, true, false);
+            bool foodOnly = CashFloor.FoodOnly(hold.Gold, 0, CashFloor.FoodNeed(5, foodDays, 1.0, price), true);
+            bool comfortable = CashFloor.BandOf(hold.Gold, reserve.EmergencyFloor) == CashBand.Comfortable;
+            while (true)
+            {
+                var settings = new BuySettings(true, true, false, false, false, false, 0, 0, 0, 0, true, foodDays,
+                    foodDays, 5, 14, comfortable, 1.0, true, 100, 20, 6);
+                BuyDecision decision = BuyGate.Evaluate(grain, settings, new BuyBudgets(0, 0), 0);
+                if (decision.Verdict != BuyVerdict.Buy || !CashFloor.IsFoodReserveBuy(decision.Code))
+                {
+                    return;
+                }
+                bool urgent = CashFloor.WageReserveSpendable(foodOnly, decision.Code, foodDays, 5, foodDays);
+                if (price >= (urgent ? hold.Gold : Spendable(decision.Code, hold.Gold, reserve)))
+                {
+                    return;
+                }
+                hold.Gold -= price;
+                foodDays++;
+                int kept = urgent ? 0
+                    : decision.Code == ReportReason.GrainReserve ? reserve.CoveredExpenses : reserve.Reserve;
+                Assert.True(hold.Gold >= kept, decision.Code + " left " + hold.Gold + " below " + kept);
+                bought.Add(decision.Code);
+            }
         }
 
         // The engine's rule: a unit is bought while it costs less than what this kind may spend.

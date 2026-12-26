@@ -56,7 +56,7 @@ namespace AutoTrader.Config
         {
             try
             {
-                return File.Exists(path) && JObject.Parse(File.ReadAllText(path))["GoodsMode"] == null;
+                return File.Exists(path) && IsOldShape(JObject.Parse(File.ReadAllText(path)));
             }
             catch (Exception)
             {
@@ -69,9 +69,18 @@ namespace AutoTrader.Config
         /// The old values to merge into the menu, or null. A repeated takeover delivers them again, but only an old
         /// menu file may still be changed (see <see cref="IsOldMenuFile"/>).
         /// </summary>
-        public static JObject ValuesToMerge(bool menuFileIsOld, JObject takeover)
+        /// <summary>Menu values as they were before the merged choices.</summary>
+        public static bool IsOldShape(JObject menu)
         {
-            return menuFileIsOld ? takeover : null;
+            return menu["GoodsMode"] == null;
+        }
+
+        public static JObject ValuesToMerge(bool menuFileIsOld, bool resumedTakeover, JObject takeover)
+        {
+            if (takeover == null)
+                return null;
+            // A resumed takeover reads the copy, while MCM may have written the menu file anew in the meantime.
+            return menuFileIsOld || (resumedTakeover && IsOldShape(takeover)) ? takeover : null;
         }
 
         /// <summary>One log line for each old setting that is dropped.</summary>

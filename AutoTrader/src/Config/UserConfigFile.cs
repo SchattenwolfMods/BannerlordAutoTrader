@@ -6,6 +6,7 @@
 //   <ModuleId>.ingame.json         values set by a button or slider in game; written only by the mod
 //   Vorlagen\<ModuleId>.json       template with every key commented out, always current
 //   Vorlagen\<ModuleId>.mcm-alt.json  copy of the old MCM file, made at the one-time takeover
+//   <ModuleId>.takeover-pending    only while a takeover is not finished; says whether the copy could be made
 // The old MCM values are taken over only while neither the file nor the template exists.
 using System;
 using System.Collections.Generic;
@@ -173,6 +174,8 @@ namespace AutoTrader.Config
         private readonly string _inGamePath;
         private readonly string _templatePath;
         private readonly string _backupPath;
+        private readonly string _markerPath;
+        private const string MarkerWithoutCopy = "no copy";
         private readonly Dictionary<string, object> _values = new Dictionary<string, object>();
         private readonly Dictionary<string, object> _takenOver = new Dictionary<string, object>();
         private readonly HashSet<string> _setByPlayer = new HashSet<string>();
@@ -196,6 +199,7 @@ namespace AutoTrader.Config
             _inGamePath = Path.Combine(root, moduleId + ".ingame.json");
             _templatePath = Path.Combine(root, "Vorlagen", moduleId + ".json");
             _backupPath = Path.Combine(root, "Vorlagen", moduleId + ".mcm-alt.json");
+            _markerPath = Path.Combine(root, moduleId + ".takeover-pending");
         }
 
         /// <summary>
@@ -214,6 +218,12 @@ namespace AutoTrader.Config
         public JObject TakeoverValues { get; private set; }
 
         /// <summary>
+        /// The takeover of this session was started at an earlier one and not finished: <see cref="TakeoverValues"/>
+        /// may be the old values although the MCM file no longer is.
+        /// </summary>
+        public bool ResumedTakeover { get; private set; }
+
+        /// <summary>
         /// "Key=value" for old menu values of keys that are new since the file was created. The file is not changed,
         /// so name them in the chat once.
         /// </summary>
@@ -221,8 +231,12 @@ namespace AutoTrader.Config
 
         /// <param name="configsDirectory">The game's Configs folder.</param>
         /// <param name="oldMcmPath">The raw MCM settings file, or null if the mod never had one.</param>
+        /// <param name="isOldShape">
+        /// Whether MCM values are still the old ones. Asked when an unfinished takeover has no copy of the old file;
+        /// null: they are.
+        /// </param>
         public static UserConfigFile Load(string configsDirectory, string moduleId, IEnumerable<UserConfigKey> keys,
-            string oldMcmPath)
+            string oldMcmPath, Func<JObject, bool> isOldShape = null)
         {
             var config = new UserConfigFile(configsDirectory, moduleId, keys);
             config.ReadUserFile();
@@ -235,7 +249,7 @@ namespace AutoTrader.Config
             if (done)
                 config.ReportNewKeys(oldMcmPath);
             else
-                config.TakeOver(oldMcmPath);
+                config.TakeOver(oldMcmPath, isOldShape);
             return config;
         }
 
@@ -293,6 +307,8 @@ namespace AutoTrader.Config
             }
             if (_fileKeys.Count > 0)
                 RefreshTemplate(header);
+            if (_takeoverPending)
+                RemoveMarker();
             return true;
         }
 
@@ -413,15 +429,29 @@ namespace AutoTrader.Config
             return token;
         }
 
-        private void TakeOver(string oldMcmPath)
+        private void TakeOver(string oldMcmPath, Func<JObject, bool> isOldShape)
         {
             _takeoverPending = true;
+            bool unfinished = File.Exists(_markerPath);
+            // Without a copy only the MCM file can still hold the player's values, and MCM may have replaced them
+            // with its defaults since. Those must not stand as the player's choices.
+            if (unfinished && !File.Exists(_backupPath) && MarkedWithoutCopy() && !StillOld(oldMcmPath, isOldShape))
+            {
+                _takeoverDeferred = true;
+                BrokenFile = _markerPath;
+                Log("the old values could not be copied and " + oldMcmPath + " does not hold them any more; delete " +
+                    _markerPath + " to continue with the values in the menu");
+                return;
+            }
             // A backup exists when an earlier takeover did not finish; MCM may have dropped values since.
             string source = File.Exists(_backupPath) ? _backupPath : oldMcmPath;
             if (source == null || !File.Exists(source))
                 return;
             if (source != _backupPath)
                 BackUp(source);
+            ResumedTakeover = unfinished;
+            // Removed by the Write that finishes the takeover.
+            WriteMarker();
 
             string text;
             try
@@ -459,6 +489,63 @@ namespace AutoTrader.Config
                 else
                     _takenOver[key.Name] = value;
                 Log("takes over " + key.Name + "=" + UserConfigKey.Literal(value) + " from " + source);
+            }
+        }
+
+        private void WriteMarker()
+        {
+            try
+            {
+                string state = File.Exists(_backupPath) ? "copy" : MarkerWithoutCopy;
+                Directory.CreateDirectory(Path.GetDirectoryName(_markerPath));
+                File.WriteAllText(_markerPath, state + "\r\nThe takeover of the old menu settings is not finished.\r\n");
+            }
+            catch (Exception ex)
+            {
+                Log("could not write " + _markerPath + ": " + ex.Message);
+            }
+        }
+
+        private void RemoveMarker()
+        {
+            try
+            {
+                if (File.Exists(_markerPath))
+                    File.Delete(_markerPath);
+            }
+            catch (Exception ex)
+            {
+                Log("could not delete " + _markerPath + ": " + ex.Message);
+            }
+        }
+
+        // An unreadable marker counts as "no copy", the careful answer.
+        private bool MarkedWithoutCopy()
+        {
+            try
+            {
+                return !File.ReadAllText(_markerPath).StartsWith("copy", StringComparison.Ordinal);
+            }
+            catch (Exception ex)
+            {
+                Log("cannot read " + _markerPath + ": " + ex.Message);
+                return true;
+            }
+        }
+
+        private bool StillOld(string oldMcmPath, Func<JObject, bool> isOldShape)
+        {
+            try
+            {
+                if (oldMcmPath == null || !File.Exists(oldMcmPath))
+                    return false;
+                JObject menu = Parse(File.ReadAllText(oldMcmPath));
+                return isOldShape == null || isOldShape(menu);
+            }
+            catch (Exception ex)
+            {
+                Log("cannot read " + oldMcmPath + ": " + ex.Message);
+                return false;
             }
         }
 
